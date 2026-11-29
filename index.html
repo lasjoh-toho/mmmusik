@@ -166,6 +166,25 @@ body.free.band-off .band { display: none; }
 .metro[data-phase=rec] .m-state i { background: #ff5d6c; animation: recpulse 1s ease-in-out infinite; }
 .m-stage { display: flex; gap: clamp(16px, 5vw, 48px); align-items: center; }
 .m-meter { position: relative; display: grid; justify-items: center; }
+.m-col { display: grid; gap: 8px; justify-items: center; }
+.m-under { display: grid; gap: 6px; justify-items: center; }
+.m-under .m-f { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #5a6070; }
+.metro:not([data-phase=ready]) .m-under, .metro[data-mode=off] .m-under .m-snd, .metro[data-mode=visual] .m-under .m-snd { display: none; }
+.metro[data-mode=off] .m-under, .metro[data-mode=visual] .m-under { display: none; }
+.m-keep { justify-self: center; font-size: 12.5px; }
+/* the card is a grey sheet with a soft shadow, so the black metronome stands out on it; it grows out of the metronome's corner */
+.metro .m-top { display: none; }
+.metro { background: linear-gradient(180deg, #d9dce2, #c6cad2); border: 0; box-shadow: 0 14px 34px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.25); color: #1b2130; transform-origin: 100% 100%; }
+.metro .m-num b { color: #151a26; }
+.metro .m-num span, .metro .m-cfg .m-f, .metro .m-hint { color: #4d5363; }
+.metro .m-beats i { background: rgba(20,26,40,.16); }
+.metro .m-num b::after { color: #6a7080 !important; }
+.metro .vsel { background-color: rgba(255,255,255,.55); border-color: rgba(20,26,40,.18); color: #151a26;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23515767' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.metro .vsel:hover { border-color: rgba(160,115,40,.7); color: #7a5414; }
+.metro .btn:not(.primary) { background: rgba(255,255,255,.5); border-color: rgba(20,26,40,.18); color: #151a26; }
+.metro .btn:not(.primary):hover { background: rgba(255,255,255,.75); }
+.metro .m-svg .body { stroke: rgba(0,0,0,.35); }
 .pop-ctl.m-foot { position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); }
 .m-foot .knob { width: 34px; height: 34px; background: #0f131e; }
 .metro:not([data-phase=ready]) .m-foot .pop-panel { display: none; }
@@ -560,7 +579,7 @@ a.btn { text-decoration: none; color: inherit; }
 .feather-btn[aria-pressed=true] { background: var(--gold); color: var(--gold-ink); }
 .feather-btn[hidden] { display: none; }
 #stage.mm-on .feather-btn { right: calc(var(--mmw, 190px) + 24px); }
-#stage.mm-on .metro { right: calc(var(--mmw, 190px) + 24px); width: min(430px, calc(100% - var(--mmw, 190px) - 38px)); }
+
 .tracks-drawer {
   position: absolute; left: 0; top: 0; bottom: var(--kbh, 120px); width: min(210px, 70vw); z-index: 9; /* ends above the keys */
   display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto;
@@ -968,7 +987,7 @@ header.bar.hide2 { display: none !important; }
       <div class="m-card">
         <div class="m-top">Einspielen <span class="m-state"><i></i><span id="mState">Bereit</span></span></div>
         <div class="m-stage">
-          <div class="m-meter">
+          <div class="m-col"><div class="m-meter">
           <svg class="m-svg" viewBox="0 0 120 184" aria-hidden="true">
             <defs><linearGradient id="mBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3145"/><stop offset=".5" stop-color="#1b2131"/><stop offset="1" stop-color="#131826"/></linearGradient></defs>
             <path class="body" d="M42 6 H78 L112 164 V180 H8 V164 Z" stroke-linejoin="round"/>
@@ -982,6 +1001,9 @@ header.bar.hide2 { display: none !important; }
             <div class="pop-panel m-bpm-panel"><span class="rl">schneller</span><input type="range" id="mBpm" min="40" max="208" step="1" aria-label="Metronom-Tempo in Schlägen pro Minute"><span class="rl">langsamer</span><button class="btn mini" id="mTap" title="Im Tempo mehrmals tippen">Tippen</button></div>
           </div>
           </div>
+          <div class="m-under"><div class="m-f m-snd">Klick<span class="seg" id="mClickSeg"><button data-metro-click="on" title="Der Klick läuft die ganze Aufnahme mit">Immer</button><button data-metro-click="count" title="Nur beim Einzählen">Nur Einzählen</button><button data-metro-click="off" title="Ohne Klick, das Metronom schwingt nur">Stumm</button></span></div>
+            <div class="m-f m-snd">Klang<span class="seg" id="mSoundSeg"><button data-metro-sound="wood" title="Wie ein echtes Pendel-Metronom: Holzklick, auf der Eins die Glocke">Holz</button><button data-metro-sound="beep" title="Ein heller, elektronischer Klick">Elektronisch</button><button data-metro-sound="drums" title="Ein einfacher Schlagzeug-Beat">Schlagzeug</button></span></div></div>
+          </div>
           <div class="m-num"><b id="mNum">4/4</b><div class="m-beats" id="mBeats"></div><span id="mSub">Takt</span></div>
         </div>
         <div class="m-cfg">
@@ -989,9 +1011,9 @@ header.bar.hide2 { display: none !important; }
           <div class="m-f">Instrument<button class="btn mini" id="mInst" title="Instrument wählen">Flügel</button></div>
           <div class="m-f" id="mWithF" hidden>Dazu<span class="seg" id="mWithSeg"><button data-metro-with="metro" title="Nur das Metronom">Metronom</button><button data-metro-with="tracks" title="Das geladene Lied mit seinen Spuren spielt mit, du nimmst eine neue Spur dazu auf">Spuren</button></span></div>
           <div class="m-f m-only" hidden>Takt<span class="seg" id="mSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
-          <div class="m-f m-only">Einzählen<span class="seg" id="mCountSeg"><button data-metro-count="0">Aus</button><button data-metro-count="1">1 Takt</button><button data-metro-count="2">2 Takte</button></span></div>
-          <div class="m-f m-snd">Klick<span class="seg" id="mClickSeg"><button data-metro-click="on">Immer</button><button data-metro-click="count">Nur Einzählen</button><button data-metro-click="off">Stumm</button></span></div>
+          <div class="m-f m-only" hidden>Einzählen<span class="seg" id="mCountSeg"><button data-metro-count="0">Aus</button><button data-metro-count="1">1 Takt</button><button data-metro-count="2">2 Takte</button></span></div>
         </div>
+        <button class="btn m-keep" id="mKeep" hidden title="Was du zuletzt eingespielt hast, als neue Spur anlegen">＋ Letzte Aufnahme als Spur hinzufügen</button>
         <div class="m-acts"><button class="btn primary" id="mGo">Einzählen und aufnehmen</button><button class="btn" id="mCancel">Abbrechen</button></div>
         <p class="m-hint" id="mHint">Drücke eine Taste, danach zähle ich ein. Spiel im Takt, die Aufnahme behält Takt und Tempo und landet danach als Song in der Bibliothek, zum Üben mit Noten.</p>
       </div>
@@ -2501,7 +2523,12 @@ function render(now) {
   else if (view === 'page') drawPage(top, bottom);
   else if (view === 'wave') drawWave(top, bottom, now);
   else if (view === 'tracks') { cx.fillStyle = 'rgba(9,11,18,.9)'; cx.fillRect(0, top, W, bottom - top); }
-  else drawScore(top, bottom);
+  else {
+    // Noten: while a take runs, a strip below writes what you play, parallel to the score above
+    const wr = !!(rec && rec.overdub), cut = wr ? bottom - Math.max(150, Math.min(260, (bottom - top) * 0.42)) : bottom;
+    if (view === 'page') drawPage(top, cut); else drawScore(top, cut);
+    if (wr) { sheetTakeOnly = true; try { drawSheet(cut, bottom, now, 'sheet'); } finally { sheetTakeOnly = false; } cx.fillStyle = 'rgba(27,33,48,.25)'; cx.fillRect(0, cut, W, 1); }
+  }
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
   if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); }
@@ -3011,6 +3038,7 @@ function drawRain(y0, y1, now, ppsFix) {
 }
 
 /* Colored sheet: grand staff, noteheads in the note colours, a soft tail shows the length */
+var sheetTakeOnly = false;   // the writing strip under the score shows only the take
 function drawSheet(y0, y1, now, zk) {
   const h = y1 - y0; if (h < 60) return; const z = zoomOf(zk || 'sheet');
   cx.save(); cx.beginPath(); cx.rect(0, y0, W, h); cx.clip();
@@ -3039,7 +3067,7 @@ function drawSheet(y0, y1, now, zk) {
     const { LET, ACC } = spelling();
     const tStart = t - playX / pxs, tEnd = t + (W - playX) / pxs;
     const s0 = lb(song.all, tStart - song.maxDur, 'start');
-    const shown = []; for (let i = s0; i < song.all.length; i++) { const n = song.all[i]; if (n.start > tEnd) break; shown.push(n); }
+    const shown = []; if (!sheetTakeOnly) for (let i = s0; i < song.all.length; i++) { const n = song.all[i]; if (n.start > tEnd) break; shown.push(n); }
     const tn = tempNotes(); if (tn) tn.forEach(n => { if (n.start <= tEnd) shown.push(n); });
     for (const n of shown) {
       if (n.end < tStart || rn(n) === 'M') continue;
@@ -4262,6 +4290,7 @@ function overdubStart() {
   seek(bar0 - cnt * spb, true);
   if (settings.metroClick !== 'off' && +settings.metroCount) for (let k = 0; k < cnt; k++) metroBeat(a0 + k * spb / sp, k % n, n, spb / sp, true);
   metroMuted = false;
+  pendingTake = null;
   rec = { overdub: true, ev: [], since: performance.now() + (+settings.metroCount ? cnt : 0) * spb / sp * 1000, countTo: bar0, countSpb: spb };
   // loop: the chosen bars from the first recorded bar on repeat, and every round adds to the take
   const nb = settings.loopOn ? loopAB()[1] - loopAB()[0] + 1 : 0;
@@ -4331,7 +4360,11 @@ syncLoopUi();
 function overdubStop(keep) {
   const r = rec; rec = null; $('#recBtn').classList.remove('on');
   if (playing) togglePlay();
-  if (keep && r && r.ev.length) {
+  if (keep && r && takeToTrack(r)) return;
+  renderDrawer();
+}
+function takeToTrack(r) {
+  if (r && r.ev.length) {
     let notes = eventsToNotes(r.ev, true).filter(x => x.end > 0);
     if (r.loop && notes.length) notes = loopNotes(r.loop, notes);
     if (notes.length) {
@@ -4339,10 +4372,10 @@ function overdubStop(keep) {
       let at = -1; parts.forEach((p, i) => { if ((p.sound || '') === settings.sound) at = i; });
       parts.splice(at >= 0 ? at + 1 : parts.length, 0, np);
       tracksRebuild(parts); seek(song.firstStart - 1);
-      return;
+      return true;
     }
   }
-  renderDrawer();
+  return false;
 }
 $('#newSongBtn').onclick = () => { $('#panelClose').click(); $('#trNew').click(); };
 $('#trNew').onclick = () => { if (rec) return; if (playing) togglePlay(); if (edit.on) editToggle(false); metro.fresh = true; metroOpenScreen(); };
@@ -4492,12 +4525,17 @@ function metroLayout() {
   $('#mHint').textContent = metroTracks() ? '„' + song.title + '“ spielt mit, und du spielst eine neue Spur dazu. Der Klick folgt dem Takt des Lieds. Mit „Fertig“ oder am Ende des Lieds wird die Spur gespeichert.' : 'Drücke eine Taste, danach zähle ich ein. Spiel im Takt, die Aufnahme behält Takt und Tempo und landet danach als Song in der Bibliothek, zum Üben mit Noten.';
 }
 const metroTracks = () => !metro.fresh && settings.metroWith === 'tracks' && !!(song && song.parts.length);
-function metroOpenScreen() {
+function metroOpenScreen(from) {
   synth.ensure();
+  const mm = $('#metroMini'); if (!from && !mm.hidden) from = mm.querySelector('.m-svg').getBoundingClientRect();
   if (playing) togglePlay();
   // a new piece gets the whole screen for its settings
   if (metro.fresh && drawerOpen()) setDrawer(false);
   $('#metro').hidden = false; metroSetPhase('ready'); metroLayout();
+  $('#mKeep').hidden = !(pendingTake && pendingTake.song === song && pendingTake.ev.length);
+  const card = $('#metro');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) card.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (from) morphMetro(from, card.querySelector('.m-svg'));
   if (!$('#mTicks').childElementCount) {
     for (let i = 0; i < 9; i++) { const y = 34 + i * 11; const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', 'tick'); l.setAttribute('x1', 56); l.setAttribute('x2', 64); l.setAttribute('y1', y); l.setAttribute('y2', y); $('#mTicks').appendChild(l); }
   }
@@ -4574,14 +4612,14 @@ function metroSched() {
 }
 function metroStop(keep) {
   clearInterval(metro.timer); metro.timer = 0;
-  const r = rec; rec = null; $('#metro').hidden = true; metroSetPhase('ready');
+  const r = rec; rec = null; metroCardHide(); metroSetPhase('ready');
   $('#recBtn').title = 'Aufnehmen, was du spielst (R)';
   if (keep && r) saveRecording(r);
 }
 function metroGoStop() {
   if (metro.phase !== 'ready') { metroStop(true); return; }
-  if (metro.fresh) { metro.fresh = false; $('#metro').hidden = true; blankSong(); overdubStart(); return; }
-  if (metroTracks()) { $('#metro').hidden = true; overdubStart(); return; }
+  if (metro.fresh) { metro.fresh = false; metroCardHide(); blankSong(); overdubStart(); return; }
+  if (metroTracks()) { metroCardHide(); overdubStart(); return; }
   metroStart();
 }
 function metroCancel() { metro.fresh = false; metroStop(false); }
@@ -4632,9 +4670,11 @@ function metroDraw() {
 // the small metronome in the bottom right corner: it swings and counts as long as a take runs
 function metroMiniDraw() {
   const ready = !rec && metroOpen() && metro.phase === 'ready';
-  const el = $('#metroMini'), on = (settings.metroMode || 'sound') !== 'off' && (ready || (!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
+  const el = $('#metroMini'), on = (settings.metroMode || 'sound') !== 'off' && !metroOpen() && ((!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
   if (el.hidden === on) { el.hidden = !on; stage.classList.toggle('mm-on', on); }
   if (on) { const w = el.offsetWidth + 'px'; if (stage.style.getPropertyValue('--mmw') !== w) stage.style.setProperty('--mmw', w); }
+  // coming back from the card: the metronome slides from the card into its corner
+  if (on && morphTo && performance.now() - morphTo.at < 700) { morphMetro(morphTo.r, el.querySelector('.m-svg')); morphTo = null; }
   if (!on) return;
   if (ready) {
     // waiting for the start: the time signature and "Bereit", the pendulum at rest
@@ -4676,11 +4716,29 @@ function metroMiniDraw() {
 }
 function metroMiniTap() {
   if (!rec && metroOpen() && metro.phase === 'ready') { metroGoStop(); return; }
-  if (rec) { metroMuted = !metroMuted; $('#metroMini').title = metroMuted ? 'Tippen: Takt wieder hörbar' : 'Tippen: Takt anhalten'; return; }
+  // a tap ends the metronome and the take; the settings open again, growing out of the metronome
+  if (rec) {
+    const from = $('#metroMini .m-svg').getBoundingClientRect();
+    if (rec.overdub) { pendingTake = { ev: rec.ev, loop: rec.loop, song }; overdubStop(false); } else metroStop(true);
+    metro.fresh = false; metroOpenScreen(from); return;
+  }
   if (song && song.jam && playing) togglePlay();
 }
 $('#metroMini').addEventListener('pointerdown', e => e.stopPropagation());
 $('#metroMini').addEventListener('click', e => { e.stopPropagation(); metroMiniTap(); });
+$('#metroMini').title = 'Tippen: Aufnahme beenden, Einstellungen öffnen';
+// the metronome glides from one place to the other (the card's metronome and the small one in the corner are the same)
+var morphTo = null, pendingTake = null;
+function morphMetro(a, toSvg) {
+  const b = toSvg.getBoundingClientRect(); if (!a || !a.width || !b.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const s = a.width / b.width;
+  toSvg.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+function metroCardHide() {
+  const svg = $('#metro .m-svg'); if (!$('#metro').hidden) morphTo = { r: svg.getBoundingClientRect(), at: performance.now() };
+  $('#metro').hidden = true;
+}
+$('#mKeep').onclick = () => { const p = pendingTake; pendingTake = null; if (p && p.song === song) takeToTrack(p); metroCancel(); };
 $('#metroMini').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); metroMiniTap(); } });
 // "Spur hinzufügen": only now the take becomes a track, next to the tracks of the same instrument, and the track list opens
 function recAddTrack() {
@@ -4866,7 +4924,8 @@ function segSelect(seg, label) {
   el.style.display = 'none'; el.after(sel); sync();
   return sel;
 }
-[['#rSigSeg', 'Takt'], ['#rModeSeg', 'Metronom'], ['#rSoundSeg', 'Klang des Metronoms'], ['#mHandSeg', 'Hände'], ['#mWithSeg', 'Dazu'], ['#mSigSeg', 'Takt'], ['#mCountSeg', 'Einzählen'], ['#mClickSeg', 'Klick']].forEach(([id, l]) => segSelect(id, l));
+segInit('#mSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()) return; const { n } = metroSig(), spb = 60 / settings.metroBpm, a = synth.ctx.currentTime + 0.05; for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, false); });
+[['#mSoundSeg', 'Klang des Metronoms'], ['#rSigSeg', 'Takt'], ['#rModeSeg', 'Metronom'], ['#rSoundSeg', 'Klang des Metronoms'], ['#mHandSeg', 'Hände'], ['#mWithSeg', 'Dazu'], ['#mSigSeg', 'Takt'], ['#mCountSeg', 'Einzählen'], ['#mClickSeg', 'Klick']].forEach(([id, l]) => segSelect(id, l));
 // pendulum and flash are two switches; as one list: both, one of them, or neither
 {
   const sel = document.createElement('select'); sel.className = 'vsel'; sel.id = 'rShowSel'; sel.setAttribute('aria-label', 'Anzeige des Metronoms');
