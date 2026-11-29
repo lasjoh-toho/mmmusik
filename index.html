@@ -523,7 +523,7 @@ a.btn { text-decoration: none; color: inherit; }
 #midiHelp:empty { display: none; }
 .msg.info { background: rgba(220,185,120,.08); border-color: rgba(220,185,120,.35); }
 .msg.ok { background: rgba(111,224,166,.08); border-color: rgba(111,224,166,.3); }
-#seqCv { position: absolute; top: 0; right: 0; z-index: 8; cursor: pointer; }
+#seqCv { position: absolute; top: 0; right: 0; z-index: 8; cursor: pointer; touch-action: none; }
 #seqCv[hidden] { display: none; }
 .view-chip { position: absolute; right: 14px; top: 22px; z-index: 10; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); background: rgba(16,20,31,.82); color: var(--muted); font: 500 12px Inter, system-ui, sans-serif; box-shadow: 0 8px 22px rgba(0,0,0,.3); backdrop-filter: blur(8px); opacity: .55; transition: opacity .15s; }
 .view-chip:hover, .view-chip:focus-within { opacity: 1; }
@@ -549,6 +549,7 @@ a.btn { text-decoration: none; color: inherit; }
 .feather-btn[aria-pressed=true] { background: var(--gold); color: var(--gold-ink); }
 .feather-btn[hidden] { display: none; }
 #stage.mm-on .feather-btn { right: calc(var(--mmw, 190px) + 24px); }
+#stage.mm-on .metro { right: calc(var(--mmw, 190px) + 24px); width: min(430px, calc(100% - var(--mmw, 190px) - 38px)); }
 .tracks-drawer {
   position: absolute; left: 0; top: 0; bottom: var(--kbh, 120px); width: min(210px, 70vw); z-index: 9; /* ends above the keys */
   display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto;
@@ -633,6 +634,10 @@ body.free #viewChip { display: none; }
 .band .floor { position: absolute; left: 0; right: 0; bottom: 0; top: 18%; background: radial-gradient(60% 90% at 50% 100%, rgba(220,185,120,.07), transparent 70%); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
 .td-veil { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(5,7,12,.5); backdrop-filter: blur(5px); }
 .td-veil[hidden] { display: none; }
+.rec-ask .btn { display: grid; justify-items: start; gap: 2px; text-align: left; padding: 10px 14px; }
+.rec-ask .btn b { font-size: 14px; } .rec-ask .btn small { font-size: 11.5px; opacity: .75; font-weight: 400; }
+.rec-ask .td-h { display: flex; align-items: center; justify-content: space-between; }
+.rec-ask .td-h b { font-family: var(--f-display); font-size: 17px; } .rec-ask .note { margin: -4px 0 0; }
 .td-card { width: min(380px, 100%); display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(16,20,31,.98); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
 .td-card .td-h { display: flex; align-items: center; gap: 10px; }
 .td-card .td-h input { flex: 1; min-width: 0; font: 600 15px var(--f-display), Inter, sans-serif; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--fg); padding: 4px 0; }
@@ -978,6 +983,15 @@ header.bar.hide2 { display: none !important; }
         </div>
         <div class="m-acts"><button class="btn primary" id="mGo">Einzählen und aufnehmen</button><button class="btn" id="mCancel">Abbrechen</button></div>
         <p class="m-hint" id="mHint">Drücke eine Taste, danach zähle ich ein. Spiel im Takt, die Aufnahme behält Takt und Tempo und landet danach als Song in der Bibliothek, zum Üben mit Noten.</p>
+      </div>
+    </div>
+    <div class="td-veil rec-ask" id="recAsk" hidden>
+      <div class="td-card" role="dialog" aria-labelledby="recAskH">
+        <div class="td-h"><b id="recAskH">Aufnehmen</b><button class="btn icon" id="raClose" title="Schließen" aria-label="Schließen">✕</button></div>
+        <p class="note">Was möchtest du aufnehmen?</p>
+        <button class="btn primary" id="raTrack"><b>Spur zu diesem Stück</b><small id="recAskTitle"></small></button>
+        <button class="btn" id="raNew"><b>Neu</b><small>ein leeres Stück im Tempo des Metronoms</small></button>
+        <button class="btn" id="raFind"><b>Suchen</b><small>ein anderes Stück wählen und dazu aufnehmen</small></button>
       </div>
     </div>
     <div class="count-veil" id="countVeil" hidden aria-live="assertive"><b id="countNum"></b><span>Einzählen</span></div>
@@ -2051,12 +2065,17 @@ function kitIcon(type, x, y, u, lit, muted, dark) {
     cx.fill(); cx.stroke();
     ell(0, -h, r, e); cx.fillStyle = lit ? '#fff' : 'rgba(240,242,248,.9)'; cx.fill(); cx.stroke(); cx.fillStyle = col;
   };
-  const stand = (h) => { cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -h); cx.moveTo(-u * 0.35, 0); cx.lineTo(0, -u * 0.3); cx.lineTo(u * 0.35, 0); cx.stroke(); };
+  // a stand: a grey tube, drawn as a dark grey line with a lighter grey line on it
+  const stand = (h) => {
+    cx.save(); cx.shadowBlur = 0; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -h); cx.moveTo(-u * 0.35, 0); cx.lineTo(0, -u * 0.3); cx.lineTo(u * 0.35, 0);
+    const lw = Math.max(1.4, u * 0.13); cx.lineWidth = lw; cx.strokeStyle = '#5d6370'; cx.stroke(); cx.lineWidth = lw * 0.42; cx.strokeStyle = '#b4b9c4'; cx.stroke(); cx.restore();
+  };
+  const RIM = lit ? '#fff1b8' : '#a8761c';   // the edge of a cymbal: a deeper, brassy yellow
   const cym = (ry, w, hgt, kind) => {
     stand(hgt);
     cx.beginPath(); cx.moveTo(-w / 2, -hgt + (kind === 'china' ? -ry * 0.6 : ry * 0.2)); cx.quadraticCurveTo(0, -hgt - ry * 1.5, w / 2, -hgt + (kind === 'china' ? -ry * 0.6 : ry * 0.2));
     cx.quadraticCurveTo(0, -hgt + ry * 0.9, -w / 2, -hgt + (kind === 'china' ? -ry * 0.6 : ry * 0.2)); cx.closePath();
-    cx.fill(); cx.stroke();
+    cx.fill(); cx.strokeStyle = RIM; cx.stroke(); cx.strokeStyle = ink;
     ell(0, -hgt - ry * 0.35, w * (kind === 'bell' ? 0.2 : 0.09), ry * (kind === 'bell' ? 0.45 : 0.3)); cx.fillStyle = kind === 'bell' ? '#fff3cf' : col; cx.fill(); cx.stroke();
   };
   switch (type) {
@@ -2068,7 +2087,7 @@ function kitIcon(type, x, y, u, lit, muted, dark) {
     case 'tom': shell(u * 1.35, u * 0.95, 0.36); break;
     case 'floor': cx.beginPath(); cx.moveTo(-u * 0.55, 0); cx.lineTo(-u * 0.6, u * 0.12); cx.moveTo(u * 0.55, 0); cx.lineTo(u * 0.6, u * 0.12); cx.stroke(); shell(u * 1.55, u * 1.35, 0.3); break;
     case 'hhc': case 'hhp': case 'hho': { const h = u * 2.1, w = u * 1.6, gap = type === 'hho' ? u * 0.35 : u * 0.1;
-      stand(h); [h + gap, h].forEach((hh, i) => { cx.beginPath(); cx.moveTo(-w / 2, -hh); cx.quadraticCurveTo(0, -hh - u * (i ? -0.28 : 0.32), w / 2, -hh); cx.quadraticCurveTo(0, -hh + u * (i ? -0.02 : 0.1), -w / 2, -hh); cx.closePath(); cx.fill(); cx.stroke(); });
+      stand(h); [h + gap, h].forEach((hh, i) => { cx.beginPath(); cx.moveTo(-w / 2, -hh); cx.quadraticCurveTo(0, -hh - u * (i ? -0.28 : 0.32), w / 2, -hh); cx.quadraticCurveTo(0, -hh + u * (i ? -0.02 : 0.1), -w / 2, -hh); cx.closePath(); cx.fill(); cx.strokeStyle = RIM; cx.stroke(); cx.strokeStyle = ink; });
       if (type === 'hhp') { cx.beginPath(); cx.moveTo(-u * 0.45, -u * 0.05); cx.lineTo(u * 0.35, -u * 0.32); cx.lineWidth *= 2; cx.stroke(); } break; }
     case 'timpani': {                           // a copper kettle on three legs with its skin on top
       const r = u * 1.15, yt = -u * 1.35;
@@ -2128,11 +2147,11 @@ function drawKitBand(now) {
   // in front, just before the black keys end, those of the black keys further back on the black keys
   const G = KEY3D.G, L = KEY3D.L, u0 = Math.max(5, Math.min(20, ww * 0.42));
   for (const black of [true, false]) {
-    const d = L * (black ? 0.3 : 0.56), sc = G.scale(-d), y = top - G.toY(-d);
+    const d = L * (black ? 0.44 : 0.66), sc = G.scale(-d), y = top - G.toY(-d), grow = black ? 1.12 : 1.38;
     for (const m of kitOrder()) {
       const k = KB.keys[m]; if (!k || k.black !== black) continue;
       const [, type, sz, muted] = KIT[m], on = lit(m), x = W / 2 + (k.x + k.w / 2 - W / 2) * sc, pos = KIT_POS[m] || {};
-      const u = u0 * sc * sz * (KIT_CYM[type] ? 1.25 : 1), yy = y - (on ? u0 * 0.12 : 0) + (pos.dy || 0) * u * 0.6;
+      const u = u0 * grow * sc * sz * (KIT_CYM[type] ? 1.25 : 1), yy = y - (on ? u0 * 0.12 : 0) + (pos.dy || 0) * u * 0.6;
       kitIcon(type, x, yy, u * (on ? 1.06 : 1), on, muted, !black);
     }
   }
@@ -3830,7 +3849,14 @@ function segInit(id, key, onChange) {
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset[key] === undefined) return; settings[key] = b.dataset[key]; saveSettings(); sync(); onChange && onChange(); });
   sync();
 }
-segInit('#modeSeg', 'mode', () => { drill.on = false; if (settings.mode === 'free' && playing) setPlaying(false); syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } });
+// "Frei" puts the song aside: no notes anywhere, not even in the background; another mode brings it back
+let freePrev = null;
+function freeSwap() {
+  if (rec) return;
+  if (settings.mode === 'free' && song && !song.jam) { freePrev = song; jamSong(); }
+  else if (settings.mode !== 'free' && song && song.jam && freePrev) { const s = freePrev; freePrev = null; loadSong(s); }
+}
+segInit('#modeSeg', 'mode', () => { freeSwap(); drill.on = false; if (settings.mode === 'free' && playing) setPlaying(false); syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } });
 // Üben is a choice: Warten, or the song runs at 50, 75, 90 or 100 % tempo
 function syncPractice() {
   const on = settings.mode === 'chord' || settings.mode === 'play', sel = $('#practiceSel'), lbl = $('#practiceLbl');
@@ -4045,6 +4071,8 @@ function renderScores(hl) {
 
 /* ---------- Loading songs ---------- */
 function loadSong(s, meta = {}) {
+  // a piece picked after "Suchen" in the record question: the card to record a track to it opens
+  if (recPick && !s.jam) { recPick = false; setTimeout(() => { if (typeof closePanel === 'function') closePanel(); metro.fresh = false; $('#mWithSeg [data-metro-with=tracks]').click(); metroOpenScreen(); }, 60); }
   if (!s.beats.length) { for (let i = 0; i * 0.5 <= s.duration + 2; i++) s.beats.push({ time: i * 0.5, bar: i % 4 === 0, n: 4, d: 4 }); }
   score = null; page = null;
   song = s; songKey = (s.title + '|' + Math.round(s.duration)).toLowerCase();
@@ -4565,10 +4593,20 @@ function metroDraw() {
 }
 // the small metronome in the bottom right corner: it swings and counts as long as a take runs
 function metroMiniDraw() {
-  const el = $('#metroMini'), on = (settings.metroMode || 'sound') !== 'off' && ((!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
+  const ready = !rec && metroOpen() && metro.phase === 'ready';
+  const el = $('#metroMini'), on = (settings.metroMode || 'sound') !== 'off' && (ready || (!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
   if (el.hidden === on) { el.hidden = !on; stage.classList.toggle('mm-on', on); }
   if (on) { const w = el.offsetWidth + 'px'; if (stage.style.getPropertyValue('--mmw') !== w) stage.style.setProperty('--mmw', w); }
   if (!on) return;
+  if (ready) {
+    // waiting for the start: the time signature and "Bereit", the pendulum at rest
+    const { n } = metroSig(); if ($('#mmBeats').childElementCount !== n) $('#mmBeats').innerHTML = '<i></i>'.repeat(n);
+    [...$('#mmBeats').children].forEach(b => b.classList.remove('on')); el.classList.remove('hit', 'one', 'count', 'muted');
+    $('#mmArm').setAttribute('transform', 'rotate(0 60 140)'); $('#mmWeight').setAttribute('y', metroWeightY(settings.metroBpm));
+    if ($('#mmNum').textContent !== settings.metroSig) $('#mmNum').textContent = settings.metroSig;
+    if ($('#mmSub').textContent !== 'Bereit') $('#mmSub').textContent = 'Bereit';
+    return;
+  }
   let beat, n, bar = 0, pos;
   const paused = !!(rec && rec.paused);
   if (!rec || rec.overdub) {
@@ -4599,6 +4637,7 @@ function metroMiniDraw() {
   if ($('#mmSub').textContent !== sub) $('#mmSub').textContent = sub;
 }
 function metroMiniTap() {
+  if (!rec && metroOpen() && metro.phase === 'ready') { metroGoStop(); return; }
   if (rec) { metroMuted = !metroMuted; $('#metroMini').title = metroMuted ? 'Tippen: Takt wieder hörbar' : 'Tippen: Takt anhalten'; return; }
   if (song && song.jam && playing) togglePlay();
 }
@@ -4694,7 +4733,21 @@ function recBack() {
 }
 $('#rbBack').onclick = recBack;
 $('#rbDiscard').onclick = () => recStop(false);
-function toggleRec() { if (rec && rec.overdub) overdubStop(true); else if (metroOpen()) metroGoStop(); else metroOpenScreen(); }
+function toggleRec() {
+  if (rec && rec.overdub) overdubStop(true); else if (metroOpen()) metroGoStop();
+  // with a piece loaded the first question is what to record: a track to it, a new piece, or a piece still to find
+  else if (song && !song.jam && song.parts.length && !rec) recAskOpen();
+  else metroOpenScreen();
+}
+var recPick = false;   // a piece is being picked in the library, then a track is recorded to it
+function recAskOpen() { if (playing) togglePlay(); $('#recAskTitle').textContent = song.title; $('#recAsk').hidden = false; $('#raTrack').focus(); }
+function recAskClose() { $('#recAsk').hidden = true; }
+$('#raTrack').onclick = () => { recAskClose(); metro.fresh = false; $('#mWithSeg [data-metro-with=tracks]').click(); metroOpenScreen(); };
+$('#raNew').onclick = () => { recAskClose(); metro.fresh = true; metroOpenScreen(); };
+$('#raFind').onclick = () => { recAskClose(); recPick = true; openPanel('songs'); setTimeout(() => $('#q') && $('#q').focus(), 50); };
+$('#raClose').onclick = recAskClose;
+$('#recAsk').onclick = e => { if (e.target === $('#recAsk')) recAskClose(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#recAsk').hidden) recAskClose(); });
 function saveRecording(r) {
   const m = r.metro;
   let notes = eventsToNotes(r.ev, !!m);
@@ -4880,7 +4933,7 @@ function openPanel(tab) {
   $('#panelTitle').textContent = TAB_TITLES[tab];
   if (tab === 'scores') renderScores();
 }
-function closePanel() { panel.classList.remove('open'); }
+function closePanel() { panel.classList.remove('open'); recPick = false; }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) openPanel(b.dataset.tab); };
 $('#libBtn').onclick = () => panel.classList.contains('open') && !$('#tab-songs').hidden ? closePanel() : openPanel('songs');
 $('#setBtn').onclick = () => openPanel(song ? 'tracks' : 'settings');
