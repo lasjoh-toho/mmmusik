@@ -2525,8 +2525,8 @@ function render(now) {
   else if (view === 'tracks') { cx.fillStyle = 'rgba(9,11,18,.9)'; cx.fillRect(0, top, W, bottom - top); }
   else {
     // Noten: while a take runs, a strip below writes what you play, parallel to the score above
-    const wr = !!(rec && rec.overdub), cut = wr ? bottom - Math.max(150, Math.min(260, (bottom - top) * 0.42)) : bottom;
-    if (view === 'page') drawPage(top, cut); else drawScore(top, cut);
+    const wr = !!(rec && rec.overdub), cut = !wr ? bottom : !song.parts.length ? top : bottom - Math.max(150, Math.min(260, (bottom - top) * 0.42));   // a new piece has no score yet: the strip gets the whole stage
+    if (cut - top > 20) { if (view === 'page') drawPage(top, cut); else drawScore(top, cut); } else $('#score').style.height = '0px';
     if (wr) { sheetTakeOnly = true; try { drawSheet(cut, bottom, now, 'sheet'); } finally { sheetTakeOnly = false; } cx.fillStyle = 'rgba(27,33,48,.25)'; cx.fillRect(0, cut, W, 1); }
   }
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
@@ -4151,7 +4151,7 @@ function loadSong(s, meta = {}) {
   renderTracks(); renderDrawer(); renderScores(); updateHud();
 }
 /* ---------- several tracks: record a new one while the song plays ---------- */
-const drawerOpen = () => !$('#trDrawer').hidden;
+function drawerOpen() { return !$('#trDrawer').hidden; }
 function setDrawer(on) { if (!on && typeof seqSel !== 'undefined') { seqSel = null; $('#cutBar').hidden = true; } $('#trDrawer').hidden = !on; $('#seqCv').hidden = !on; $('#trBtn').setAttribute('aria-pressed', on); $('#tapeBtn').setAttribute('aria-pressed', on); $('#tapeBtn').title = on ? 'Spuren schließen' : 'Spuren öffnen'; if (on) renderDrawer(); }
 $('#tapeBtn').onclick = () => setDrawer(!drawerOpen());
 $('#trBtn').onclick = () => setDrawer(!drawerOpen());
@@ -4480,7 +4480,7 @@ function renderRecent() {
 renderRecent();
 
 /* ---------- Recording: keeps exact timing, velocity and sustain pedal ---------- */
-let rec = null;
+var rec = null;
 function recEvent(type, m, v) {
   if (!rec || rec.paused) return;
   rec.lastIn = performance.now(); rec.any = true;
@@ -4670,7 +4670,7 @@ function metroDraw() {
 // the small metronome in the bottom right corner: it swings and counts as long as a take runs
 function metroMiniDraw() {
   const ready = !rec && metroOpen() && metro.phase === 'ready';
-  const el = $('#metroMini'), on = (settings.metroMode || 'sound') !== 'off' && !metroOpen() && ((!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
+  const el = $('#metroMini'), on = ((settings.metroMode || 'sound') !== 'off' || !!rec) && !metroOpen() && ((!!rec && (rec.overdub || metro.phase !== 'ready')) || (!rec && !!song && !!song.jam && playing)) && !!synth.ctx;
   if (el.hidden === on) { el.hidden = !on; stage.classList.toggle('mm-on', on); }
   if (on) { const w = el.offsetWidth + 'px'; if (stage.style.getPropertyValue('--mmw') !== w) stage.style.setProperty('--mmw', w); }
   // coming back from the card: the metronome slides from the card into its corner
