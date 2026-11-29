@@ -213,9 +213,10 @@ body.free.band-off .band { display: none; }
 .vsel option { background: #141926; color: #e9edf6; }
 /* the count-in as a big countdown in the middle of the screen */
 .count-veil { position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 40; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; }
-.count-veil canvas { width: min(56vw, 40vh); aspect-ratio: 1; display: block; border-radius: 50%; box-shadow: 0 14px 50px rgba(0,0,0,.55); }
+.count-veil canvas { width: min(46vw, 34vh); aspect-ratio: 1; display: block; }
 .count-veil b.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .count-veil span { font: 600 13px Inter, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(236,240,248,.8); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+.count-veil.light span { color: rgba(20,24,34,.75); text-shadow: none; }
 .m-num b { font-family: var(--f-mono); font-weight: 500; font-size: clamp(44px, 10vh, 100px); line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; transition: color .1s; }
 .metro[data-phase=count] .m-num b { color: var(--gold); }
 .m-num span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
@@ -4657,26 +4658,22 @@ function countLeft() {
   if (metro.recount && b >= metro.recount - metro.n && b < metro.recount) return left(metro.recount - b);
   return 0;
 }
-// the count-in as an old film leader, reduced to the disc: two rings, a crosshair, a sweep that wipes once round per beat, and the big number
+// the count-in: just the number and a thin ring that runs round once per beat, in the colour that stands out against the view behind
 const leaderCv = $('#countLeader');
 function leaderDraw(k, f) {
   const cv = leaderCv, dpr = Math.min(2, window.devicePixelRatio || 1), box = cv.getBoundingClientRect();
   const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr); if (!w || !h) return;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  const g = cv.getContext('2d'), c = w / 2, R = w * 0.47;
+  const g = cv.getContext('2d'), c = w / 2, R = w * 0.44;
+  // the Linien, Noten and Blatt views are light, all others dark
+  const light = settings.mode !== 'free' && ['sheet', 'score', 'page'].includes(settings.view);
+  const ink = light ? '20,24,34' : '244,246,250'; cv.parentElement.classList.toggle('light', light);
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-  // the disc, light grey; the part of the beat already passed is darker, the sweep's edge a dark line
-  g.fillStyle = 'rgba(206,204,198,.94)'; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.fill();
-  const a0 = -Math.PI / 2, a1 = a0 + f * Math.PI * 2;
-  if (f > 0.002) { g.fillStyle = 'rgba(120,118,112,.94)'; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, a0, a1); g.closePath(); g.fill(); }
-  g.strokeStyle = 'rgba(25,24,22,.9)'; g.lineWidth = R * 0.022; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(a1) * R, c + Math.sin(a1) * R); g.stroke();
-  // crosshair inside the disc, and two rings
-  g.strokeStyle = 'rgba(25,24,22,.75)'; g.lineWidth = R * 0.012;
-  g.beginPath(); g.moveTo(c - R, c); g.lineTo(c + R, c); g.moveTo(c, c - R); g.lineTo(c, c + R); g.stroke();
-  g.strokeStyle = 'rgba(250,248,242,.95)'; g.lineWidth = R * 0.035; g.beginPath(); g.arc(c, c, R * 0.86, 0, Math.PI * 2); g.stroke();
-  g.lineWidth = R * 0.022; g.beginPath(); g.arc(c, c, R * 0.72, 0, Math.PI * 2); g.stroke();
-  g.font = `700 ${Math.round(R * 1.0)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#141414'; g.fillText(k, c, c + R * 0.05);
+  g.lineCap = 'round';
+  g.strokeStyle = `rgba(${ink},.18)`; g.lineWidth = Math.max(2, R * 0.025); g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+  if (f > 0.002) { g.strokeStyle = `rgba(${ink},.95)`; g.lineWidth = Math.max(2.5, R * 0.03); g.beginPath(); g.arc(c, c, R, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.stroke(); }
+  g.font = `600 ${Math.round(R * 1.05)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = `rgba(${ink},.95)`; g.fillText(k, c, c + R * 0.04);
 }
 function countDraw() {
   const k = countLeft(), el = $('#countVeil');
