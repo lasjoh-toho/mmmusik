@@ -78,7 +78,8 @@ Eine Web-App zum Klavierlernen: Songs laden, die Noten fallen als farbige Balken
   - Mit R oder dem roten Punkt erscheint sofort das kleine Metronom unten rechts („Bereit“, Antippen startet), die Karte mit den Einstellungen steht links daneben.
   - Ist ein Stück geladen, fragt die App zuerst: **Spur zu diesem Stück**, **Neu** (leeres Stück) oder **Suchen** (ein anderes Stück wählen, danach öffnet sich die Aufnahme dazu).
   - Auf der Karte steht jede Einstellung mit ihrem Wert (Hände, Instrument, Einzählen, Klick); ein Tippen öffnet die Auswahl. Auch das große „4/4“ lässt sich antippen und z. B. auf 6/8 ändern; die Punkte für die Schläge stehen direkt darunter.
-  - Beim Einzählen (Knopf oder eine Taste) läuft mitten auf dem Bildschirm ein Countdown wie der Vorspann alter Filmrollen: graues Bild mit zwei Ringen und Fadenkreuz, ein Zeiger wischt in jedem Schlag einmal herum, dazu die große Zahl, Körnung, Staub, Kratzer und Flackern. Das kleine Metronom zählt mit herunter.
+  - Beim Einzählen (Knopf oder eine Taste) läuft mitten auf dem Bildschirm ein Countdown wie der Vorspann alter Filmrollen, ohne Rahmen: eine graue Scheibe mit zwei Ringen und Fadenkreuz, ein Zeiger wischt in jedem Schlag einmal herum, dazu die große Zahl. Das kleine Metronom zählt mit herunter.
+  - Beim Mitschreiben in Linien entsteht jeder Taktstrich über dem Metronom; rechts davon stehen keine Taktstriche. Im Moment seiner Entstehung geht er als kurzer Lichtimpuls durch das ganze Bild, danach nur noch durch die Notenlinien.
   - Auch aus „Spielen“ (freies Spiel) heraus wird die Aufnahme ein neues Stück: Die Noten erscheinen sofort in der gewählten Ansicht, das Metronom steht rechts unten.
 - Springen, Notennamen (deutsch mit H oder englisch).
 
