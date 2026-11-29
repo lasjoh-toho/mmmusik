@@ -29,9 +29,13 @@ Eine Genehmigung muss schriftlich vorliegen, zum Beispiel per E-Mail oder als Br
 - Angepasste Fassungen dürfen nur unter denselben Bedingungen weitergegeben werden. Sie müssen als geändert gekennzeichnet sein.
 - Bildungseinrichtungen dürfen die Software untereinander weitergeben, solange dies nicht kommerziell geschieht.
 
-## 4. Keine Gewährleistung
+## 4. Keine Gewährleistung, Haftungsausschluss und Hinweise zum Üben
 
-Die Software wird so bereitgestellt, wie sie ist, ohne jede Gewährleistung. Der Rechteinhaber haftet nicht für Schäden aus ihrer Nutzung, außer bei Vorsatz oder grober Fahrlässigkeit oder wo das Gesetz eine Haftung zwingend vorschreibt.
+1. Die Software wird so bereitgestellt, wie sie ist, ohne jede ausdrückliche oder stillschweigende Gewährleistung, insbesondere ohne Gewähr für Fehlerfreiheit, ständige Verfügbarkeit, Eignung für einen bestimmten Zweck oder den Erhalt gespeicherter Daten wie Aufnahmen und Einstellungen.
+2. Der Rechteinhaber haftet nicht für Schäden, die aus der Nutzung oder der Unmöglichkeit der Nutzung entstehen. Das gilt für Sach-, Vermögens- und Datenschäden ebenso wie für gesundheitliche Beschwerden. Ausgenommen sind Schäden aus Vorsatz oder grober Fahrlässigkeit, Schäden aus der Verletzung von Leben, Körper oder Gesundheit, die auf einer vorsätzlichen oder fahrlässigen Pflichtverletzung des Rechteinhabers beruhen, sowie Fälle, in denen das Gesetz eine Haftung zwingend vorschreibt.
+3. **Ersetzt keinen Klavierunterricht.** mmmusik ist ein Hilfsmittel zum Üben. Es ersetzt nicht die Anleitung durch eine qualifizierte Lehrkraft, die Haltung, Technik und Fortschritt beurteilen kann.
+4. **Gesund üben.** Zu langes oder zu intensives Üben kann zu Verspannungen, Schmerzen und Überlastungsschäden an Händen, Armen, Schultern, Nacken und Rücken führen. Übe mit schonender, entspannter Haltung: Sitzhöhe so, dass die Unterarme etwa waagerecht sind, Schultern locker, Handgelenke weder abgeknickt noch durchgedrückt, Füße fest auf dem Boden. Mache regelmäßig Pausen, steigere die Übezeit langsam und höre bei Schmerzen, Taubheit oder Kribbeln sofort auf. Halten die Beschwerden an, frage eine Ärztin oder einen Arzt. Achte auch auf eine angenehme Lautstärke, besonders mit Kopfhörern, und auf ausreichend Abstand zum Bildschirm.
+5. Für Kinder und Jugendliche tragen Eltern, Erziehungsberechtigte und die Lehrkräfte die Verantwortung für eine angemessene Übedauer und Nutzung.
 
 ## 5. Bestandteile von Dritten
 
