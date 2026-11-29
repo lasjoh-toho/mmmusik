@@ -112,6 +112,8 @@ header.bar {
 /* Stage */
 #stage { position: relative; min-height: 0; overflow: hidden; touch-action: none; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#kitCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 8; pointer-events: none; }
+body.free.band-off .band { display: none; }
 #score { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
 #score * { pointer-events: none !important; }
 #scoreInner { position: absolute; top: 0; left: 0; will-change: transform; }
@@ -147,6 +149,12 @@ header.bar {
 .metro-mini.count b { color: var(--gold); }
 .metro-mini.hit { border-color: rgba(220,185,120,.6); }
 .metro-mini.hit.one { box-shadow: 0 0 0 2px rgba(220,185,120,.45), 0 0 24px rgba(220,185,120,.35); }
+/* no frame: the metronome stands free at the right edge, the pendulum swings out exactly to it (tip at x 112 of 120) */
+.metro-mini, .metro-mini:hover, .metro-mini.hit, .metro-mini.hit.one { right: 0; padding: 0; gap: 12px; border: 0; border-radius: 0; background: transparent; backdrop-filter: none; box-shadow: none; }
+.metro-mini .m-svg { margin-right: -3.6px; }
+.metro-mini .mm-info { order: -1; justify-items: end; text-align: right; }
+.metro-mini b, .metro-mini span { text-shadow: 0 1px 8px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9); }
+.metro-mini.hit.one b { color: var(--gold); }
 .m-card { margin: auto; width: min(640px, 100%); display: grid; gap: clamp(8px, 1.6vh, 14px); justify-items: center; }
 .m-top { display: flex; gap: 10px; align-items: center; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .m-top .m-state { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); font-family: var(--f-mono); letter-spacing: .04em; text-transform: none; color: var(--fg); }
@@ -2126,6 +2134,23 @@ function kitIcon(type, x, y, u, lit, muted, dark) {
 }
 // with the drum kit as the instrument, the instruments stand behind the keys: drums on the white keys in front,
 // hi-hats and cymbals of the black keys behind them; a hit makes its instrument light up
+// the kit has its own layer above the band of instruments, so the drums on the keys always stand in front
+const kitCv = document.createElement('canvas'), kitCx = kitCv.getContext('2d'); kitCv.id = 'kitCv'; kitCv.setAttribute('aria-hidden', 'true');
+let kitDirty = false;
+function kitLayer(now) {
+  if (!kitCv.isConnected) $('#cv').after(kitCv);
+  if (settings.sound !== 'drumkit') { if (kitDirty) { kitCx.setTransform(1, 0, 0, 1, 0, 0); kitCx.clearRect(0, 0, kitCv.width, kitCv.height); kitDirty = false; } return; }
+  const w = Math.round(W * DPR), h = Math.round(H * DPR); if (kitCv.width !== w || kitCv.height !== h) { kitCv.width = w; kitCv.height = h; }
+  const keep = cx; cx = kitCx; cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+  try { drawKitBand(now); } finally { cx = keep; }
+  kitDirty = true;
+}
+// the band of instruments in free play steps aside as soon as anything else is shown: another view, the tracks, a recording, theory
+var bandHide = false;
+function syncBandVis() {
+  const off = bandHide || drawerOpen() || metroOpen() || !!rec || theoryOn();
+  if (document.body.classList.contains('band-off') !== off) document.body.classList.toggle('band-off', off);
+}
 function drawKitBand(now) {
   const top = KB.top, ww = KB.ww; if (ww < 8) return;
   const lit = m => pressed.has(m) || autoOn.has(m) || (loopLit.get(m) || 0) > performance.now();
@@ -2477,7 +2502,8 @@ function render(now) {
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
   if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); }
-  if (settings.sound === 'drumkit') drawKitBand(now);
+  kitLayer(now);
+  syncBandVis();
   drawSeq();
   syncFeather();
 }
@@ -2991,8 +3017,9 @@ function drawSheet(y0, y1, now, zk) {
   const staffH = gap * 4, between = gap * 3.2;
   const total = staffH * 2 + between;
   const tTop = y0 + (h - total) / 2, tBot = tTop + staffH, bTop = tBot + between, bBot = bTop + staffH;
-  const clefW = gap * 5.5, playX = clefW + Math.max(40, (W - clefW) * 0.18);
-  const pxs = (W - playX) / (settings.look * 1.4) * Math.max(1, gap / 13);
+  const clefW = gap * 5.5, wx = writeX(), playX0 = clefW + Math.max(40, (W - clefW) * 0.18), playX = wx != null ? Math.max(clefW + 40, wx) : playX0;
+  // the scale stays the same while writing, only the play line moves over to the metronome
+  const pxs = (W - playX0) / (settings.look * 1.4) * Math.max(1, gap / 13);
   const xOf = time => playX + (time - t) * pxs;
   const ink = '#1b2130';
   sheetHits = []; sheetGeo = { gap, pxs, playX };
@@ -3003,7 +3030,9 @@ function drawSheet(y0, y1, now, zk) {
     const bi = lb(song.beats, t - (playX / pxs), 'time');
     cx.fillStyle = 'rgba(27,33,48,.5)'; cx.font = `500 ${Math.max(9, gap)}px Inter, system-ui, sans-serif`; cx.textAlign = 'left'; cx.textBaseline = 'bottom';
     let barNo = song.beats.slice(0, bi).filter(b => b.bar).length;
-    for (let i = bi; i < song.beats.length; i++) { const b = song.beats[i]; if (!b.bar) continue; barNo++; const x = xOf(b.time) - gap * 0.9; if (x > W) break; if (x < clefW) continue; cx.fillRect(Math.round(x), tTop, 1, bBot - tTop); cx.fillText(barNo, x + 3, tTop - 3); }
+    for (let i = bi; i < song.beats.length; i++) { const b = song.beats[i]; if (!b.bar) continue; barNo++; const x = xOf(b.time) - (wx != null ? 0 : gap * 0.9); if (x > W) break; if (x < clefW) continue; cx.fillRect(Math.round(x), tTop, 1, bBot - tTop); cx.fillText(barNo, x + 3, tTop - 3);
+      // writing: the bar line runs once through the whole picture, bright where it is born above the metronome
+      if (wx != null) { const fresh = Math.max(0, 1 - (playX - x) / 140); cx.save(); cx.fillStyle = `rgba(200,150,60,${(0.45 + 0.5 * fresh).toFixed(3)})`; cx.fillRect(Math.round(x) - (fresh > 0.5 ? 1 : 0), y0, fresh > 0.5 ? 2.5 : 1.5, h); cx.restore(); cx.fillStyle = 'rgba(27,33,48,.5)'; } }
     const { LET, ACC } = spelling();
     const tStart = t - playX / pxs, tEnd = t + (W - playX) / pxs;
     const s0 = lb(song.all, tStart - song.maxDur, 'start');
@@ -3856,7 +3885,8 @@ function freeSwap() {
   if (settings.mode === 'free' && song && !song.jam) { freePrev = song; jamSong(); }
   else if (settings.mode !== 'free' && song && song.jam && freePrev) { const s = freePrev; freePrev = null; loadSong(s); }
 }
-segInit('#modeSeg', 'mode', () => { freeSwap(); drill.on = false; if (settings.mode === 'free' && playing) setPlaying(false); syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } });
+$('#viewSeg').addEventListener('click', e => { if (settings.mode === 'free' && e.target.closest('button[data-view]')) bandHide = true; });
+segInit('#modeSeg', 'mode', () => { if (settings.mode === 'free') bandHide = false; freeSwap(); drill.on = false; if (settings.mode === 'free' && playing) setPlaying(false); syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } });
 // Üben is a choice: Warten, or the song runs at 50, 75, 90 or 100 % tempo
 function syncPractice() {
   const on = settings.mode === 'chord' || settings.mode === 'play', sel = $('#practiceSel'), lbl = $('#practiceLbl');
@@ -4553,6 +4583,11 @@ function metroGoStop() {
 }
 function metroCancel() { metro.fresh = false; metroStop(false); }
 // the count-in as a countdown in the middle of the screen: how many beats are left before the take starts
+// where the small metronome swings, in stage pixels: while a take runs, the Linien view writes the notes there
+function writeX() {
+  if (!rec || !rec.overdub) return null; const el = $('#metroMini'); if (el.hidden) return null;
+  const r = el.querySelector('.m-svg').getBoundingClientRect(), sr = stage.getBoundingClientRect(); return r.left - sr.left + r.width / 2;
+}
 function countLeft() {
   const c = synth.ctx; if (!rec || rec.paused || !c) return 0;
   if (rec.overdub) {
@@ -5790,6 +5825,7 @@ function frame() {
 /* ---------- start screen: what do you want to do? The band plays in the background ---------- */
 const songCat = def => def.cat || (/Volk/.test(def.source) ? 'kids' : 'classic');
 function setModeTo(m) {
+  if (m === 'free') bandHide = false;
   drill.on = false; settings.mode = m; saveSettings();
   document.querySelectorAll('#modeSeg button[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
   syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } fitFooter();
