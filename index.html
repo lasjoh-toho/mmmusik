@@ -213,11 +213,10 @@ body.free.band-off .band { display: none; }
 .vsel option { background: #141926; color: #e9edf6; }
 /* the count-in as a big countdown in the middle of the screen */
 .count-veil { position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 40; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; }
-.count-veil b { font: 600 clamp(90px, 26vh, 240px)/1 var(--f-mono); color: var(--gold); text-shadow: 0 0 40px rgba(220,185,120,.45), 0 6px 30px rgba(0,0,0,.6); }
-.count-veil b.pop { animation: cdPop .45s ease-out; }
+.count-veil { background: rgba(5,6,11,.35); }
+.count-veil canvas { width: min(56vw, 42vh * 1.33); aspect-ratio: 4 / 3; display: block; border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,.65); }
+.count-veil b.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .count-veil span { font: 600 13px Inter, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(236,240,248,.8); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
-@keyframes cdPop { from { transform: scale(1.35); opacity: .3; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .count-veil b.pop { animation: none; } }
 .m-num b { font-family: var(--f-mono); font-weight: 500; font-size: clamp(44px, 10vh, 100px); line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; transition: color .1s; }
 .metro[data-phase=count] .m-num b { color: var(--gold); }
 .m-num span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
@@ -1027,7 +1026,7 @@ header.bar.hide2 { display: none !important; }
         <button class="btn" id="raFind"><b>Suchen</b><small>ein anderes Stück wählen und dazu aufnehmen</small></button>
       </div>
     </div>
-    <div class="count-veil" id="countVeil" hidden aria-live="assertive"><b id="countNum"></b><span>Einzählen</span></div>
+    <div class="count-veil" id="countVeil" hidden aria-live="assertive"><canvas id="countLeader" aria-hidden="true"></canvas><b id="countNum" class="sr"></b><span>Einzählen</span></div>
     <div class="drop-veil" id="dropVeil" hidden>MIDI-Datei hier ablegen</div>
     <div class="td-veil" id="tdVeil" hidden>
       <div class="td-card" role="dialog" aria-label="Spur einstellen">
@@ -3819,11 +3818,14 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') { metroCancel(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); metroGoStop(); return; }
   }
-  if (e.code === 'Space') { e.preventDefault(); togglePlay(); return; }
+  // space holds at the start of the bar just played, so playing on starts there again
+  if (e.code === 'Space') { e.preventDefault(); const was = playing && !rec; togglePlay(); if (was && !playing) { const b = barAt(t, 0); if (b != null) seek(b); } return; }
   if (e.code === 'Home') { restart(); return; }
+  if (e.code === 'Enter' && !e.repeat && song && !rec && !e.target.closest('button, a, [role=button], [tabindex]')) { e.preventDefault(); seek(Math.min(0, song.firstStart)); return; }
   if (e.code === 'KeyR' && !e.repeat && !KEYMAP.KeyR) { toggleRec(); return; }
-  if (e.code === 'ArrowLeft') { seek(t - 5); return; }
-  if (e.code === 'ArrowRight') { seek(t + 5); return; }
+  // the arrows jump one bar back or forward
+  if (e.code === 'ArrowLeft') { e.preventDefault(); const b = barAt(t, -1); seek(b != null ? b : t - 5); return; }
+  if (e.code === 'ArrowRight') { e.preventDefault(); const b = barAt(t, 1); seek(b != null ? b : t + 5); return; }
   if (e.code === 'ArrowUp') { setSpeed(settings.speed + 5); e.preventDefault(); return; }
   if (e.code === 'ArrowDown') { setSpeed(settings.speed - 5); e.preventDefault(); return; }
   if (e.code === 'KeyZ') { if (!e.repeat) kbOct = Math.max(24, kbOct - 12); return; }
@@ -3888,6 +3890,13 @@ function togglePlay() {
   if (!playing && t >= song.duration) restart();
   if (!playing) ensureRange();
   setPlaying(!playing);
+}
+// bar lines of the song: dir 0 the bar t is in, -1 the bar before (from just after a bar line it goes one further back), 1 the next one
+function barAt(x, dir) {
+  const B = song && song.beats ? song.beats.filter(b => b.bar).map(b => b.time) : []; if (!B.length) return null;
+  if (dir > 0) { const n = B.find(v => v > x + 0.05); return n != null ? n : null; }
+  const lim = dir < 0 ? x - (playing ? 0.6 : 0.05) : x + 0.02; let r = null; for (const v of B) { if (v <= lim) r = v; else break; }
+  return r != null ? r : B[0];
 }
 function restart() { if (!song) return; if (drill.on) { drill.clean = 0; drillJump(); return; } ensureRange(); seek(song.firstStart - (settings.mode === 'watch' ? 1 : 2.5)); setPlaying(true); }
 $('#playBtn').onclick = togglePlay; $('#restartBtn').onclick = () => { synth.ensure(); restart(); };
@@ -4618,9 +4627,9 @@ function metroStop(keep) {
 }
 function metroGoStop() {
   if (metro.phase !== 'ready') { metroStop(true); return; }
-  if (metro.fresh) { metro.fresh = false; metroCardHide(); blankSong(); overdubStart(); return; }
+  // a take to the loaded piece's tracks, otherwise always a new piece: so the notes show at once in every view, also coming from free play
   if (metroTracks()) { metroCardHide(); overdubStart(); return; }
-  metroStart();
+  metro.fresh = false; metroCardHide(); blankSong(); overdubStart();
 }
 function metroCancel() { metro.fresh = false; metroStop(false); }
 // the count-in as a countdown in the middle of the screen: how many beats are left before the take starts
@@ -4629,24 +4638,69 @@ function writeX() {
   if (!rec || !rec.overdub) return null; const el = $('#metroMini'); if (el.hidden) return null;
   const r = el.querySelector('.m-svg').getBoundingClientRect(), sr = stage.getBoundingClientRect(); return r.left - sr.left + r.width / 2;
 }
+// countRem: the beats still left as a fraction, so the film leader's sweep runs smoothly through each beat
+var countRem = 0;
 function countLeft() {
-  const c = synth.ctx; if (!rec || rec.paused || !c) return 0;
+  const c = synth.ctx; countRem = 0; if (!rec || rec.paused || !c) return 0;
+  const left = r => { if (r <= 0) return 0; countRem = r; return Math.ceil(r); };
   if (rec.overdub) {
-    if (rec.starting && rec.cnt) { const k = Math.floor((c.currentTime - rec.cnt.a) / rec.cnt.spb + 0.08); return k < rec.cnt.n ? rec.cnt.n - Math.max(0, k) : 0; }
-    if (playing && rec.countTo != null && t < rec.countTo - 0.02) return Math.ceil((rec.countTo - t) / rec.countSpb - 0.08);
+    if (rec.starting && rec.cnt) return left(rec.cnt.n - Math.max(0, (c.currentTime - rec.cnt.a) / rec.cnt.spb + 0.08));
+    if (playing && rec.countTo != null && t < rec.countTo - 0.02) return left((rec.countTo - t) / rec.countSpb - 0.08);
     return 0;
   }
   if (metro.phase === 'ready' || !metro.spb) return 0;
-  const bi = Math.floor((c.currentTime - metro.a0) / metro.spb + 0.08);
-  if (metro.phase === 'count' && bi < metro.countBeats) return metro.countBeats - Math.max(0, bi);
-  if (metro.recount && bi >= metro.recount - metro.n && bi < metro.recount) return metro.recount - bi;
+  const b = (c.currentTime - metro.a0) / metro.spb + 0.08;
+  if (metro.phase === 'count' && b < metro.countBeats) return left(metro.countBeats - Math.max(0, b));
+  if (metro.recount && b >= metro.recount - metro.n && b < metro.recount) return left(metro.recount - b);
   return 0;
+}
+// the count-in as an old film leader: a grey frame with two rings and a crosshair, a sweep that wipes once round per beat, and the big number
+const leaderCv = $('#countLeader'), leaderSeed = Math.random() * 1e4;
+function leaderDraw(k, f, now) {
+  const cv = leaderCv, dpr = Math.min(2, window.devicePixelRatio || 1), box = cv.getBoundingClientRect();
+  const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr); if (!w || !h) return;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'), cxm = w / 2, cym = h / 2, R = Math.min(w, h) * 0.36;
+  const fl = 0.93 + 0.07 * Math.sin(now * 0.047 + Math.sin(now * 0.013) * 3);   // the projector's flicker
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  // the frame with rounded corners, light grey, a little warm like old stock
+  const rr = Math.min(w, h) * 0.07; g.beginPath(); g.roundRect(0, 0, w, h, rr); g.save(); g.clip();
+  const L = Math.round(196 * fl), D = Math.round(122 * fl);
+  g.fillStyle = `rgb(${L},${L - 4},${L - 12})`; g.fillRect(0, 0, w, h);
+  // the sweep: the part already passed in this beat is darker, the edge is a bright line
+  const a0 = -Math.PI / 2, a1 = a0 + f * Math.PI * 2;
+  if (f > 0.002) { g.fillStyle = `rgb(${D},${D - 3},${D - 9})`; g.beginPath(); g.moveTo(cxm, cym); g.arc(cxm, cym, Math.hypot(w, h), a0, a1); g.closePath(); g.fill(); }
+  g.strokeStyle = 'rgba(30,28,25,.85)'; g.lineWidth = Math.max(2, R * 0.025);
+  g.beginPath(); g.moveTo(cxm, cym); g.lineTo(cxm + Math.cos(a1) * w, cym + Math.sin(a1) * w); g.stroke();
+  // crosshair through the whole frame and the two rings
+  g.strokeStyle = 'rgba(20,18,16,.9)'; g.lineWidth = Math.max(1.5, R * 0.018);
+  g.beginPath(); g.moveTo(0, cym); g.lineTo(w, cym); g.moveTo(cxm, 0); g.lineTo(cxm, h); g.stroke();
+  g.strokeStyle = 'rgba(250,248,242,.95)'; g.lineWidth = Math.max(3, R * 0.05);
+  g.beginPath(); g.arc(cxm, cym, R, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = Math.max(2, R * 0.03); g.beginPath(); g.arc(cxm, cym, R * 0.82, 0, Math.PI * 2); g.stroke();
+  // the number, black and heavy, with a soft halo so it stands on the sweep too
+  g.font = `700 ${Math.round(R * 1.25)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = R * 0.06; g.strokeStyle = 'rgba(245,242,235,.55)'; g.strokeText(k, cxm, cym + R * 0.06);
+  g.fillStyle = '#111'; g.fillText(k, cxm, cym + R * 0.06);
+  // grain, dust and a scratch that jump with every frame of the film (about 18 per second)
+  const fr = Math.floor(now / 55), rnd = i => { const x = Math.sin((fr + leaderSeed) * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < 140; i++) { g.fillStyle = rnd(i * 3) < 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.14)'; const s = (0.6 + rnd(i * 3 + 2) * 1.6) * dpr; g.fillRect(rnd(i * 3) * w, rnd(i * 3 + 1) * h, s, s); }
+  for (let i = 0; i < 3; i++) if (rnd(500 + i) < 0.45) { g.fillStyle = 'rgba(15,12,10,.55)'; g.beginPath(); g.ellipse(rnd(510 + i) * w, rnd(520 + i) * h, (1 + rnd(530 + i) * 3) * dpr, (1 + rnd(540 + i) * 5) * dpr, rnd(550 + i) * 3, 0, Math.PI * 2); g.fill(); }
+  if (rnd(600) < 0.6) { const x = rnd(601) * w; g.strokeStyle = rnd(602) < 0.5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.3)'; g.lineWidth = dpr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd(603) - 0.5) * 12 * dpr, h); g.stroke(); }
+  // a vignette like a projector's light
+  const vg = g.createRadialGradient(cxm, cym, R * 0.6, cxm, cym, Math.hypot(w, h) * 0.6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(30,22,10,.45)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h); g.restore();
 }
 function countDraw() {
   const k = countLeft(), el = $('#countVeil');
   if (!k) { if (!el.hidden) el.hidden = true; return; }
-  el.hidden = false; const b = $('#countNum');
-  if (b.textContent !== String(k)) { b.textContent = k; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  if (el.hidden) el.hidden = false;
+  const now = performance.now(), f = Math.min(1, Math.max(0, 1 - (countRem - (k - 1))));
+  // a small jitter of the whole frame, as when film runs through the gate
+  const fr = Math.floor(now / 55), jy = (Math.sin(fr * 7.1) * 0.5 + Math.sin(fr * 2.3) * 0.5) * 1.4;
+  leaderCv.style.transform = `translateY(${jy.toFixed(2)}px)`;
+  $('#countNum').textContent = k;
+  leaderDraw(String(k), f, now);
 }
 function metroDraw() {
   if (!metroOpen() || (rec && rec.paused)) return;
