@@ -168,7 +168,26 @@ header.bar {
 .m-svg .weight { fill: var(--gold); }
 #mGrab { cursor: ns-resize; touch-action: none; }
 .m-svg .pivot { fill: #e9edf6; }
-.m-num { display: grid; justify-items: center; min-width: 4ch; }
+.m-num { position: relative; display: grid; justify-items: center; gap: 10px; min-width: 4ch; }
+.m-num .m-beats { margin: 2px 0 0; }
+/* tap the time signature to choose another one */
+.m-sig-sel { position: absolute; left: 0; right: 0; top: 0; height: 56px; opacity: 0; cursor: pointer; font-size: 16px; }
+.metro:not([data-phase=ready]) .m-sig-sel, .metro[data-with=tracks] .m-sig-sel { display: none; }
+.metro[data-phase=ready]:not([data-with=tracks]) .m-num b::after { content: '▾'; font-size: .26em; vertical-align: middle; margin-left: .2em; color: var(--muted); }
+.metro[data-phase=ready]:not([data-with=tracks]) .m-num:hover b { color: var(--gold); }
+/* a setting as its value: tap it and a list opens */
+.vsel { appearance: none; -webkit-appearance: none; height: 30px; padding: 0 26px 0 11px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer;
+  background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3abbd' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center / 10px 6px;
+  color: var(--fg); font: 500 13px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+.vsel:hover, .vsel:focus-visible { border-color: rgba(220,185,120,.55); color: var(--gold); outline: none; }
+.vsel option { background: #141926; color: #e9edf6; }
+/* the count-in as a big countdown in the middle of the screen */
+.count-veil { position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 40; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; }
+.count-veil b { font: 600 clamp(90px, 26vh, 240px)/1 var(--f-mono); color: var(--gold); text-shadow: 0 0 40px rgba(220,185,120,.45), 0 6px 30px rgba(0,0,0,.6); }
+.count-veil b.pop { animation: cdPop .45s ease-out; }
+.count-veil span { font: 600 13px Inter, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(236,240,248,.8); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+@keyframes cdPop { from { transform: scale(1.35); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .count-veil b.pop { animation: none; } }
 .m-num b { font-family: var(--f-mono); font-weight: 500; font-size: clamp(44px, 10vh, 100px); line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; transition: color .1s; }
 .metro[data-phase=count] .m-num b { color: var(--gold); }
 .m-num span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
@@ -178,11 +197,7 @@ header.bar {
 .m-beats i.on { background: var(--gold); transform: scale(1.15); box-shadow: 0 0 18px rgba(220,185,120,.6); }
 .metro[data-phase=rec] .m-beats i.on { background: #ff8a96; box-shadow: 0 0 18px rgba(255,93,108,.55); }
 .m-cfg { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; align-items: center; }
-.metro:not([data-phase=ready]) .m-cfg, .metro:not(.more) .m-cfg { display: none; }
-.m-more { border: 0; background: none; color: var(--muted); font: 500 12px Inter, system-ui, sans-serif; cursor: pointer; padding: 2px 8px; }
-.m-more:hover { color: var(--gold); }
-.metro.more .m-more span { display: inline-block; transform: rotate(180deg); }
-.metro:not([data-phase=ready]) .m-more { display: none; }
+.metro:not([data-phase=ready]) .m-cfg { display: none; }
 .m-vol { display: flex; align-items: center; gap: 8px; height: 30px; }
 .m-vol input { width: 120px; }
 .m-vol b { font-family: var(--f-mono); font-weight: 400; font-size: 11px; color: var(--fg); min-width: 3ch; text-align: right; letter-spacing: 0; }
@@ -323,7 +338,9 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .knobs .k-lbl { white-space: nowrap; }
 .inst-ctl { flex-direction: column; align-items: center; gap: 1px; }
 .inst-ctl::after { bottom: auto; top: 100%; }
-.inst-btn svg { width: 22px; height: 22px; }
+/* instrument and rhythm: no ring and no padding, so the picture can fill the whole button */
+.inst-btn { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.inst-btn svg { width: 100%; height: 100%; }
 .inst-ctl:hover .inst-btn, .inst-ctl.open .inst-btn { color: var(--gold); border-color: rgba(220,185,120,.5); }
 .dp-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,7,12,.55); backdrop-filter: blur(6px); }
 .dp-veil[hidden] { display: none; }
@@ -535,7 +552,7 @@ a.btn { text-decoration: none; color: inherit; }
 .tracks-drawer {
   position: absolute; left: 0; top: 0; bottom: var(--kbh, 120px); width: min(210px, 70vw); z-index: 9; /* ends above the keys */
   display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto;
-  background: rgba(12,15,24,.94); backdrop-filter: blur(10px); border-right: 1px solid var(--line); box-shadow: 12px 0 30px rgba(0,0,0,.35);
+  background: rgba(12,15,24,.94); backdrop-filter: blur(10px); border-right: 1px solid var(--line);
   animation: tdIn .2s ease;
 }
 @keyframes tdIn { from { transform: translateX(-16px); opacity: 0; } }
@@ -543,8 +560,10 @@ a.btn { text-decoration: none; color: inherit; }
 .tracks-drawer .btn { font-size: 12.5px; padding: 8px 10px; }
 .tracks-drawer > .note { font-size: 11.5px; }
 .td-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--f-display); font-size: 15px; }
-.td-list { display: grid; gap: 6px; }
-.td-list .track { grid-template-columns: 34px 1fr 24px; padding: 6px 6px 6px 6px; gap: 6px; height: 58px; box-sizing: border-box; border-left: 3px solid var(--rc, var(--line)); cursor: default; user-select: none; }
+/* the menu is cut into exactly the rows of the lanes beside it: every row runs on as its lane across the screen */
+.td-list { display: grid; gap: 0; margin: 0 -10px; border-top: 1px solid var(--line); }
+.td-list .track { grid-template-columns: 34px 1fr 24px; padding: 6px 8px 6px 7px; gap: 6px; height: 58px; box-sizing: border-box; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); border-left: 3px solid var(--rc, var(--line)); background: rgba(255,255,255,.035); cursor: default; user-select: none; }
+.td-list .track.rec { background: rgba(255,93,108,.07); border-left-color: #ff5d6c; border-left-style: dashed; }
 .td-list .track.rec { grid-template-columns: 14px 1fr; }
 .td-list .tr-ic { width: 34px; height: 34px; padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
 .td-list .tr-ic:hover { border-color: rgba(220,185,120,.6); color: var(--gold); }
@@ -721,7 +740,18 @@ table.scores tr.me td { color: var(--gold); }
 /* the rhythm picker: its own button next to the instrument */
 .rhy-ctl .rhy-panel { width: 460px; }
 .rhy-panel .note { margin: 0; font-size: 10.5px; color: var(--muted); }
-.drum-chips button small { opacity: .7; margin-left: 4px; font-size: 9.5px; }
+/* the rhythms as a list of rows: name left, time signature right */
+.rhy-panel .drum-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; max-height: min(46vh, 360px); overflow-y: auto; }
+.rhy-panel .drum-chips h5 { grid-column: 1 / -1; margin: 8px 0 2px; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.rhy-panel .drum-chips button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); border-radius: 0; background: transparent; color: var(--fg); font-size: 12.5px; text-align: left; }
+.rhy-panel .drum-chips button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rhy-panel .drum-chips button i { font: 500 11px var(--f-mono); font-style: normal; color: var(--muted); }
+.rhy-panel .drum-chips button:hover { background: var(--glass); color: var(--gold); }
+.rhy-panel .drum-chips button[aria-pressed=true] { background: linear-gradient(90deg, rgba(220,185,120,.2), rgba(220,185,120,.04)); color: var(--gold); box-shadow: inset 2px 0 0 var(--gold); border-color: rgba(220,185,120,.2); }
+.rhy-panel .drum-chips button[aria-pressed=true] i { color: var(--gold); }
+.rhy-panel .drum-chips button.own { border-style: solid; }
+.rhy-panel .drum-chips .dp-new { grid-column: 1 / -1; justify-self: start; justify-content: flex-start; align-items: center; margin-top: 10px; padding: 5px 12px 5px 8px; border: 1px solid rgba(220,185,120,.5); border-radius: 8px; color: var(--gold); }
+@media (max-width: 560px) { .rhy-panel .drum-chips { grid-template-columns: repeat(2, 1fr); } }
 /* the start screen: what do you want to do? The band waits behind it. Tiles without borders, lifted by their shadows */
 .start-veil { background: radial-gradient(80% 70% at 50% 40%, rgba(4,6,10,.25), rgba(4,6,10,.72)); backdrop-filter: none; z-index: 60; }
 .start-veil[hidden] { display: none; }
@@ -818,7 +848,7 @@ header.bar.hide2 { display: none !important; }
       <div class="pop-panel down inst-panel"><div class="inst-groups" id="instGrid"></div><h4>Schlagzeug-Klang</h4><div class="kit-chips" id="kitChips"></div><p class="kit-note" id="kitNote" hidden></p></div>
     </div>
     <div class="pop-ctl inst-ctl rhy-ctl" id="rhyCtl">
-      <button class="pop-btn inst-btn" id="rhyBtn" title="Rhythmus zur Begleitung" aria-label="Rhythmus zur Begleitung" aria-expanded="false"><svg viewBox=" 0   0   449.5   449.5 " fill="currentColor" aria-hidden="true"><path d="M314.8 105.4c-3.5-14.5-6-29.1-7.5-43.4c6.3-3.1 9.3-6.8 9.3-11c0 0 0-15.1 0-15.6c0-4.8-3.2-9.2-9.6-13c-1.7-6.6-10.3-12-25.7-16.1C266.2 2.2 246.1 0 224.8 0c-21.3 0-41.4 2.2-56.6 6.3c-15.3 4.1-23.9 9.5-25.7 16.1c-6.4 3.8-9.6 8.1-9.6 13c0 0.6 0 15.6 0 15.6c0 4.2 3.1 7.9 9.3 11c-1.5 14.4-4 28.9-7.5 43.4c-6.8 28.6-10.3 59.5-10.3 91.7c0 42.4 6.1 83.1 17.7 117.7c13.5 40.3 22.9 80.3 28 118.8l0.3 2c0.2 1.4 1.1 2.6 2.4 3.1c16.5 7.2 34.3 10.8 52.1 10.8c17.8 0 35.5-3.6 52.1-10.8c1.3-0.6 2.2-1.7 2.4-3.1l0.3-2c5.1-38.5 14.5-78.4 27.9-118.8c11.6-34.6 17.7-75.3 17.7-117.7C325.1 164.9 321.6 134 314.8 105.4zM170.2 14C184.7 10.1 204.1 8 224.8 8s40 2.1 54.5 6c15.9 4.2 20 9 20 10.9s-4.2 6.7-20 10.9c-14.5 3.9-33.9 6-54.5 6s-40-2.1-54.5-6c-15.9-4.2-20-9-20-10.9S154.4 18.2 170.2 14zM144.1 30.9c3.4 5.1 11.5 9.3 24 12.6c15.2 4 35.3 6.3 56.6 6.3s41.4-2.2 56.6-6.3c12.6-3.3 20.6-7.6 24-12.6c2.1 1.6 3.2 3.2 3.2 4.5c0 2.5-4.8 7.9-22.8 12.6c-16.3 4.3-38 6.7-61.1 6.7s-44.8-2.4-61.1-6.7c-18-4.8-22.8-10.2-22.8-12.6C140.9 34.1 142.1 32.5 144.1 30.9zM140.9 51V47.2C156.1 57.4 190.6 62.7 224.8 62.7s68.7-5.3 83.9-15.5v3.7c0 0.7-2.5 4-14.6 7.5c-2.1 0.6-3.3 2.8-2.8 4.9c0.2 0.6 0.2 1.2 0.2 1.8c0 3.8-3.1 6.9-6.9 6.9c-3.4 0-6.4-2.6-6.9-6c-0.1-1.1-0.7-2-1.6-2.6c-0.9-0.6-1.9-0.9-3-0.8c-14.3 2.1-31.1 3.2-48.4 3.2s-34.1-1.1-48.4-3.2c-1.1-0.2-2.1 0.1-3 0.8c-0.9 0.6-1.4 1.6-1.6 2.6c-0.5 3.4-3.4 6-6.9 6c-3.8 0-6.9-3.1-6.9-6.9c0-0.6 0.1-1.2 0.2-1.8c0.6-2.1-0.7-4.3-2.8-4.9C143.4 55 140.9 51.7 140.9 51zM299.4 135.1l-5.7 10.8l-7.6-9.6l5.7-10.8L299.4 135.1zM157.7 125.5l5.7 10.8l-7.6 9.6l-5.7-10.8L157.7 125.5zM178 432.3c-0.4-3-0.8-6.1-1.3-9.1c15.5 5.4 31.8 8.1 48.1 8.1c16.3 0 32.6-2.7 48.1-8.1c-0.5 3-0.9 6.1-1.3 9.1C241.7 444.6 207.8 444.6 178 432.3zM299.8 312.2c-11.5 34.5-20.1 68.7-25.5 101.9c-31.6 12.2-67.4 12.2-99 0c-5.5-33.3-14.1-67.5-25.5-101.9c-11.3-33.8-17.2-73.6-17.2-115.2c0-31.6 3.4-61.8 10.1-89.8c3.4-14 7.5-42.1 7.5-42.1c0 0 0 0 0 0c0 5.7 3.2 10.7 8 13.2l-3.5 38.3l-12.3 15.4c-1 1.2-1.1 3-0.4 4.4l9.8 18.5c0.6 1.2 1.8 2 3.2 2.1c0.1 0 0.2 0 0.4 0c1.2 0 2.4-0.6 3.1-1.5l13-16.4c1-1.2 1.1-3 0.4-4.4l-9.3-17.4l3.4-37.4c5.6-0.4 10.6-3.9 12.8-8.9c13.9 1.8 29.7 2.8 46.1 2.8s32.2-1 46.1-2.8c2.2 5 7.1 8.6 12.8 8.9l3.4 37.4l-9.3 17.4c-0.7 1.4-0.6 3.1 0.4 4.4l13 16.4c0.8 1 1.9 1.5 3.1 1.5c0.1 0 0.2 0 0.4 0c1.3-0.1 2.5-0.9 3.2-2.1l9.8-18.5c0.7-1.4 0.6-3.1-0.4-4.4l-12.3-15.4l-3.5-38.3c4.7-2.5 8-7.5 8-13.2c0 0 0 0 0 0c0 0 4.2 28.1 7.5 42.1c6.7 28 10 58.2 10 89.8C317.1 238.6 311.1 278.4 299.8 312.2z"/></svg></button>
+      <button class="pop-btn inst-btn" id="rhyBtn" title="Rhythmus zur Begleitung" aria-label="Rhythmus zur Begleitung" aria-expanded="false"><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M16.01 46.64 L26.97 6.69 L25.06 6.11 L11.81 45.36Z"/><ellipse cx="26.76" cy="3.98" rx="1.52" ry="2.38" transform="rotate(17.0 26.76 3.98)"/><path d="M36.19 45.36 L22.94 6.11 L21.03 6.69 L31.99 46.64Z"/><ellipse cx="21.24" cy="3.98" rx="1.52" ry="2.38" transform="rotate(-17.0 21.24 3.98)"/></svg></button>
       <span class="k-lbl" id="rhyLbl">Rhythmus</span>
       <div class="pop-panel down inst-panel rhy-panel">
         <div class="rhy-top"><div class="rf"><h4>Takt</h4><span class="seg" id="rSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
@@ -936,15 +966,13 @@ header.bar.hide2 { display: none !important; }
             <div class="pop-panel m-bpm-panel"><span class="rl">schneller</span><input type="range" id="mBpm" min="40" max="208" step="1" aria-label="Metronom-Tempo in Schlägen pro Minute"><span class="rl">langsamer</span><button class="btn mini" id="mTap" title="Im Tempo mehrmals tippen">Tippen</button></div>
           </div>
           </div>
-          <div class="m-num"><b id="mNum">4/4</b><span id="mSub">Takt</span></div>
+          <div class="m-num"><b id="mNum">4/4</b><div class="m-beats" id="mBeats"></div><span id="mSub">Takt</span></div>
         </div>
-        <div class="m-beats" id="mBeats"></div>
-        <button type="button" class="m-more" id="mMore" aria-expanded="false">Einstellungen <span aria-hidden="true">▾</span></button>
         <div class="m-cfg">
           <div class="m-f">Hände<span class="seg" id="mHandSeg"><button data-rec-hand="P" title="Eine Spur für beide Hände; die Noten teilt die Trennlinie auf">Beide</button><button data-rec-hand="R">Rechte</button><button data-rec-hand="L">Linke</button><button data-rec-hand="A">Begleitung</button></span></div>
           <div class="m-f">Instrument<button class="btn mini" id="mInst" title="Instrument wählen">Flügel</button></div>
           <div class="m-f" id="mWithF" hidden>Dazu<span class="seg" id="mWithSeg"><button data-metro-with="metro" title="Nur das Metronom">Metronom</button><button data-metro-with="tracks" title="Das geladene Lied mit seinen Spuren spielt mit, du nimmst eine neue Spur dazu auf">Spuren</button></span></div>
-          <div class="m-f m-only">Takt<span class="seg" id="mSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
+          <div class="m-f m-only" hidden>Takt<span class="seg" id="mSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
           <div class="m-f m-only">Einzählen<span class="seg" id="mCountSeg"><button data-metro-count="0">Aus</button><button data-metro-count="1">1 Takt</button><button data-metro-count="2">2 Takte</button></span></div>
           <div class="m-f m-snd">Klick<span class="seg" id="mClickSeg"><button data-metro-click="on">Immer</button><button data-metro-click="count">Nur Einzählen</button><button data-metro-click="off">Stumm</button></span></div>
         </div>
@@ -952,6 +980,7 @@ header.bar.hide2 { display: none !important; }
         <p class="m-hint" id="mHint">Drücke eine Taste, danach zähle ich ein. Spiel im Takt, die Aufnahme behält Takt und Tempo und landet danach als Song in der Bibliothek, zum Üben mit Noten.</p>
       </div>
     </div>
+    <div class="count-veil" id="countVeil" hidden aria-live="assertive"><b id="countNum"></b><span>Einzählen</span></div>
     <div class="drop-veil" id="dropVeil" hidden>MIDI-Datei hier ablegen</div>
     <div class="td-veil" id="tdVeil" hidden>
       <div class="td-card" role="dialog" aria-label="Spur einstellen">
@@ -2095,17 +2124,16 @@ function drawKitBand(now) {
     }
     return;
   }
-  // road: the kit stands on the road in front of the keys and follows its perspective towards the middle
-  const G = KEY3D.G, u0 = Math.max(5, Math.min(20, ww * 0.42)), back = u0 * 2.6;
-  const fl = cx.createLinearGradient(0, top - back - u0 * 3.6, 0, top); fl.addColorStop(0, 'rgba(7,9,15,0)'); fl.addColorStop(1, 'rgba(7,9,15,.78)');
-  cx.fillStyle = fl; cx.fillRect(0, top - back - u0 * 3.6, W, back + u0 * 3.6);
+  // road: the kit stands on the keys themselves and follows their perspective: the instruments of the white keys
+  // in front, just before the black keys end, those of the black keys further back on the black keys
+  const G = KEY3D.G, L = KEY3D.L, u0 = Math.max(5, Math.min(20, ww * 0.42));
   for (const black of [true, false]) {
-    const off = 4 + (black ? back : 0), sc = G.scale(G.toD(off));
+    const d = L * (black ? 0.3 : 0.56), sc = G.scale(-d), y = top - G.toY(-d);
     for (const m of kitOrder()) {
       const k = KB.keys[m]; if (!k || k.black !== black) continue;
       const [, type, sz, muted] = KIT[m], on = lit(m), x = W / 2 + (k.x + k.w / 2 - W / 2) * sc, pos = KIT_POS[m] || {};
-      const u = u0 * sc * sz * (KIT_CYM[type] ? 1.25 : 1), y = top - off - (on ? u0 * 0.12 : 0) + (pos.dy || 0) * u * 0.6;
-      kitIcon(type, x, y, u * (on ? 1.06 : 1), on, muted);
+      const u = u0 * sc * sz * (KIT_CYM[type] ? 1.25 : 1), yy = y - (on ? u0 * 0.12 : 0) + (pos.dy || 0) * u * 0.6;
+      kitIcon(type, x, yy, u * (on ? 1.06 : 1), on, muted, !black);
     }
   }
   cx.globalAlpha = 1;
@@ -2488,7 +2516,9 @@ function drawSeq() {
   const lane = (row, notes, col, live) => {
     const r = row.getBoundingClientRect(), y = r.top - dTop, lh = r.height;
     if (y + lh < 0 || y > h) return;
-    sx.fillStyle = live ? 'rgba(255,93,108,.07)' : 'rgba(255,255,255,.035)'; rr2(pad - 6, y, w - pad * 2 + 12, lh, 9); sx.fill();
+    // the band of the row in the menu goes on across the whole width, with the same lines between the rows
+    sx.fillStyle = live ? 'rgba(255,93,108,.07)' : 'rgba(255,255,255,.035)'; sx.fillRect(0, y, w, lh);
+    sx.fillStyle = 'rgba(255,255,255,.1)'; sx.fillRect(0, Math.round(y + lh) - 1, w, 1); if (row === rows[0]) sx.fillRect(0, Math.round(y) - 1, w, 1);
     if (!notes.length) { sx.fillStyle = 'rgba(255,255,255,.3)'; sx.font = '12px Inter, system-ui, sans-serif'; sx.textBaseline = 'middle'; sx.fillText(live ? 'spiel los …' : 'leer', pad + 4, y + lh / 2); sx.textBaseline = 'top'; return; }
     let lo = 127, hi = 0; notes.forEach(n => { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     lo -= 2; hi += 2; const nh = Math.max(2, Math.min(6, (lh - 10) / (hi - lo + 1)));
@@ -2500,11 +2530,7 @@ function drawSeq() {
   song.parts.forEach((p, i) => { if (!rows[i]) return; sx.globalAlpha = p.vol === 0 ? 0.25 : 1; lane(rows[i], p.notes, null); sx.globalAlpha = 1; });
   if (rec && rec.overdub && rows[song.parts.length]) {
     // what you are playing right now, held keys growing to the playhead
-    const ns = eventsToNotes(rec.ev.map(e => [...e]), true).map(n => ({ ...n, end: n.end }));
-    const held = new Map(); for (const [type, m, , time] of rec.ev) { if (type === 1) held.set(m, time); else if (type === 0) held.delete(m); }
-    const live = ns.filter(n => !held.has(n.midi) || n.start < held.get(n.midi) - 1e-6);
-    held.forEach((st, m) => live.push({ midi: m, start: st, end: t }));
-    lane(rows[song.parts.length], live, '#ff6b7a', true);
+    lane(rows[song.parts.length], tempNotes() || [], '#ff6b7a', true);
   }
   if (seqSel && rows[seqSel.pi]) {
     const r = rows[seqSel.pi].getBoundingClientRect(), y = r.top - dTop, x1 = xOf(seqSel.a), x2 = xOf(seqSel.b);
@@ -2512,6 +2538,20 @@ function drawSeq() {
   }
   // playhead
   const px = xOf(t); sx.fillStyle = 'rgba(220,185,120,.9)'; sx.fillRect(Math.round(px) - 1, 0, 2, h);
+}
+// the take while it is recorded, as notes of a temporary track: shown everywhere at once, saved only with "Als Spur hinzufügen"
+const recTmp = { ev: null, n: -1, held: false, notes: [] };
+function tempNotes() {
+  if (!rec || !rec.overdub || !rec.ev.length) return null;
+  if (recTmp.ev === rec.ev && recTmp.n === rec.ev.length && !recTmp.held) return recTmp.notes;
+  const part = { role: settings.recHand || 'P', vol: 100, tmp: true, name: 'Vorläufige Spur' };
+  const ns = eventsToNotes(rec.ev.map(e => [...e]), true);
+  const held = new Map(); for (const [type, m, , time] of rec.ev) { if (type === 1) held.set(m, time); else if (type === 0) held.delete(m); }
+  const live = ns.filter(n => !held.has(n.midi) || n.start < held.get(n.midi) - 1e-6);
+  held.forEach((st, m) => live.push({ midi: m, start: st, end: Math.max(st + 0.02, t), vel: 80 }));
+  live.forEach(n => { n.part = part; n.tmp = true; });
+  Object.assign(recTmp, { ev: rec.ev, n: rec.ev.length, held: held.size > 0, notes: live });
+  return live;
 }
 function rr2(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); sx.beginPath(); sx.moveTo(x + r, y); sx.arcTo(x + w, y, x + w, y + h, r); sx.arcTo(x + w, y + h, x, y + h, r); sx.arcTo(x, y + h, x, y, r); sx.arcTo(x, y, x + w, y, r); sx.closePath(); }
 // cutting: drag across a lane to mark bars of that track, then delete, copy, paste or repeat them
@@ -2878,6 +2918,8 @@ function drawRain(y0, y1, now, ppsFix) {
   cx.textAlign = 'center'; cx.textBaseline = 'bottom';
   const vis = [];
   for (let i = s0; i < song.all.length; i++) { const n = song.all[i]; if (n.start > t + look) break; if (n.end < t || rn(n) === 'M') continue; vis.push(n); }
+  // the take that is being recorded is a temporary track: its notes show at once (in a loop the earlier rounds come round again)
+  const tn = tempNotes(); if (tn) tn.forEach(n => { if (n.start <= t + look && n.end >= t) vis.push(n); });
   for (const n of vis) {
     const k = KB.keys[n.midi];
     let yb = y1 - (n.start - t) * pps; const yt = y1 - (n.end - t) * pps;
@@ -2887,7 +2929,7 @@ function drawRain(y0, y1, now, ppsFix) {
     if (lift > 0) { ROADN.push({ n, xc: x + w / 2, w, dA: Math.max(0, (n.start - t) * pps), dB: Math.max(0, (n.end - t) * pps) }); continue; }
     const hh = Math.max(4, yb - yt);
     const acc = dimRole(rn(n));
-    cx.globalAlpha = acc ? 0.55 : (n.state === 2 ? 0.35 : 1);
+    cx.globalAlpha = acc ? 0.55 : (n.state === 2 ? 0.35 : n.tmp ? 0.8 : 1);
     const c1 = settings.color === 'hand' ? colorOf(n, k.black) : colorOf(n);
     const gr = cx.createLinearGradient(0, yt, 0, yt + hh); gr.addColorStop(0, c1); gr.addColorStop(1, colorOf(n, true));
     cx.fillStyle = gr; rr(x, yt, w, hh, Math.min(6, w * 0.3)); cx.fill();
@@ -2946,8 +2988,10 @@ function drawSheet(y0, y1, now, zk) {
     const { LET, ACC } = spelling();
     const tStart = t - playX / pxs, tEnd = t + (W - playX) / pxs;
     const s0 = lb(song.all, tStart - song.maxDur, 'start');
-    for (let i = s0; i < song.all.length; i++) {
-      const n = song.all[i]; if (n.start > tEnd) break; if (n.end < tStart || rn(n) === 'M') continue;
+    const shown = []; for (let i = s0; i < song.all.length; i++) { const n = song.all[i]; if (n.start > tEnd) break; shown.push(n); }
+    const tn = tempNotes(); if (tn) tn.forEach(n => { if (n.start <= tEnd) shown.push(n); });
+    for (const n of shown) {
+      if (n.end < tStart || rn(n) === 'M') continue;
       const pc = n.midi % 12, step = Math.floor(n.midi / 12) * 7 + LET[pc];
       const role = rn(n);
       const treble = role === 'L' ? n.midi >= 65 : role === 'R' ? n.midi >= 55 : n.midi >= 60;
@@ -4067,7 +4111,7 @@ function renderDrawer() {
     }
     el.appendChild(row);
   });
-  if (rec && rec.overdub) { const row = document.createElement('div'); row.className = 'track rec'; row.innerHTML = '<span class="sw" style="background:#ff5d6c"></span><div class="tn"><b>Aufnahme läuft</b><small>' + (rec.loop ? 'Loop, Runde ' + (rec.loop.pass + 1) : 'neue Spur') + '</small></div>'; el.appendChild(row); }
+  if (rec && rec.overdub) { const row = document.createElement('div'); row.className = 'track rec'; row.innerHTML = '<span class="sw" style="background:#ff5d6c"></span><div class="tn"><b>Vorläufige Spur</b><small>' + (rec.loop ? 'Loop, Runde ' + (rec.loop.pass + 1) + ' · ' : '') + 'noch nicht gespeichert</small></div>'; el.appendChild(row); }
   $('#trNew').hidden = !!rec;
   $('#trUndo').hidden = !(rec && rec.loop && rec.loop.hits.some(h => h.pass < rec.loop.pass)); $('#trLoopRow').hidden = !!rec;
   $('#trRec').classList.toggle('on', !!(rec && rec.overdub)); $('#trRecTxt').textContent = rec && rec.overdub ? 'Als Spur hinzufügen' : 'Neue Spur aufnehmen';
@@ -4157,7 +4201,7 @@ function overdubStart() {
   seek(bar0 - cnt * spb, true);
   if (settings.metroClick !== 'off' && +settings.metroCount) for (let k = 0; k < cnt; k++) metroBeat(a0 + k * spb / sp, k % n, n, spb / sp, true);
   metroMuted = false;
-  rec = { overdub: true, ev: [], since: performance.now() + (+settings.metroCount ? cnt : 0) * spb / sp * 1000 };
+  rec = { overdub: true, ev: [], since: performance.now() + (+settings.metroCount ? cnt : 0) * spb / sp * 1000, countTo: bar0, countSpb: spb };
   // loop: the chosen bars from the first recorded bar on repeat, and every round adds to the take
   const nb = settings.loopOn ? loopAB()[1] - loopAB()[0] + 1 : 0;
   if (nb) { const bars = B.filter(x => x.bar).map(x => x.time); const ai = bars.findIndex(x => x >= bar0 - 1e-6); const a = ai >= 0 ? bars[ai] : bar0; const b = ai >= 0 && bars[ai + nb] !== undefined ? bars[ai + nb] : a + nb * n * spb;
@@ -4387,7 +4431,6 @@ function metroLayout() {
   $('#mHint').textContent = metroTracks() ? '„' + song.title + '“ spielt mit, und du spielst eine neue Spur dazu. Der Klick folgt dem Takt des Lieds. Mit „Fertig“ oder am Ende des Lieds wird die Spur gespeichert.' : 'Drücke eine Taste, danach zähle ich ein. Spiel im Takt, die Aufnahme behält Takt und Tempo und landet danach als Song in der Bibliothek, zum Üben mit Noten.';
 }
 const metroTracks = () => !metro.fresh && settings.metroWith === 'tracks' && !!(song && song.parts.length);
-$('#mMore').onclick = () => { const on = $('#metro').classList.toggle('more'); $('#mMore').setAttribute('aria-expanded', on); };
 function metroOpenScreen() {
   synth.ensure();
   if (playing) togglePlay();
@@ -4481,6 +4524,26 @@ function metroGoStop() {
   metroStart();
 }
 function metroCancel() { metro.fresh = false; metroStop(false); }
+// the count-in as a countdown in the middle of the screen: how many beats are left before the take starts
+function countLeft() {
+  const c = synth.ctx; if (!rec || rec.paused || !c) return 0;
+  if (rec.overdub) {
+    if (rec.starting && rec.cnt) { const k = Math.floor((c.currentTime - rec.cnt.a) / rec.cnt.spb + 0.08); return k < rec.cnt.n ? rec.cnt.n - Math.max(0, k) : 0; }
+    if (playing && rec.countTo != null && t < rec.countTo - 0.02) return Math.ceil((rec.countTo - t) / rec.countSpb - 0.08);
+    return 0;
+  }
+  if (metro.phase === 'ready' || !metro.spb) return 0;
+  const bi = Math.floor((c.currentTime - metro.a0) / metro.spb + 0.08);
+  if (metro.phase === 'count' && bi < metro.countBeats) return metro.countBeats - Math.max(0, bi);
+  if (metro.recount && bi >= metro.recount - metro.n && bi < metro.recount) return metro.recount - bi;
+  return 0;
+}
+function countDraw() {
+  const k = countLeft(), el = $('#countVeil');
+  if (!k) { if (!el.hidden) el.hidden = true; return; }
+  el.hidden = false; const b = $('#countNum');
+  if (b.textContent !== String(k)) { b.textContent = k; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
 function metroDraw() {
   if (!metroOpen() || (rec && rec.paused)) return;
   const c = synth.ctx; let beat = 0;
@@ -4530,7 +4593,8 @@ function metroMiniDraw() {
   el.classList.toggle('hit', hit); el.classList.toggle('one', hit && pos === 0); el.classList.toggle('count', count);
   $('#mmArm').setAttribute('transform', 'rotate(' + (paused || settings.metroSwing === false ? 0 : 26 * Math.cos(Math.PI * beat)).toFixed(2) + ' 60 140)');
   $('#mmWeight').setAttribute('y', metroWeightY((!rec || rec.overdub) && song.beats.length > 1 ? Math.max(40, Math.min(208, 60 / (song.beats[1].time - song.beats[0].time) * settings.speed / 100)) : settings.metroBpm));
-  const num = String(pos + 1), sub = paused ? 'Pause' : count ? 'Einzählen' : 'Takt ' + bar;
+  // while counting in it counts down like the big countdown in the middle
+  const left = countLeft(), num = String(left || pos + 1), sub = paused ? 'Pause' : left || count ? 'Einzählen' : 'Takt ' + bar;
   if ($('#mmNum').textContent !== num) $('#mmNum').textContent = num;
   if ($('#mmSub').textContent !== sub) $('#mmSub').textContent = sub;
 }
@@ -4587,7 +4651,7 @@ function recResume() {
   if (rec.overdub) {
     // one bar is counted in, then the song and the take go on where they stopped
     for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, true);
-    rec.starting = true; rec.paused = false;
+    rec.starting = true; rec.paused = false; rec.cnt = { a, spb, n };
     setTimeout(() => { if (rec && rec.starting) { rec.starting = false; setPlaying(true); syncRecBar(); } }, n * spb * 1000 + 60);
   } else {
     // go on at the next bar after the pause, with one bar counted in before it
@@ -4658,6 +4722,8 @@ function syncMetroSegs() {
   document.querySelectorAll('[data-metro-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.metroMode === (settings.metroMode || 'sound')));
   document.querySelectorAll('[data-metro-sound]').forEach(b => b.setAttribute('aria-pressed', b.dataset.metroSound === (settings.metroSound || 'wood')));
   document.querySelectorAll('[data-metro-show]').forEach(b => b.setAttribute('aria-pressed', settings['metro' + (b.dataset.metroShow === 'swing' ? 'Swing' : 'Light')] !== false));
+  if ($('#rShowSel')) $('#rShowSel').value = (settings.metroSwing !== false ? '1' : '0') + (settings.metroLight !== false ? '1' : '0');
+  if ($('#mSigBig')) $('#mSigBig').value = settings.metroSig;
   $('#rBpm').textContent = settings.metroBpm; $('#metro').dataset.mode = $('.rhy-panel').dataset.mode = settings.metroMode || 'sound';
 }
 // the pendulum and the flash of light can be switched on and off on their own
@@ -4696,6 +4762,34 @@ segInit('#mHandSeg', 'recHand', () => {});
 $('#mInst').onclick = () => $('#instBtn').click();
 $('#mVol').oninput = e => { settings.metroVol = +e.target.value; $('#mVolPct').textContent = settings.metroVol; saveSettings(); };
 $('#mVol').onchange = () => { synth.ensure(); metroClick(synth.ctx.currentTime + 0.01, 2); };
+syncMetroSegs();
+// the metronome settings show their value; a tap on it opens a list to change it.
+// The segmented buttons stay as the model underneath, the select only stands in for them.
+function segSelect(seg, label) {
+  const el = $(seg), btns = [...el.querySelectorAll('button')];
+  const sel = document.createElement('select'); sel.className = 'vsel'; sel.setAttribute('aria-label', label);
+  btns.forEach((b, i) => { const o = document.createElement('option'); o.value = i; o.textContent = b.textContent.trim(); sel.appendChild(o); });
+  const sync = () => { const i = btns.findIndex(b => b.getAttribute('aria-pressed') === 'true'); if (i >= 0 && +sel.value !== i) sel.value = i; const b = btns[+sel.value]; sel.title = b && b.title ? b.title : label; };
+  sel.onchange = () => { btns[+sel.value].click(); sync(); };
+  new MutationObserver(sync).observe(el, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  el.style.display = 'none'; el.after(sel); sync();
+  return sel;
+}
+[['#rSigSeg', 'Takt'], ['#rModeSeg', 'Metronom'], ['#rSoundSeg', 'Klang des Metronoms'], ['#mHandSeg', 'Hände'], ['#mWithSeg', 'Dazu'], ['#mSigSeg', 'Takt'], ['#mCountSeg', 'Einzählen'], ['#mClickSeg', 'Klick']].forEach(([id, l]) => segSelect(id, l));
+// pendulum and flash are two switches; as one list: both, one of them, or neither
+{
+  const sel = document.createElement('select'); sel.className = 'vsel'; sel.id = 'rShowSel'; sel.setAttribute('aria-label', 'Anzeige des Metronoms');
+  sel.innerHTML = '<option value="11">Pendel und Licht</option><option value="10">Nur Pendel</option><option value="01">Nur Lichtimpuls</option><option value="00">Nichts</option>';
+  sel.onchange = () => { settings.metroSwing = sel.value[0] === '1'; settings.metroLight = sel.value[1] === '1'; saveSettings(); syncMetroSegs(); };
+  $('#rShowSeg').style.display = 'none'; $('#rShowSeg').after(sel);
+}
+// the big time signature on the recording card is a list as well: tap 4/4 and choose 6/8
+{
+  const sel = document.createElement('select'); sel.className = 'm-sig-sel'; sel.id = 'mSigBig'; sel.setAttribute('aria-label', 'Takt');
+  sel.innerHTML = ['2/4', '3/4', '4/4', '6/8'].map(v => `<option>${v}</option>`).join('');
+  sel.onchange = () => { settings.metroSig = sel.value; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); };
+  $('#mNum').parentNode.prepend(sel);
+}
 syncMetroSegs();
 function eventsToNotes(ev, keepTime) {
   // pair key presses with releases; while the pedal is down a released note keeps sounding until the pedal comes up
@@ -5067,10 +5161,17 @@ $('#dpDel').onclick = () => {
   delete b.dataset.armed; b.textContent = 'Pattern löschen';
   store.set('drumPats', drumPats().filter(x => x.id !== dp.id)); settings.drums = 'file'; saveSettings(); $('#drumSel').value = 'file'; dpClose();
 };
+// every built-in groove is a 4/4 pattern except the waltz; own patterns have the bar they were built in
+const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (v === 'waltz') return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
 function renderDrumLists() {
   const own = drumPats();
-  $('#drumChips').innerHTML = DRUMS.map(([v, n]) => `<button type="button" data-drum="${v}" aria-pressed="false">${n}</button>`).join('')
-    + own.map(p => `<button type="button" data-drum="p:${p.id}" aria-pressed="false" class="own" title="Eigenes Pattern (nochmal klicken zum Bearbeiten)">${esc(p.name)}</button>`).join('')
+  // a list in rows, each rhythm with its time signature, grouped like a menu
+  const row = (v, n, sig, cls = '', ti = '') => `<button type="button" data-drum="${v}" aria-pressed="false"${cls ? ` class="${cls}"` : ''}${ti ? ` title="${ti}"` : ''}><span>${n}</span><i>${sig}</i></button>`;
+  const grp = (h, keys) => `<h5>${h}</h5>` + keys.map(k => { const d = DRUMS.find(x => x[0] === k); return row(k, d[1], rhySig(k)); }).join('');
+  $('#drumChips').innerHTML = row('off', 'Aus', '') + row('file', 'Aus der Datei', '', '', 'Nur das Schlagzeug, das im Lied steht')
+    + grp('Modern', ['pop', 'rock', 'hiphop', 'trap', 'dubstep', 'house', 'techno', 'dnb', 'funk', 'disco', 'reggae'])
+    + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'waltz'])
+    + (own.length ? '<h5>Eigene Pattern</h5>' + own.map(p => row('p:' + p.id, esc(p.name), rhySig('p:' + p.id), 'own', 'Eigenes Pattern (nochmal klicken zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-dpnew="1" title="Ein eigenes Schlagzeug-Pattern bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="16" rx="6" ry="6"/><circle cx="16" cy="16" r="2"/><ellipse cx="7" cy="12" rx="4" ry="1.6"/><path d="M3 12v6c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-6"/><ellipse cx="25" cy="13" rx="3.4" ry="1.4"/><path d="M21.6 13v4.5c0 .8 1.5 1.4 3.4 1.4s3.4-.6 3.4-1.4V13"/><path d="M2 5.5l7 1.4M5.5 6.2V11" opacity=".8"/><path d="M23 4.5l7 -1.2M26.5 3.9V11.5" opacity=".8"/><path d="M12 22l-1.5 1.5M20 22l1.5 1.5"/></svg><span>Eigenes Pattern</span></button>';
   const sel = $('#drumSel'); sel.querySelector('optgroup[data-own]')?.remove();
   if (own.length) { const g = document.createElement('optgroup'); g.label = 'Eigene Pattern'; g.dataset.own = 1; own.forEach(p => { const o = document.createElement('option'); o.value = 'p:' + p.id; o.textContent = p.name; g.appendChild(o); }); sel.appendChild(g); }
@@ -5110,6 +5211,9 @@ $('#drumChips').onclick = e => {
   if (b.dataset.dpnew) { dpOpen(null); return; }
   if (b.dataset.drum.startsWith('p:') && settings.drums === b.dataset.drum) { dpOpen(b.dataset.drum.slice(2)); return; }
   const s = $('#drumSel'); s.value = b.dataset.drum; s.dispatchEvent(new Event('change')); syncInst();
+  // free play follows the rhythm's time signature (a waltz is in 3/4)
+  const sig = rhySig(b.dataset.drum);
+  if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
   if (song && song.jam && settings.mode === 'free') { const go = !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
 };
 popToggle('#instCtl', '#instBtn');
@@ -5623,7 +5727,7 @@ function frame() {
     if (song) $('#tNow').textContent = fmt(Math.max(0, t));
     drawOverview();
     updateWaitHint();
-    metroDraw(); metroMiniDraw();
+    metroDraw(); metroMiniDraw(); countDraw();
     recWatch();
     if (rec) $('#recBtn').title = 'Aufnahme läuft (zum Beenden klicken)';
     const r1 = performance.now(); drawCost = drawCost * 0.85 + (r1 - r0) * 0.15; lastDraw = r1;
