@@ -99,7 +99,7 @@ header.bar {
 .song-title[contenteditable=true] { cursor: text; outline: none; box-shadow: 0 0 0 1.5px var(--gold); padding: 0 4px; text-overflow: clip; }
 .song-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 #fsBtn .fs-out, #fsBtn[aria-pressed=true] .fs-in { display: none; }
 #fsBtn[aria-pressed=true] .fs-out { display: inline; }
 
@@ -381,10 +381,10 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .inst-ctl { flex-direction: column; align-items: center; gap: 1px; }
 .inst-ctl::after { bottom: auto; top: 100%; }
 /* instrument and rhythm: no ring and no padding, so the picture can fill the whole button */
-.inst-btn { width: 54px; height: 54px; margin: -6px 0 -6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.inst-btn { width: 52px; height: 52px; margin: -10px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 #instCtl .inst-panel { display: none; }
 #instCtl { gap: 0; }
-#instCtl .k-lbl { margin-top: -2px; }
+#instCtl .k-lbl { margin-top: 2px; position: relative; z-index: 1; }
 .inst-btn svg { width: 100%; height: 100%; }
 .inst-ctl:hover .inst-btn, .inst-ctl.open .inst-btn { color: var(--gold); border-color: rgba(220,185,120,.5); }
 .dp-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,7,12,.55); backdrop-filter: blur(6px); }
@@ -672,12 +672,14 @@ body.tv .td-list .track { height: 76px; }
 @media (max-width: 640px) { .rb-txt, .rec-bar .rb-sep { display: none; } .rec-bar #rbDiscard { padding: 0 10px; } }
 .band { --bw: 74px; --bf: 12px; display: none; position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 7; pointer-events: none; }
 body.free .band, body.pick .band { display: block; }
+body.pick .band, body.free.band-off.pick .band { display: block; }
 body.pick .band { z-index: 30; top: 54px; background: radial-gradient(120% 90% at 50% 100%, rgba(20,24,38,.96), rgba(6,7,12,.97)); }
 body.pick .band::before { content: ''; position: absolute; left: 0; right: 0; top: -54px; height: 54px; background: rgba(6,7,12,.97); }
-.band .band-kit { display: none; position: absolute; left: 50%; top: -46px; transform: translateX(-50%); align-items: center; gap: 10px; pointer-events: auto; padding: 6px 8px 6px 14px; border-radius: 999px; background: rgba(16,20,31,.92); border: 1px solid var(--line); }
-body.pick .band .band-kit { display: flex; }
-.band .band-kit h4 { margin: 0; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.band .band-kit .kit-chips { display: flex; flex-wrap: nowrap; gap: 6px; }
+.band .band-kit { display: none; position: absolute; z-index: 2; flex-direction: column; gap: 6px; pointer-events: auto; padding: 10px; border-radius: 14px; background: rgba(16,20,31,.96); border: 1px solid rgba(220,185,120,.4); box-shadow: 0 16px 36px rgba(0,0,0,.5); }
+.band .band-kit.open { display: flex; }
+.band .band-kit h4 { margin: 0 2px 2px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.band .band-kit .kit-chips { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+.band .band-kit .kit-chips button { text-align: left; }
 .band .band-kit .kit-note { margin: 0; font-size: 11px; color: var(--muted); }
 .band .band-close { display: none; position: absolute; right: 12px; top: -44px; pointer-events: auto; }
 body.pick .band .band-close { display: grid; }
@@ -2841,7 +2843,10 @@ function buildBand() {
   // the drum kit sound and a close button, only while picking from the instrument button
   const kit = document.createElement('div'); kit.className = 'band-kit'; kit.innerHTML = '<h4>Schlagzeug-Klang</h4>'; kit.append($('#kitChips'), $('#kitNote')); el.appendChild(kit);
   const x = document.createElement('button'); x.type = 'button'; x.className = 'btn icon band-close'; x.textContent = '✕'; x.title = 'Schließen'; x.setAttribute('aria-label', 'Orchester schließen'); x.onclick = () => bandPick(false); el.appendChild(x);
-  el.onclick = e => { const b = e.target.closest('button[data-inst]'); if (!b) return; const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); syncBand(); synth.ensure();
+  el.onclick = e => { const b = e.target.closest('button[data-inst]'); if (!b) { if (!e.target.closest('.band-kit')) kitCol(false); return; } const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); syncBand(); synth.ensure();
+    // the drum kit opens its sounds in a column right beside it
+    if (b.dataset.inst === 'drumkit') { kitCol(true, b); return; }
+    kitCol(false);
     // picked from the instrument button: the orchestra closes again (in free play it stays as the stage)
     if (document.body.classList.contains('pick')) bandPick(false); };
 }
@@ -2856,6 +2861,13 @@ function fitBand() {
   if (worst < 1) { bw *= worst; el.style.setProperty('--bw', bw + 'px'); el.style.setProperty('--bf', Math.max(9, Math.min(13, bw / 6.2)) + 'px'); }
 }
 addEventListener('resize', () => requestAnimationFrame(fitBand));
+function kitCol(on, btn) {
+  const col = document.querySelector('#band .band-kit'); if (!col) return;
+  col.classList.toggle('open', !!on); if (!on) return;
+  const band = $('#band').getBoundingClientRect(), r = (btn || document.querySelector('#band button[data-inst=drumkit]')).getBoundingClientRect();
+  let left = r.right - band.left + 10; if (left + col.offsetWidth > band.width - 8) left = r.left - band.left - col.offsetWidth - 10;
+  col.style.left = Math.max(8, left) + 'px'; col.style.top = Math.max(-46, Math.min(band.height - col.offsetHeight - 6, r.bottom - band.top - col.offsetHeight)) + 'px';
+}
 function syncBand() { document.querySelectorAll('#band button').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === settings.sound)); }
 function syncFree() {
   const on = settings.mode === 'free'; document.body.classList.toggle('free', on);
@@ -5480,6 +5492,8 @@ $('#kitChips').onclick = e => {
   syncInst();
   if (!synth.ensure()) return;
   synth.loadKit(settings.drumKit);
+  // the kit is chosen: the column closes, and so does the orchestra opened from the instrument button
+  if (b.closest('.band-kit')) { kitCol(false); if (document.body.classList.contains('pick')) bandPick(false); }
 };
 function kitNote() {
   const el = $('#kitNote'); if (!el) return;
@@ -5500,7 +5514,7 @@ $('#drumChips').onclick = e => {
 // the instrument button shows the whole orchestra on the stage; a click on an instrument picks it
 function bandPick(on) {
   document.body.classList.toggle('pick', on); $('#instCtl').classList.toggle('on', on); $('#instBtn').setAttribute('aria-expanded', on);
-  if (on) { buildBand(); syncBand(); requestAnimationFrame(fitBand); }
+  if (on) { buildBand(); syncBand(); requestAnimationFrame(fitBand); } else kitCol(false);
 }
 $('#instBtn').onclick = () => bandPick(!document.body.classList.contains('pick'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pick')) bandPick(false); });
