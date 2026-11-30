@@ -414,6 +414,9 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-row button.sel { outline: 2px solid #fff; outline-offset: 1px; }
 .dp-swing { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .dp-swing input { width: 120px; }
+.strict-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.strict-row input { flex: 1; }
+.strict-row b { font-family: var(--f-mono); font-weight: 400; color: var(--fg); min-width: 7ch; text-align: right; }
 .dp-swing b { font-family: var(--f-mono); font-weight: 400; color: var(--fg); min-width: 4ch; }
 .dp-add { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .dp-clip { font-size: 12px; color: var(--gold); background: rgba(220,185,120,.1); border: 1px solid rgba(220,185,120,.35); border-radius: 999px; padding: 4px 10px; }
@@ -1268,7 +1271,12 @@ header.bar.hide2 { display: none !important; }
     <section>
       <h3 id="scoresFor">Highscore</h3>
       <div id="scoresOut"></div>
-      <p class="note">Punkte gibt es im Modus Highscore: Perfekt 100, Gut 70, Okay 40, mal Kombo-Faktor (bis ×4) und mal Tempo. Gespeichert wird in diesem Browser.</p>
+      <p class="note">Punkte gibt es im Modus Highscore: Perfekt 100, Gut 75, Okay 50, mal Kombo-Faktor (bis ×4) und mal Tempo. Gespeichert wird in diesem Browser.</p>
+    </section>
+    <section class="field">
+      <h3>Genauigkeit</h3>
+      <label class="strict-row" for="strict"><span>locker</span><input type="range" id="strict" min="1" max="5" step="1" aria-label="Wie genau ein Anschlag als Perfekt aufleuchtet"><span>streng</span><b id="strictV"></b></label>
+      <p class="note">Bestimmt, wie genau du im Takt sein musst, damit die Taste als „Perfekt“ aufleuchtet. Etwas daneben leuchtet sie schwächer („Gut“), deutlich daneben orange („Ungenau“). Die Punkte bleiben davon unberührt.</p>
     </section>
   </div>
   <div class="panel-body practice" id="tab-practice" hidden>
@@ -1508,7 +1516,7 @@ function rn(n) {
 const GM_FAMILY = ['Klavier', 'Glocken & Mallets', 'Orgel', 'Gitarre', 'Bass', 'Streicher', 'Ensemble', 'Blechbläser', 'Rohrblatt', 'Flöten', 'Synth-Lead', 'Synth-Pad', 'Synth-Effekte', 'Ethno', 'Perkussion', 'Effekte'];
 
 /* ---------- Settings ---------- */
-const settings = Object.assign({ drums: 'file', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
+const settings = Object.assign({ drums: 'file', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, strict: 3, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
 // every view has its own zoom and its own switch for the coloured lights on the keys
 const viewKey = () => settings.view === 'rain' ? 'road' : settings.view;
 const zoomOf = v => Math.max(0.4, Math.min(3, (settings.vz || {})[v || viewKey()] || 1));
@@ -3098,7 +3106,7 @@ function drawRain(y0, y1, now, ppsFix) {
   for (let i = flashes.length - 1; i >= 0; i--) {
     const f = flashes[i], age = (now - f.t0) / 380; if (age > 1) { flashes.splice(i, 1); continue; }
     const k = KB.keys[f.midi]; if (!k) continue;
-    const cxp = k.x + k.w / 2, r = KB.ww * (0.8 + age * 1.6);
+    const cxp = k.x + k.w / 2, r = KB.ww * (0.8 + age * 1.6) * (f.s || 1);
     const rg = cx.createRadialGradient(cxp, y1, 0, cxp, y1, r); rg.addColorStop(0, f.c.replace(/[\d.]+\)$/, (0.9 * (1 - age)) + ')')); rg.addColorStop(1, 'rgba(0,0,0,0)');
     cx.fillStyle = rg; cx.fillRect(cxp - r, y1 - r, r * 2, r);
   }
@@ -3646,7 +3654,13 @@ const waitish = () => settings.mode === 'wait' || settings.mode === 'chord';
 // the hand you are not practising plays along like accompaniment
 const dimRole = r => r === 'A' || (settings.mode !== 'watch' && handRole(r) && !youRole(r));
 const isYou = n => settings.mode !== 'watch' && youRole(rn(n));
-const tol = () => 0.16 * (settings.speed / 100);
+const tol = () => 0.2 * (settings.speed / 100);
+// how early a chord may be struck while the song still runs towards it (Üben · Warten)
+const earlyWait = () => Math.max(tol(), 0.35 * (settings.speed / 100));
+// Highscore: how close to the beat a hit lights up as Perfekt; only the look changes, the points stay the same
+const STRICT = [0.12, 0.09, 0.065, 0.045, 0.03];
+const perfWin = () => STRICT[Math.max(1, Math.min(5, settings.strict | 0 || 3)) - 1];
+let hitLook = 2;   // 0 ungenau, 1 gut, 2 perfekt: colours the key you just struck
 function waitGroup() {
   if (!song || !waitish()) return [];
   let i = youIdx; while (i < youNotes.length && youNotes[i].state !== 0) i++;
@@ -3673,10 +3687,10 @@ function seek(nt, keepScore) {
 }
 function advance(dt) {
   if (!song) return;
-  let nt = t + dt;
+  let nt = t + dt, arrived = false;
   if (waitish()) {
     const g = nextGroupStart();
-    if (g !== null && nt >= g) { if (waiting && playing && !rec) barStat(g).wait += dt / (settings.speed / 100); nt = Math.max(t, g); waiting = true; } else waiting = false;
+    if (g !== null && nt >= g) { if (waiting && playing && !rec) barStat(g).wait += dt / (settings.speed / 100); else if (!waiting) arrived = true; nt = Math.max(t, g); waiting = true; } else waiting = false;
   }
   // everything that sounds by itself is planned a little ahead on the audio clock, so a slow frame never makes it stutter;
   // in the waiting modes the song may stop at any note, so there it plays right when it is reached
@@ -3713,6 +3727,7 @@ function advance(dt) {
     }
   } else if (waitish()) { while (youIdx < youNotes.length && youNotes[youIdx].state !== 0) youIdx++; }
   t = nt;
+  if (arrived && settings.mode === 'chord' && playing) { const g = chordGroup(), now = performance.now(); if (g.length && g.every(n => pressed.has(n.midi) && now - (lastPress.get(n.midi) || 0) < 700)) { chordHit(g, now); waiting = false; } }
   if (rec && rec.overdub && song.beats.length > 1) { const B = song.beats, sp = B[B.length - 1].time - B[B.length - 2].time; let since = 0; for (let j = B.length - 1; j >= 0 && !B[j].bar; j--) since++; while (B[B.length - 1].time < t + 8) { const l = B[B.length - 1]; since++; const bar = since % (l.n || 4) === 0; if (bar) since = 0; B.push({ time: l.time + sp, bar, n: l.n, d: l.d }); } }
   if (drill.on) drillTick();
   if (song.jam && t >= song.duration) seek(0);
@@ -3726,19 +3741,19 @@ function chordGroup() {
   // the next notes you have to play, all starting together
   let i = youIdx; while (i < youNotes.length && youNotes[i].state !== 0) i++;
   if (i >= youNotes.length) return [];
-  const g0 = youNotes[i].start; if (g0 > t + tol()) return [];
+  const g0 = youNotes[i].start; if (g0 > t + (settings.mode === 'chord' ? earlyWait() : tol())) return [];
   const out = []; for (let j = i; j < youNotes.length && youNotes[j].start < g0 + 0.06; j++) if (youNotes[j].state === 0) out.push(youNotes[j]);
   return out;
 }
+function chordHit(g, now) { g.forEach(n => { n.state = 1; sc.hits++; sc.total++; sc.combo++; flashes.push({ midi: n.midi, t0: now, c: glowOf(n) }); }); sc.best = Math.max(sc.best, sc.combo); updateHud(); }
+// the next group of notes, however far ahead: to start the song by playing it
+function nextGroup() { const g0 = nextGroupStart(); return g0 === null ? [] : youNotes.filter(n => n.state === 0 && n.start >= g0 - 0.001 && n.start < g0 + 0.06); }
 function judge(m, now) {
   if (!song || settings.mode === 'watch' || !playing) return true;
   if (settings.mode === 'chord') {
     const g = chordGroup();
     if (!g.some(n => n.midi === m)) { sc.wrong++; sc.combo = 0; barStat(t).wrong++; drill.errs++; if (loud()) popups.push({ midi: m, txt: 'Daneben', c: '#ff8a96', t0: now }); updateHud(); return false; }
-    if (g.every(n => n.midi === m || pressed.has(n.midi))) {
-      g.forEach(n => { n.state = 1; sc.hits++; sc.total++; sc.combo++; flashes.push({ midi: n.midi, t0: now, c: glowOf(n) }); });
-      sc.best = Math.max(sc.best, sc.combo); updateHud();
-    }
+    if (g.every(n => n.midi === m || pressed.has(n.midi))) chordHit(g, now);
     return true;
   }
   const w = tol(); let best = null, bd = 1e9;
@@ -3751,12 +3766,16 @@ function judge(m, now) {
   best.state = 1; sc.hits++; sc.total++; sc.combo++; sc.best = Math.max(sc.best, sc.combo); if (!waitish()) barStat(best.start).off.push((t - best.start) / (settings.speed / 100));
   const real = bd / (settings.speed / 100);
   let pts, txt;
-  if (real < 0.05) { pts = 100; txt = 'Perfekt'; sc.perfect++; } else if (real < 0.1) { pts = 70; txt = 'Gut'; sc.good++; } else { pts = 40; txt = 'Okay'; sc.ok++; }
-  if (settings.mode !== 'score') { pts = 0; txt = ''; }
+  if (real < 0.06) { pts = 100; sc.perfect++; } else if (real < 0.12) { pts = 75; sc.good++; } else { pts = 50; sc.ok++; }
+  const pw = perfWin(); hitLook = settings.mode !== 'score' ? 2 : real < pw ? 2 : real < pw * 2.2 ? 1 : 0;
+  if (settings.mode !== 'score') pts = 0;
   const mult = Math.min(4, 1 + Math.floor(sc.combo / 10));
   sc.score += Math.round(pts * mult * (settings.speed / 100));
-  const c = glowOf(best); flashes.push({ midi: m, t0: now, c });
-  if (txt) popups.push({ midi: m, txt: mult > 1 ? `${txt} ×${mult}` : txt, c: '#f4dca8', t0: now });
+  if (settings.mode === 'score') {
+    const txt = ['Ungenau', 'Gut', 'Perfekt'][hitLook];
+    flashes.push({ midi: m, t0: now, c: hitLook ? glowOf(best) : 'rgba(255,170,96,.9)', s: [0.65, 1, 1.5][hitLook] });
+    popups.push({ midi: m, txt: mult > 1 ? `${txt} ×${mult}` : txt, c: ['#ffb877', '#cfe2ff', '#f4dca8'][hitLook], t0: now });
+  } else flashes.push({ midi: m, t0: now, c: glowOf(best) });
   updateHud(); return true;
 }
 
@@ -3764,7 +3783,8 @@ function judge(m, now) {
 const SCALES = { major: ['Dur', [0, 2, 4, 5, 7, 9, 11]], minor: ['Moll', [0, 2, 3, 5, 7, 8, 10]], hminor: ['Harmonisch Moll', [0, 2, 3, 5, 7, 8, 11]], penta: ['Pentatonik', [0, 2, 4, 7, 9]], mpenta: ['Moll-Pentatonik', [0, 3, 5, 7, 10]], blues: ['Blues', [0, 3, 5, 6, 7, 10]], dorian: ['Dorisch', [0, 2, 3, 5, 7, 9, 10]], mixo: ['Mixolydisch', [0, 2, 4, 5, 7, 9, 10]] };
 const ROOTS = () => settings.german ? ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'] : ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const theory = () => settings.theory || (settings.theory = { on: false, root: 0, scale: 'major', other: 'toot' });
-const theoryOn = () => !!(settings.theory && settings.theory.on);
+// the scale filter belongs to free play; in a song it would swallow the notes you are asked to play
+const theoryOn = () => !!(settings.theory && settings.theory.on) && settings.mode === 'free';
 const inScale = m => { const th = theory(); return (SCALES[th.scale] || SCALES.major)[1].includes(((m - th.root) % 12 + 12) % 12); };
 const thBlocked = new Set();
 function noteOn(m, vel = 96) {
@@ -3775,9 +3795,12 @@ function noteOn(m, vel = 96) {
   // on the Einspielen screen the first key you press starts the count-in
   if (metroOpen() && metro.phase === 'ready') setTimeout(() => { if (metroOpen() && metro.phase === 'ready') metroGoStop(); });
   const now = performance.now();
+  // Üben · Warten: while the song stands still, playing its next note starts it right there
+  if (waitish() && song && !playing && !rec && !metroOpen() && !startOn() && nextGroup().some(n => n.midi === m)) { const g0 = nextGroupStart(); if (g0 > t) seek(g0, true); synth.ensure(); setPlaying(true); }
+  hitLook = 2;
   const good = judge(m, now);
   let c = 'rgba(220,185,120,.95)';
-  if (settings.mode !== 'watch' && playing && song) c = good ? (settings.color === 'hand' ? ROLE.R.c : PITCH[m % 12]) : loud() ? 'rgba(255,107,122,.95)' : 'rgba(200,205,220,.55)';
+  if (settings.mode !== 'watch' && playing && song) c = good ? (hitLook === 0 ? 'rgba(255,170,96,.95)' : settings.color === 'hand' ? ROLE.R.c : PITCH[m % 12]) : loud() ? 'rgba(255,107,122,.95)' : 'rgba(200,205,220,.55)';
   else c = PITCH[m % 12];
   pressed.set(m, { c, good });
   if (settings.mode === 'free') { freeTrails.push({ m, t0: now, t1: 0, v: vel }); if (freeTrails.length > 300) freeTrails.splice(0, 100); }
@@ -4034,6 +4057,10 @@ $('#practiceSel').onchange = e => {
   syncPractice(); e.target.blur(); if (song) { seek(t); updateHud(); }
 };
 syncPractice();
+const STRICT_NAMES = ['sehr locker', 'locker', 'mittel', 'streng', 'sehr streng'];
+function syncStrict() { const v = Math.max(1, Math.min(5, settings.strict | 0 || 3)); $('#strict').value = v; $('#strictV').textContent = STRICT_NAMES[v - 1]; $('#strict').style.setProperty('--p', ((v - 1) / 4 * 100) + '%'); }
+$('#strict').oninput = e => { settings.strict = +e.target.value; saveSettings(); syncStrict(); };
+syncStrict();
 function syncHands() { $('#handL').setAttribute('aria-pressed', settings.hands !== 'R'); $('#handR').setAttribute('aria-pressed', settings.hands !== 'L'); }
 // each hand toggles between "you play it" (full) and "the app plays it" (outline); at least one hand stays yours
 let handsBefore = null, handsAt = 0;
@@ -4082,6 +4109,7 @@ function updateHud() {
 }
 function updateWaitHint() {
   const el = $('#waitHint');
+  if (waitish() && song && !playing && !rec && !drill.on) { const g = nextGroup(); if (g.length) { el.hidden = false; el.innerHTML = 'Zum Starten spiele: ' + g.map(n => '<b>' + noteName(n.midi, true) + '</b>').join(' '); return; } }
   if (!waitish() || !waiting || !playing) { el.hidden = true; return; }
   const g = waitGroup(); if (!g.length) { el.hidden = true; return; }
   el.hidden = false; el.innerHTML = 'Spiele jetzt: ' + g.map(n => '<b>' + noteName(n.midi, true) + '</b>').join(' ');
@@ -6136,7 +6164,7 @@ $('#stRoots').onclick = e => { const b = e.target.closest('[data-root]'); if (!b
 $('#stScales').onclick = e => { const b = e.target.closest('[data-scale]'); if (!b) return; theory().scale = b.dataset.scale; saveSettings(); stRenderTheory(); syncTheory(); };
 $('#stOther').onclick = e => { const b = e.target.closest('[data-other]'); if (!b) return; theory().other = b.dataset.other; saveSettings(); stRenderTheory(); syncTheory(); if (synth.ensure() && b.dataset.other === 'toot') synth.toot(61); };
 $('#stTheoryGo').onclick = () => { startClose(); if (!song || !song.jam) jamSong(); setModeTo('free'); theory().on = true; saveSettings(); syncTheory(); synth.ensure(); };
-function theoryStop() { if (!theoryOn()) return; theory().on = false; saveSettings(); syncTheory(); }
+function theoryStop() { if (!(settings.theory && settings.theory.on)) return; theory().on = false; saveSettings(); syncTheory(); }
 $('#thEdit').onclick = () => startOpen('theory');
 $('#thOff').onclick = theoryStop;
 $('#stBack').onclick = () => stView(BACK[stCard().dataset.view] || 'home');
