@@ -3263,7 +3263,7 @@ function drawKeyboard(now) {
   }
   const wantKey = (m, x, w, yLetter, black, st) => {
     const n = expect.get(m); if (!n || !lightsOn) return;
-    const pulse = 0.55 + 0.45 * Math.sin(now / 170), c = colOfRole(rn(n), m), fs = Math.min(black ? 13 : 26, w * (black ? 0.8 : 0.78));
+    const pulse = 0.55 + 0.45 * Math.sin(now / 170), c = colOfRole(rn(n), m), fs = Math.min(black ? 17 : 26, w * (black ? 1.05 : 0.78));
     cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
     cx.globalAlpha = st ? 0.35 : pulse; cx.shadowColor = c; cx.shadowBlur = 8 + 10 * pulse;
     cx.fillStyle = c; cx.fillText(noteName(m).toUpperCase(), x + w / 2, yLetter);
@@ -3341,7 +3341,7 @@ function drawKeyboard(now) {
     if (!st && lightsOn) lead(m, x + 1, w - 2, top + h - 2, h - 2, 4);
     if (lightsOn) stripe(m, x + 1.5, top + 1, w - 3, onRoad ? 3 : Math.max(5, h * 0.085), onRoad ? 1.5 : 3);
     fingerOnKey(m, x, w, top + h * 0.8);
-    wantKey(m, x, w, top + h * 0.72, false, st);
+    wantKey(m, x, w, top + h * 0.8, false, st);
     if (m % 12 === 0 && k.w > 14) { cx.fillStyle = 'rgba(30,34,50,.55)'; cx.font = `500 ${Math.min(11, k.w * .42)}px Inter, system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText('C' + (Math.floor(m / 12) - 1), x + w / 2, top + h - 5); }
   }
   for (let m = KB.lo; m <= KB.hi; m++) {
