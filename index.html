@@ -80,7 +80,20 @@ header.bar {
 .brand-home:hover { color: var(--gold); }
 .brand-home:focus-visible { outline: 2px solid rgba(220,185,120,.6); outline-offset: 3px; }
 .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: conic-gradient(#ff8a7a, #ffc46b, #9be07a, #5fd4d0, #7d9bff, #c48bff, #ff8a7a); align-self: center; }
-.song-meta { flex: 1 1 220px; min-width: 0; }
+.song-meta { flex: 0 1 190px; min-width: 0; max-width: 210px; cursor: pointer; border-radius: 8px; padding: 2px 6px; margin: -2px -6px; }
+.song-meta:hover { background: rgba(255,255,255,.05); }
+.song-pop { position: fixed; z-index: 80; top: 60px; width: 320px; max-width: calc(100vw - 24px); padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(22,27,43,.98), rgba(12,15,24,.98)); box-shadow: 0 24px 50px rgba(0,0,0,.5); display: grid; gap: 8px; }
+.song-pop[hidden] { display: none; }
+.song-pop .sp-name b { font: 600 16px var(--f-display); }
+.song-pop .sp-name input { display: none; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font: 600 15px var(--f-display); }
+.song-pop.own .sp-name input { display: block; } .song-pop.own .sp-name b { display: none; }
+.song-pop p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.song-pop h4 { margin: 4px 0 0; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.song-pop .sp-list { display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.song-pop .sp-list button { text-align: left; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-pop .sp-list button:hover { border-color: rgba(220,185,120,.55); color: var(--gold); }
+.song-pop .sp-list small { color: var(--muted); margin-left: 6px; font-size: 11px; }
+.song-pop #spLib { justify-self: start; }
 .song-title.named { cursor: text; border-radius: 6px; }
 .song-title.named:hover { box-shadow: 0 0 0 1px rgba(220,185,120,.35); }
 .song-title[contenteditable=true] { cursor: text; outline: none; box-shadow: 0 0 0 1.5px var(--gold); padding: 0 4px; text-overflow: clip; }
@@ -312,7 +325,7 @@ footer.transport {
 .play-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); border: 0; display: grid; place-items: center; flex: none; }
 .play-btn svg { width: 18px; height: 18px; }
 .seek { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.song-meta { flex: 1 1 220px; }
+.song-meta { flex: 0 1 170px; }
 .overview { position: absolute; left: 0; right: 0; top: 0; height: 12px; z-index: 4; opacity: .5; background: rgba(7,9,15,.55); touch-action: none; cursor: pointer; transition: height .18s ease, opacity .18s ease, background .18s ease; }
 .overview:hover, .overview.active { height: 46px; opacity: 1; background: rgba(7,9,15,.9); border-bottom: 1px solid var(--line); }
 .overview .ov-t { opacity: 0; transition: opacity .18s; }
@@ -368,7 +381,10 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .inst-ctl { flex-direction: column; align-items: center; gap: 1px; }
 .inst-ctl::after { bottom: auto; top: 100%; }
 /* instrument and rhythm: no ring and no padding, so the picture can fill the whole button */
-.inst-btn { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.inst-btn { width: 54px; height: 54px; margin: -6px 0 -6px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+#instCtl .inst-panel { display: none; }
+#instCtl { gap: 0; }
+#instCtl .k-lbl { margin-top: -2px; }
 .inst-btn svg { width: 100%; height: 100%; }
 .inst-ctl:hover .inst-btn, .inst-ctl.open .inst-btn { color: var(--gold); border-color: rgba(220,185,120,.5); }
 .dp-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,7,12,.55); backdrop-filter: blur(6px); }
@@ -522,6 +538,12 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .tabs { display: flex; gap: 4px; padding: 0 16px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button { border: 0; background: transparent; color: var(--muted); padding: 7px 11px; border-radius: 8px; }
 .tabs button[aria-selected=true] { color: var(--fg); background: var(--glass-2); }
+.tabs .tab-ic { display: grid; place-items: center; padding: 6px 9px; }
+.tabs .tab-ic svg { width: 18px; height: 18px; }
+.practice .tips { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; color: var(--fg); line-height: 1.45; }
+.practice .pr-legal { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.practice .pr-legal p { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 0 0 8px; }
+.practice .pr-legal b { color: var(--fg); font-weight: 600; }
 .panel-body { overflow-y: auto; padding: 14px 16px 24px; display: grid; align-content: start; gap: 18px; min-height: 0; }
 .panel-body h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .list { display: grid; gap: 6px; }
@@ -649,7 +671,16 @@ body.tv .td-list .track { height: 76px; }
 @media (max-width: 640px) { .rec-bar #rbAdd span, .rec-bar #rbErase span { display: none; } }
 @media (max-width: 640px) { .rb-txt, .rec-bar .rb-sep { display: none; } .rec-bar #rbDiscard { padding: 0 10px; } }
 .band { --bw: 74px; --bf: 12px; display: none; position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 7; pointer-events: none; }
-body.free .band { display: block; }
+body.free .band, body.pick .band { display: block; }
+body.pick .band { z-index: 30; top: 54px; background: radial-gradient(120% 90% at 50% 100%, rgba(20,24,38,.96), rgba(6,7,12,.97)); }
+body.pick .band::before { content: ''; position: absolute; left: 0; right: 0; top: -54px; height: 54px; background: rgba(6,7,12,.97); }
+.band .band-kit { display: none; position: absolute; left: 50%; top: -46px; transform: translateX(-50%); align-items: center; gap: 10px; pointer-events: auto; padding: 6px 8px 6px 14px; border-radius: 999px; background: rgba(16,20,31,.92); border: 1px solid var(--line); }
+body.pick .band .band-kit { display: flex; }
+.band .band-kit h4 { margin: 0; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.band .band-kit .kit-chips { display: flex; flex-wrap: nowrap; gap: 6px; }
+.band .band-kit .kit-note { margin: 0; font-size: 11px; color: var(--muted); }
+.band .band-close { display: none; position: absolute; right: 12px; top: -44px; pointer-events: auto; }
+body.pick .band .band-close { display: grid; }
 body.free #viewChip { display: none; }
 @media (max-width: 900px) { .band { --bw: 52px; --bf: 10px; } }
 @media (max-width: 640px) { .band { --bw: 30px; --bf: 0px; } .band button span { display: none; } .band .row { flex-wrap: wrap; padding: 0 8px; } }
@@ -872,9 +903,17 @@ header.bar.hide2 { display: none !important; }
 <div id="app">
   <header class="bar">
     <div class="brand"><button class="tape-btn" id="tapeBtn" title="Spuren öffnen" aria-label="Spuren öffnen" aria-pressed="false"><svg viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="19" rx="3"/><rect x="6" y="5" width="20" height="8" rx="4"/><circle class="reel" cx="10" cy="9" r="2.4"/><circle class="reel" cx="22" cy="9" r="2.4"/><path d="M12.4 9h7.2"/><path d="M8 20.5l2-4h12l2 4"/></svg></button><button type="button" class="brand-home" id="homeBtn" title="Start: Was möchtest du tun?"><span class="dot"></span>mmmusik</button></div>
-    <div class="song-meta">
+    <div class="song-meta" id="songMeta" role="button" tabindex="0" title="Mehr zum Lied und die letzten Lieder" aria-haspopup="dialog">
       <div class="song-title" id="songTitle" spellcheck="false">Kein Song geladen</div>
-      <div class="song-sub" id="songSub">Öffne die Bibliothek und wähle ein Lied</div>
+      <div class="song-sub" id="songSub">Lied wählen</div>
+    </div>
+    <div class="song-pop" id="songPop" hidden role="dialog" aria-label="Zum Lied">
+      <div class="sp-name"><input type="text" id="spName" maxlength="60" aria-label="Name des Stücks"><b id="spTitle"></b></div>
+      <p class="sp-src" id="spSrc"></p>
+      <p class="sp-info" id="spInfo"></p>
+      <h4>Zuletzt gespielt</h4>
+      <div class="sp-list" id="spList"></div>
+      <button type="button" class="btn mini" id="spLib">Alle Songs</button>
     </div>
     <div class="pop-ctl inst-ctl" id="instCtl">
       <button class="pop-btn inst-btn" id="instBtn" title="Instrument und Schlagzeug" aria-label="Instrument und Schlagzeug" aria-expanded="false"></button>
@@ -1162,8 +1201,9 @@ header.bar.hide2 { display: none !important; }
   <div class="panel-head"><h2 id="panelTitle">Bibliothek</h2><span class="panel-acts"><button class="btn icon" id="pdfBtn" title="Noten drucken oder als PDF speichern" aria-label="Noten als PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 17v-4h1.3a1.3 1.3 0 0 1 0 2.6H8.5M12.5 17v-4h1a2 2 0 0 1 0 4zM17 13h-1.6v4M15.4 15h1.4"/></svg></button><button class="btn icon" id="panelClose" title="Schließen">✕</button></span></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="songs" aria-selected="true">Songs</button>
+    <button role="tab" data-tab="practice" aria-selected="false">Üben</button>
     <button role="tab" data-tab="tracks" aria-selected="false">Stimmen</button>
-    <button role="tab" data-tab="scores" aria-selected="false">Highscore</button>
+    <button role="tab" data-tab="scores" aria-selected="false" class="tab-ic" title="Highscore" aria-label="Highscore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></button>
     <button role="tab" data-tab="settings" aria-selected="false">Einstellungen</button>
     <button role="tab" data-tab="about" aria-selected="false">Über</button>
   </div>
@@ -1226,9 +1266,27 @@ header.bar.hide2 { display: none !important; }
     <section>
       <h3 id="scoresFor">Highscore</h3>
       <div id="scoresOut"></div>
+      <p class="note">Punkte gibt es im Modus Highscore: Perfekt 100, Gut 70, Okay 40, mal Kombo-Faktor (bis ×4) und mal Tempo. Gespeichert wird in diesem Browser.</p>
+    </section>
+  </div>
+  <div class="panel-body practice" id="tab-practice" hidden>
+    <section>
       <h3 class="pr-h">Übungszeit<span id="practSum"></span></h3>
       <div class="pract" id="practOut"></div>
-      <p class="note">Punkte gibt es im Modus Highscore: Perfekt 100, Gut 70, Okay 40, mal Kombo-Faktor (bis ×4) und mal Tempo. Gespeichert wird in diesem Browser.</p>
+    </section>
+    <section>
+      <h3>So übst du gut</h3>
+      <ul class="tips">
+        <li>Lieber jeden Tag kurz als selten lange. 15 bis 20 Minuten am Stück sind ein guter Anfang.</li>
+        <li>Schwierige Stellen langsam und einzeln üben: mit dem Tempo-Regler und im Modus „Warten“, Hände auch getrennt.</li>
+        <li>Erst sauber, dann schnell. Steigere das Tempo in kleinen Schritten.</li>
+      </ul>
+    </section>
+    <section class="pr-legal">
+      <h3>Wichtig</h3>
+      <p><b>Ersetzt keinen Klavierunterricht.</b> mmmusik ist ein Hilfsmittel zum Üben. Es ersetzt nicht die Anleitung durch eine qualifizierte Lehrkraft. Im Unterricht werden die richtige Haltung und Technik vermittelt, ohne die übermäßiges Üben ungesund werden kann.</p>
+      <p><b>Gesund üben.</b> Zu langes oder zu intensives Üben kann zu Verspannungen, Schmerzen und Überlastungsschäden an Händen, Armen, Schultern, Nacken und Rücken führen. Übe mit schonender, entspannter Haltung: Sitzhöhe so, dass die Unterarme etwa waagerecht sind, Schultern locker, Handgelenke weder abgeknickt noch durchgedrückt, Füße fest auf dem Boden. Mache regelmäßig Pausen, steigere die Übezeit langsam und höre bei Schmerzen, Taubheit oder Kribbeln sofort auf. Halten die Beschwerden an, frage eine Ärztin oder einen Arzt. Achte auch auf eine angenehme Lautstärke, besonders mit Kopfhörern, und auf ausreichend Abstand zum Bildschirm.</p>
+      <p>Für Kinder und Jugendliche tragen Eltern, Erziehungsberechtigte und die Lehrkräfte die Verantwortung für eine angemessene Übedauer und Nutzung.</p>
     </section>
   </div>
   <div class="panel-body about" id="tab-about" hidden>
@@ -2780,11 +2838,15 @@ function buildBand() {
     const items = ids.map(v => INSTS.find(x => x[0] === v)).filter(Boolean);
     return `<div class="row" style="bottom:${100 - BAND_BASE[r]}%;gap:calc(var(--bw) * ${(0.06 + r * 0.08).toFixed(2)})">` + items.map(([v, n, ic]) => `<button type="button" data-inst="${v}" aria-pressed="false" title="${esc($('#soundSel').querySelector(`option[value="${v}"]`).textContent)}" style="width:calc(var(--bw) * ${(sc * (BAND_BIG[v] || 1)).toFixed(2)});font-size:calc(var(--bf) * ${(0.8 + r * 0.1).toFixed(2)})">${ic}<span>${n.replace('&shy;', '')}</span></button>`).join('') + '</div>';
   }).join('');
-  el.onclick = e => { const b = e.target.closest('button[data-inst]'); if (!b) return; const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); syncBand();
-    if (synth.ensure()) { if (settings.sound === 'drumkit') [[36, 0], [42, 0], [38, 280], [42, 280]].forEach(([m, d]) => setTimeout(() => synth.voice(m, 100), d)); else { synth.playAuto(60, 88, 0.6, 1, 'live'); synth.playAuto(64, 80, 0.6, 1, 'live'); synth.playAuto(67, 80, 0.6, 1, 'live'); } } };
+  // the drum kit sound and a close button, only while picking from the instrument button
+  const kit = document.createElement('div'); kit.className = 'band-kit'; kit.innerHTML = '<h4>Schlagzeug-Klang</h4>'; kit.append($('#kitChips'), $('#kitNote')); el.appendChild(kit);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'btn icon band-close'; x.textContent = '✕'; x.title = 'Schließen'; x.setAttribute('aria-label', 'Orchester schließen'); x.onclick = () => bandPick(false); el.appendChild(x);
+  el.onclick = e => { const b = e.target.closest('button[data-inst]'); if (!b) return; const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); syncBand(); synth.ensure();
+    // picked from the instrument button: the orchestra closes again (in free play it stays as the stage)
+    if (document.body.classList.contains('pick')) bandPick(false); };
 }
 function fitBand() {
-  const el = $('#band'); if (!el.childElementCount || !document.body.classList.contains('free') || innerWidth <= 640) { el.style.removeProperty('--bw'); el.style.removeProperty('--bf'); return; }
+  const el = $('#band'); if (!el.childElementCount || !(document.body.classList.contains('free') || document.body.classList.contains('pick')) || innerWidth <= 640) { el.style.removeProperty('--bw'); el.style.removeProperty('--bf'); return; }
   const h = el.clientHeight, w = el.clientWidth; if (!h || !w) return;
   // the tallest normal icon of a row may take most of the space up to the line above
   let bw = Math.max(26, Math.min(96, h * 0.24 / 1.06 * 0.86));
@@ -4158,7 +4220,11 @@ function loadSong(s, meta = {}) {
     if (snd !== settings.sound) { settings.sound = snd; const ss = document.getElementById('soundSel'); if (ss) ss.value = snd; saveSettings(); if (snd === 'concert') synth.loadPiano(); if (typeof ORCH !== 'undefined' && ORCH[snd]) ORCH[snd].layers.forEach(L => synth.loadOrch(L.dir)); if (typeof syncInst === 'function') syncInst(); } }
   $('#songTitle').textContent = s.title; syncTitleEdit();
   const you = s.parts.filter(p => youRole(p.role)).length;
-  $('#songSub').textContent = [meta.source || s.source, fmt(s.duration), s.parts.length + (s.parts.length === 1 ? ' Stimme' : ' Stimmen')].filter(Boolean).join(' · ');
+  // the header keeps it short; the whole story is one click away
+  const full = [meta.source || s.source, fmt(s.duration), s.parts.length + (s.parts.length === 1 ? ' Stimme' : ' Stimmen')].filter(Boolean).join(' · ');
+  $('#songSub').dataset.full = full; s.info = { src: meta.source || s.source || '', full, more: [fmt(s.duration), s.parts.length + (s.parts.length === 1 ? ' Stimme' : ' Stimmen')].join(' · ') };
+  $('#songSub').textContent = s.jam ? 'Freies Spiel' : s.blank ? 'Neue Aufnahme' : (String(meta.source || s.source || '').split(/[,·(]/)[0].trim() || fmt(s.duration));
+  setTimeout(() => songHistory(s));
   $('#tEnd').textContent = fmt(s.duration);
   autoRange = true; fitRange();
   seek(s.firstStart - 1); setPlaying(false);
@@ -4242,7 +4308,7 @@ $('#tdVeil').onclick = e => { if (e.target === $('#tdVeil')) tdClose(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tdVeil').hidden) tdClose(); });
 $('#tdName').onchange = () => { const p = song.parts[tdIdx]; if (!p) return; p.name = $('#tdName').value.trim() || p.name; $('#tdName').value = p.name; tracksSave(); renderTracks(); renderDrawer(); };
 $('#tdRole').onchange = () => { const p = song.parts[tdIdx]; if (!p) return; p.role = $('#tdRole').value; score = null; page = null; rebuildYou(); seek(t); if (autoRange) fitRange(); renderTracks(); tracksSave(); renderDrawer(); };
-$('#tdInst').onchange = () => { const p = song.parts[tdIdx]; if (!p) return; p.sound = $('#tdInst').value || undefined; $('#tdIc').innerHTML = trIcon(p); tracksSave(); renderDrawer(); if (p.sound && synth.ensure()) { synth.playAuto(60, 90, 0.5, 1, 'guide', p.sound); synth.playAuto(64, 80, 0.5, 1, 'guide', p.sound); } };
+$('#tdInst').onchange = () => { const p = song.parts[tdIdx]; if (!p) return; p.sound = $('#tdInst').value || undefined; $('#tdIc').innerHTML = trIcon(p); tracksSave(); renderDrawer(); if (p.sound) synth.ensure(); };
 $('#tdSheet').onclick = () => { const i = tdIdx, solo = song.scorePart === i; song.scorePart = solo ? null : i; score = null; page = null; if (!solo) setView('page'); tdClose(); renderDrawer(); };
 $('#tdDel').onclick = () => { const b = $('#tdDel'); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; return; } const i = tdIdx; tdClose(); song.scorePart = null; tracksRebuild(song.parts.filter((_, j) => j !== i)); };
 function mergeParts(i, j) {
@@ -4792,10 +4858,39 @@ function recErase() {
 }
 $('#rbAdd').onclick = recAddTrack;
 // own recordings can be renamed right in the title
-function syncTitleEdit() { const own = !!(song && (song.recId || song.blank)); const el = $('#songTitle'); el.classList.toggle('named', own); el.title = own ? 'Klicken, um dem Stück einen Namen zu geben' : ''; }
-$('#songTitle').addEventListener('click', () => {
-  const el = $('#songTitle'); if (!el.classList.contains('named') || el.isContentEditable) return;
-  el.contentEditable = 'true'; el.focus(); const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+function syncTitleEdit() { const own = !!(song && (song.recId || song.blank)); const el = $('#songTitle'); el.classList.toggle('named', own); el.title = own ? 'Klicken: Name geben, mehr zum Stück' : ''; }
+// the last songs, whatever kind they were: built in, own recordings, or MIDI files from the internet
+function songHistory(s) {
+  if (!s || s !== song || s.jam || s.blank) return;
+  let e = null; if (s.recId) e = { k: 'r', id: s.recId, title: s.title }; else if (typeof BUILTIN !== 'undefined' && BUILTIN.some(d => d.title === s.title)) e = { k: 'b', title: s.title }; else if (store.get('recent', []).some(r => r.title === s.title)) e = { k: 'm', title: s.title };
+  if (!e) return; store.set('history', [e, ...store.get('history', []).filter(x => x.k !== e.k || x.title !== e.title || x.id !== e.id)].slice(0, 10));
+}
+function songOpen(e) {
+  if (e.k === 'b') { const d = BUILTIN.find(x => x.title === e.title); if (d) loadSong(builtin(d)); }
+  else if (e.k === 'r') { const r = store.get('recordings', []).find(x => x.id === e.id); if (r) loadRecording(r); }
+  else if (e.k === 'm') { const r = store.get('recent', []).find(x => x.title === e.title); if (r) loadBuffer(unb64(r.data), r.title, r.source); }
+}
+function songPopOpen() {
+  const pop = $('#songPop'), own = !!(song && (song.recId || song.blank));
+  pop.classList.toggle('own', own); $('#spTitle').textContent = song ? song.title : 'Kein Lied geladen'; $('#spName').value = song ? song.title : '';
+  $('#spSrc').textContent = song && song.info ? song.info.src : ''; $('#spSrc').hidden = !$('#spSrc').textContent;
+  $('#spInfo').textContent = song ? [song.info && song.info.more, song.beats[0] ? song.beats[0].n + '/' + (song.beats[0].d || 4) + '-Takt' : ''].filter(Boolean).join(' · ') : '';
+  const recs = store.get('recordings', []), list = store.get('history', []).filter(e => e.k !== 'r' || recs.some(r => r.id === e.id)).filter(e => !song || e.title !== song.title || (e.k === 'r' && e.id !== song.recId));
+  $('#spList').innerHTML = ''; list.slice(0, 8).forEach(e => { const b = document.createElement('button'); b.type = 'button'; const r = e.k === 'r' && recs.find(x => x.id === e.id); b.textContent = r ? r.name : e.title; const sm = document.createElement('small'); sm.textContent = e.k === 'r' ? 'eigene' : e.k === 'm' ? 'MIDI' : ''; b.appendChild(sm); b.onclick = () => { songPop(false); songOpen(e); }; $('#spList').appendChild(b); });
+  if (!list.length) $('#spList').innerHTML = '<p>Noch keine anderen Lieder gespielt.</p>';
+  const r = $('#songMeta').getBoundingClientRect(); pop.style.left = Math.max(12, Math.min(innerWidth - 332, r.left - 8)) + 'px'; pop.style.top = (r.bottom + 10) + 'px';
+  pop.hidden = false;
+}
+function songPop(on) { if (on) songPopOpen(); else { const pop = $('#songPop'); if (!pop.hidden && document.activeElement === $('#spName')) $('#spName').blur(); pop.hidden = true; } }
+$('#songMeta').addEventListener('click', () => songPop($('#songPop').hidden));
+$('#songMeta').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); songPop($('#songPop').hidden); } });
+$('#spLib').onclick = () => { songPop(false); openPanel('songs'); };
+document.addEventListener('pointerdown', e => { if (!$('#songPop').hidden && !e.target.closest('#songPop, #songMeta')) songPop(false); });
+$('#spName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { e.target.value = song ? song.title : ''; e.target.blur(); } });
+$('#spName').addEventListener('change', () => {
+  const v = $('#spName').value.replace(/\s+/g, ' ').trim().slice(0, 60); if (!v || !song) return;
+  song.title = v; $('#songTitle').textContent = v; $('#spTitle').textContent = v;
+  if (song.recId) { const list = store.get('recordings', []), it = list.find(x => x.id === song.recId); if (it) { it.name = v; store.set('recordings', list); renderRecs(); } }
 });
 $('#songTitle').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { e.target.textContent = song.title; e.target.blur(); } });
 $('#songTitle').addEventListener('blur', () => {
@@ -5058,18 +5153,19 @@ renderRecs();
 
 /* ---------- Panel ---------- */
 const panel = $('#panel');
-const TAB_TITLES = { songs: 'Bibliothek', tracks: 'Stimmen', scores: 'Highscore', settings: 'Einstellungen', about: 'Über mmmusik' };
+const TAB_TITLES = { songs: 'Bibliothek', practice: 'Üben', tracks: 'Stimmen', scores: 'Highscore', settings: 'Einstellungen', about: 'Über mmmusik' };
 function openPanel(tab) {
   panel.classList.add('open');
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  ['songs', 'tracks', 'scores', 'settings', 'about'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
+  ['songs', 'practice', 'tracks', 'scores', 'settings', 'about'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
   $('#panelTitle').textContent = TAB_TITLES[tab];
-  if (tab === 'scores') renderScores();
+  if (tab === 'scores' || tab === 'practice') renderScores();
 }
 function closePanel() { panel.classList.remove('open'); recPick = false; }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) openPanel(b.dataset.tab); };
 $('#libBtn').onclick = () => panel.classList.contains('open') && !$('#tab-songs').hidden ? closePanel() : openPanel('songs');
-$('#setBtn').onclick = () => openPanel(song ? 'tracks' : 'settings');
+// without a keyboard the settings come first (that is where it is connected), otherwise the songs
+$('#setBtn').onclick = () => panel.classList.contains('open') ? closePanel() : openPanel(typeof midiAccess !== 'undefined' && midiAccess && midiAccess.inputs.size ? 'songs' : 'settings');
 $('#panelClose').onclick = closePanel;
 
 // settings controls
@@ -5081,7 +5177,7 @@ function printScore() {
   document.getElementById('printSheet')?.remove();
   const box = document.createElement('div'); box.id = 'printSheet';
   const h1 = document.createElement('h1'); h1.textContent = song.title || 'Noten';
-  const src = document.createElement('p'); src.className = 'src'; src.textContent = $('#songSub').textContent.split(' · ')[0] || '';
+  const src = document.createElement('p'); src.className = 'src'; src.textContent = ($('#songSub').dataset.full || $('#songSub').textContent).split(' · ')[0] || '';
   const tmp = document.createElement('div'); box.append(h1, src); document.body.appendChild(box); box.appendChild(tmp);
   const PW = 700; // CSS pixels across an A4 page
   const r = buildScore(1e5, PW, tmp); if (!r) { box.remove(); return; }
@@ -5374,7 +5470,7 @@ function syncInst() {
   document.querySelectorAll('#kitChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kit === settings.drumKit)); kitNote(); if (typeof syncBand === 'function') syncBand();
   if (typeof syncRhythm === 'function' && $('#rhyCtl')) syncRhythm();
 }
-$('#instGrid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); if (synth.ensure()) { if (settings.sound === 'drumkit') { [[36, 0], [42, 0], [42, 140], [38, 280], [42, 280]].forEach(([m, d]) => setTimeout(() => synth.voice(m, 100), d)); return; } synth.noteOn(60, 88); synth.noteOn(64, 80); synth.noteOn(67, 80); setTimeout(() => [60, 64, 67].forEach(m => synth.noteOff(m)), 450); } };
+$('#instGrid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = $('#soundSel'); s.value = b.dataset.inst; s.dispatchEvent(new Event('change')); };
 $('#kitChips').innerHTML = Object.entries(DRUMKITS).map(([id, k]) => `<button type="button" data-kit="${id}" aria-pressed="false">${k.name}<small>${k.sub}</small></button>`).join('');
 $('#kitChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -5383,8 +5479,7 @@ $('#kitChips').onclick = e => {
   if (settings.sound !== 'drumkit') { const s = $('#soundSel'); s.value = 'drumkit'; s.dispatchEvent(new Event('change')); }
   syncInst();
   if (!synth.ensure()) return;
-  const set = synth.loadKit(settings.drumKit), demo = () => [[36, 0], [42, 0], [42, 0.15], [38, 0.3], [42, 0.3], [42, 0.45], [36, 0.6], [36, 0.75], [42, 0.75], [38, 0.9], [46, 0.9]].forEach(([m, d]) => synth.drum(m, 100, synth.ctx.currentTime + 0.03 + d));
-  if (!set || set.state === 'ready') demo(); else { const w = setInterval(() => { if (set.state !== 'loading') { clearInterval(w); demo(); } }, 60); }
+  synth.loadKit(settings.drumKit);
 };
 function kitNote() {
   const el = $('#kitNote'); if (!el) return;
@@ -5402,7 +5497,13 @@ $('#drumChips').onclick = e => {
   if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
   if (song && song.jam && settings.mode === 'free') { const go = !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
 };
-popToggle('#instCtl', '#instBtn');
+// the instrument button shows the whole orchestra on the stage; a click on an instrument picks it
+function bandPick(on) {
+  document.body.classList.toggle('pick', on); $('#instCtl').classList.toggle('on', on); $('#instBtn').setAttribute('aria-expanded', on);
+  if (on) { buildBand(); syncBand(); requestAnimationFrame(fitBand); }
+}
+$('#instBtn').onclick = () => bandPick(!document.body.classList.contains('pick'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pick')) bandPick(false); });
 popToggle('#rhyCtl', '#rhyBtn');
 function syncRhythm() {
   const v = settings.drums, d = DRUMS.find(x => x[0] === v), own = patOf(v), on = v !== 'off' && v !== 'file';
