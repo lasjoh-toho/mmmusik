@@ -60,7 +60,7 @@ button { cursor: pointer; }
 /* Header */
 header.bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
-  padding-block: 10px;
+  padding-block: 10px 3px;   /* the edge sits about 1 mm under the instrument names */
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   border-bottom: 1px solid var(--line);
@@ -3226,7 +3226,7 @@ function drawKeyboard(now) {
   const { keys, top, h } = KB;
   cx.fillStyle = '#05060a'; cx.fillRect(0, top - 3, W, h + 3);
   cx.fillStyle = 'rgba(220,185,120,.7)'; cx.fillRect(0, top - 3, W, 2);
-  const expect = new Set(waitGroup().map(n => n.midi));
+  const expect = new Map(waitGroup().map(n => [n.midi, n]));
   // which notes guide the keys: in practice modes only the hand(s) you play, otherwise both hands (or everything if the song has no hands)
   const hasHands = song && song.parts.some(p => handRole(p.role));
   const guided = r => r !== 'M' && (hasHands ? (settings.mode === 'watch' ? handRole(r) : youRole(r)) : true);
@@ -3261,7 +3261,17 @@ function drawKeyboard(now) {
       const o = fing.get(n.midi); if (!o || n.start < o.start) fing.set(n.midi, n);
     }
   }
-  const fingerOnKey = (m, x, w, y) => { const n = fing.get(m); if (!n) return; const soonA = n.start <= t ? 1 : 1 - (n.start - t) / 1.6; cx.save(); cx.globalAlpha = 0.35 + 0.65 * soonA; fingerBadge(x + w / 2, y, Math.min(10, w * 0.36), n.f); cx.restore(); };
+  const wantKey = (m, x, w, yLetter, black, st) => {
+    const n = expect.get(m); if (!n || !lightsOn) return;
+    const pulse = 0.55 + 0.45 * Math.sin(now / 170), c = colOfRole(rn(n), m), fs = Math.min(black ? 13 : 26, w * (black ? 0.8 : 0.78));
+    cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
+    cx.globalAlpha = st ? 0.35 : pulse; cx.shadowColor = c; cx.shadowBlur = 8 + 10 * pulse;
+    cx.fillStyle = c; cx.fillText(noteName(m).toUpperCase(), x + w / 2, yLetter);
+    if (black) { cx.shadowBlur = 0; cx.lineWidth = 0.6; cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.strokeText(noteName(m).toUpperCase(), x + w / 2, yLetter); }
+    cx.restore();
+    if (n.f && settings.fingerKeys) fingerBadge(x + w / 2, yLetter - fs * 0.5 - 14, 9, n.f);
+  };
+  const fingerOnKey = (m, x, w, y) => { if (expect.has(m) && lightsOn) return; const n = fing.get(m); if (!n) return; const soonA = n.start <= t ? 1 : 1 - (n.start - t) / 1.6; cx.save(); cx.globalAlpha = 0.35 + 0.65 * soonA; fingerBadge(x + w / 2, y, Math.min(10, w * 0.36), n.f); cx.restore(); };
   const BH = h * 0.62;
   const lightsOn = keyLights();
   // with guide lines on, the coming keys light up from below as a gradient: the next one about half way, the ones after it faintly a quarter
@@ -3331,7 +3341,7 @@ function drawKeyboard(now) {
     if (!st && lightsOn) lead(m, x + 1, w - 2, top + h - 2, h - 2, 4);
     if (lightsOn) stripe(m, x + 1.5, top + 1, w - 3, onRoad ? 3 : Math.max(5, h * 0.085), onRoad ? 1.5 : 3);
     fingerOnKey(m, x, w, top + h * 0.8);
-    if (lightsOn && expect.has(m) && !st) { const pulse = 0.35 + 0.25 * Math.sin(now / 160); cx.fillStyle = `rgba(220,185,120,${pulse})`; rr(x, top + h * 0.55, w, h * 0.45 - 1, 4); cx.fill(); }
+    wantKey(m, x, w, top + h * 0.72, false, st);
     if (m % 12 === 0 && k.w > 14) { cx.fillStyle = 'rgba(30,34,50,.55)'; cx.font = `500 ${Math.min(11, k.w * .42)}px Inter, system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'bottom'; cx.fillText('C' + (Math.floor(m / 12) - 1), x + w / 2, top + h - 5); }
   }
   for (let m = KB.lo; m <= KB.hi; m++) {
@@ -3346,7 +3356,7 @@ function drawKeyboard(now) {
     if (!st && lightsOn) lead(m, k.x + 1.5, k.w - 3, top + bh - 2, bh - 2, 2);
     if (lightsOn) stripe(m, k.x + 1.5, top, k.w - 3, onRoad ? 3 : Math.max(4, bh * 0.1), onRoad ? 1.5 : 2);
     fingerOnKey(m, k.x, k.w, top + bh * 0.72);
-    if (lightsOn && expect.has(m) && !st) { const pulse = 0.4 + 0.3 * Math.sin(now / 160); cx.fillStyle = `rgba(220,185,120,${pulse})`; rr(k.x + 2, top + bh * 0.5, k.w - 4, bh * 0.45, 3); cx.fill(); }
+    wantKey(m, k.x, k.w, top + bh * 0.78, true, st);
   }
   // the split line between the hands shows for a moment after it moved, and while you point at its control
   if (song && (performance.now() - splitShow < 2500 || $('#splitChip').matches(':hover'))) {
