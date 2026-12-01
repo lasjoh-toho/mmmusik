@@ -605,7 +605,7 @@ a.btn { text-decoration: none; color: inherit; }
 #stage.mm-on .feather-btn { right: calc(var(--mmw, 190px) + 24px); }
 
 .tracks-drawer {
-  position: absolute; left: 0; top: 0; bottom: var(--kbh, 120px); width: min(210px, 70vw); z-index: 9; /* ends above the keys */
+  position: absolute; left: 0; top: 0; bottom: var(--kbh, 120px); width: min(156px, 60vw); z-index: 9; /* ends above the keys */
   display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto;
   background: rgba(12,15,24,.94); backdrop-filter: blur(10px); border-right: 1px solid var(--line);
   animation: tdIn .2s ease;
@@ -628,7 +628,24 @@ a.btn { text-decoration: none; color: inherit; }
 .td-list .tr-mute svg { width: 18px; height: 18px; }
 .td-list .tr-mute .off, .td-list .tr-mute[aria-pressed=true] .on { display: none; } .td-list .tr-mute[aria-pressed=true] .off { display: inline; } .td-list .tr-mute[aria-pressed=true] { color: #ff8a96; }
 .td-list .track .tn b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.td-list .tr-vol { width: 100%; margin: 6px 0 0; accent-color: var(--gold); }
+.td-list .track { grid-template-columns: 30px 1fr 30px; gap: 5px; padding: 6px 6px 6px 5px; }
+.td-list .tr-ic { width: 30px; height: 30px; }
+.td-list .tr-ic svg { width: 23px; height: 23px; }
+.td-list .track .tn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.td-list .track .tn b { max-width: 100%; }
+.td-list .tr-mute { width: 20px; height: 20px; margin-left: -3px; }
+.td-list .tr-mute svg { width: 15px; height: 15px; }
+.knob { width: 30px; height: 30px; cursor: ns-resize; touch-action: none; border-radius: 50%; outline: none; }
+.knob svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.knob .kb-bg { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 3; stroke-linecap: round; }
+.knob .kb-v { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+.knob .kb-c { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.14); }
+.knob .kb-p { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
+.knob:focus-visible { box-shadow: 0 0 0 2px rgba(220,185,120,.6); }
+.track.mute .knob { opacity: .45; }
+#trRec.plus { align-self: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; font-weight: 400; }
+#trRec.plus .rec-dot { display: none; }
+.tracks-drawer #trNew { font-size: 11.5px; padding: 7px 8px; }
 .td-list .track.mute .tn b, .td-list .track.mute .tr-ic { opacity: .45; }
 body.tv .td-list .track { height: 76px; }
 .pr-h span { color: var(--muted); font-weight: 400; font-size: 12px; }
@@ -678,6 +695,9 @@ body.free .band, body.pick .band { display: block; }
 body.pick .band, body.free.band-off.pick .band { display: block; }
 body.pick .band { z-index: 30; top: 54px; background: radial-gradient(120% 90% at 50% 100%, rgba(20,24,38,.96), rgba(6,7,12,.97)); }
 body.pick .band::before { content: ''; position: absolute; left: 0; right: 0; top: -54px; height: 54px; background: rgba(6,7,12,.97); }
+.band button[data-inst=drumkit] { position: relative; overflow: visible; }
+.band .kit-tag { position: absolute; left: 100%; top: 38%; margin-left: 6px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(220,185,120,.5); background: rgba(16,20,31,.85); color: var(--gold); font: 600 10.5px Inter, system-ui, sans-serif; font-style: normal; white-space: nowrap; pointer-events: none; }
+@media (max-width: 640px) { .band .kit-tag { display: none; } }
 .band .band-kit { display: none; position: absolute; z-index: 2; flex-direction: column; gap: 6px; pointer-events: auto; padding: 10px; border-radius: 14px; background: rgba(16,20,31,.96); border: 1px solid rgba(220,185,120,.4); box-shadow: 0 16px 36px rgba(0,0,0,.5); }
 .band .band-kit.open { display: flex; }
 .band .band-kit h4 { margin: 0 2px 2px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
@@ -766,6 +786,11 @@ table.scores tr.me td { color: var(--gold); }
 .card h2 { margin: 0; font-family: var(--f-display); font-size: 24px; text-wrap: balance; }
 .grade { font-family: var(--f-display); font-size: 56px; font-weight: 700; line-height: 1; background: linear-gradient(135deg, #ffd38a, #ff8fa3 45%, #8fa8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.res-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.res-modes button { flex: 1 1 auto; min-width: 54px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font: 600 12.5px var(--f-body, Inter), system-ui, sans-serif; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.res-modes button:hover { border-color: rgba(220,185,120,.6); color: var(--gold); }
+.res-modes button[aria-pressed=true] { background: rgba(220,185,120,.16); border-color: rgba(220,185,120,.7); color: var(--gold); }
+.res-key { margin: 8px 0 0; font-size: 11.5px; }
 .res-an h3 { margin: 14px 0 6px; font-size: 14px; color: var(--gold); font-weight: 600; } .res-an ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: var(--fg); } .res-an ul.tips { margin-top: 8px; color: var(--muted); } .res-an li + li { margin-top: 3px; }
 .stats > div { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
 .stats .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -982,7 +1007,7 @@ header.bar.hide2 { display: none !important; }
       </div>
       <button class="btn primary" id="trRec"><span class="rec-dot"></span><span id="trRecTxt">Neue Spur aufnehmen</span></button>
       <button class="btn" id="trUndo" hidden title="Die zuletzt eingespielte Runde wieder entfernen">↶ Letzte Runde verwerfen</button>
-      <button class="btn" id="trNew" title="Ein leeres Stück im Tempo des Metronoms anfangen und die erste Spur aufnehmen">＋ Neues Stück aufnehmen</button>
+      <button class="btn" id="trNew" title="Neues Stück aufnehmen: ein leeres Stück im Tempo des Metronoms anfangen und die erste Spur aufnehmen">＋ Neues Stück</button>
       <p class="note" id="trNote">Das Lied spielt mit, und du spielst die neue Spur dazu. Vorher wird ein Takt eingezählt. Mit „Als Spur hinzufügen“ oder am Ende des Lieds wird sie gespeichert.</p>
     </aside>
     <canvas id="cv"></canvas>
@@ -1127,10 +1152,10 @@ header.bar.hide2 { display: none !important; }
       <button data-mode="watch" aria-pressed="true" title="Zuhören"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3.2 6.2-.5 1.6-1.6 3.3-3.6 3.3A2.7 2.7 0 0 1 7.5 16"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.3-1.2 1.6-1.6 2.6"/></svg><span class="t">Zuhören</span></button>
       <span class="seg-sel" id="practiceWrap" title="Üben: das Lied wartet auf dich, oder läuft im gewählten Tempo"><svg class="vi ps-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/><rect x="4" y="8" width="3" height="8" rx="1"/><rect x="17" y="8" width="3" height="8" rx="1"/><path d="M2.5 10.5v3M21.5 10.5v3"/></svg><span class="ps-l" id="practiceLbl" aria-hidden="true">Üben</span><select id="practiceSel" aria-label="Üben">
         <option value="" hidden>Üben</option>
-        <option value="chord">Warten, bis du triffst</option>
-        <option value="stats">Treffer beim Üben anzeigen</option>
+        <option value="stats">Anzeige</option>
         <option value="drill">Schwierige Stellen üben</option>
-        <option value="100">100 %</option><option value="90">90 %</option><option value="75">75 %</option><option value="50">50 %</option>
+        <option value="100">100 %</option><option value="90">90 %</option><option value="75">75 %</option><option value="50">50 %</option><option value="25">25 %</option>
+        <option value="chord">Warten</option>
       </select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <button data-mode="score" aria-pressed="false" title="Highscore"><svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.4M17 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 14v3M8.5 20h7M9.5 17h5v3h-5z"/></svg><span class="t">Highscore</span></button>
     </div>
@@ -1420,6 +1445,10 @@ header.bar.hide2 { display: none !important; }
       <input type="text" id="nameIn" maxlength="20" placeholder="Dein Name" aria-label="Name für den Highscore">
       <button class="btn primary" type="submit">Eintragen</button>
     </form>
+    <div class="res-modes" id="resModes" role="group" aria-label="Nochmal üben">
+      <button type="button" data-p="chord">Warten</button><button type="button" data-p="25">25 %</button><button type="button" data-p="50">50 %</button><button type="button" data-p="75">75 %</button><button type="button" data-p="90">90 %</button><button type="button" data-p="100">100 %</button>
+    </div>
+    <p class="note res-key">Eine Taste auf dem Klavier zählt ein und startet das Stück neu.</p>
     <div class="actions">
       <button class="btn" id="resClose">Schließen</button>
       <button class="btn" id="resDrill" hidden>Schwierige Stellen üben</button>
@@ -2876,7 +2905,13 @@ function kitCol(on, btn) {
   let left = r.right - band.left + 10; if (left + col.offsetWidth > band.width - 8) left = r.left - band.left - col.offsetWidth - 10;
   col.style.left = Math.max(8, left) + 'px'; col.style.top = Math.max(-46, Math.min(band.height - col.offsetHeight - 6, r.bottom - band.top - col.offsetHeight)) + 'px';
 }
-function syncBand() { document.querySelectorAll('#band button').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === settings.sound)); }
+function syncBand() {
+  document.querySelectorAll('#band button').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === settings.sound));
+  // the chosen drum kit stands beside the drums
+  const d = document.querySelector('#band button[data-inst=drumkit]'); if (!d) return;
+  let tag = d.querySelector('.kit-tag'); if (!tag) { tag = document.createElement('em'); tag.className = 'kit-tag'; d.appendChild(tag); }
+  tag.textContent = kitName(); d.title = 'Schlagzeug · ' + kitName();
+}
 function syncFree() {
   const on = settings.mode === 'free'; document.body.classList.toggle('free', on);
   if (on) { buildBand(); syncBand(); requestAnimationFrame(fitBand); }
@@ -3802,6 +3837,8 @@ function noteOn(m, vel = 96) {
   m += settings.transp | 0; if (m < 0 || m > 127) return;
   if (theoryOn() && !inScale(m)) { if (theory().other === 'toot') synth.toot(m); thBlocked.add(m); pressed.set(m, { c: 'rgba(150,156,172,.55)', good: false }); return; }
   synth.noteOn(m, vel); recEvent(1, m, vel); lastPress.set(m, performance.now());
+  // the card after a run: a key on the piano counts in and starts the piece again
+  if (!$('#result').hidden && song && !rec && !$('#nameIn').matches(':focus')) { $('#result').hidden = true; countRestart(); pressed.set(m, { c: PITCH[m % 12], good: true }); return; }
   // on the Einspielen screen the first key you press starts the count-in
   if (metroOpen() && metro.phase === 'ready') setTimeout(() => { if (metroOpen() && metro.phase === 'ready') metroGoStop(); });
   const now = performance.now();
@@ -4010,6 +4047,15 @@ function barAt(x, dir) {
   const lim = dir < 0 ? x - (playing ? 0.6 : 0.05) : x + 0.02; let r = null; for (const v of B) { if (v <= lim) r = v; else break; }
   return r != null ? r : B[0];
 }
+// a fresh start with one bar counted in: clicks on the audio clock and the count-in disc, the song comes in on the one
+var songCount = null;
+function countRestart() {
+  if (!song) return; synth.ensure(); drill.on = false;
+  const sp = settings.speed / 100, spb = quarterAt(song.firstStart) || 0.5, n = (song.beats[0] && song.beats[0].n) || 4;
+  ensureRange(); seek(song.firstStart - n * spb); songCount = { to: song.firstStart, spb };
+  setPlaying(true);
+  const c = synth.ctx; if (c) { const a = c.currentTime + 0.03; for (let i = 0; i < n; i++) metroClick(a + i * spb / sp, i === 0 ? 2 : 0); }
+}
 function restart() { if (!song) return; if (drill.on) { drill.clean = 0; drillJump(); return; } ensureRange(); seek(song.firstStart - (settings.mode === 'watch' ? 1 : 2.5)); setPlaying(true); }
 $('#playBtn').onclick = togglePlay; $('#restartBtn').onclick = () => { synth.ensure(); restart(); };
 let seeking = false;
@@ -4043,13 +4089,13 @@ segInit('#modeSeg', 'mode', () => { if (settings.mode === 'free') bandHide = fal
 function syncPractice() {
   const on = settings.mode === 'chord' || settings.mode === 'play', sel = $('#practiceSel'), lbl = $('#practiceLbl');
   $('#practiceWrap').classList.toggle('on', on);
-  sel.querySelector('option[value=stats]').textContent = (settings.practStats ? '✓ ' : '') + 'Treffer beim Üben anzeigen';
+  sel.querySelector('option[value=stats]').textContent = (settings.practStats ? '✓ ' : '') + 'Anzeige';
   let o = sel.querySelector('option[data-custom]');
   // a tempo set elsewhere shows up here too, as its own step between the others
-  if (on && settings.mode === 'play' && ![50, 75, 90, 100].includes(settings.speed)) {
+  if (on && settings.mode === 'play' && ![25, 50, 75, 90, 100].includes(settings.speed)) {
     if (!o) { o = document.createElement('option'); o.dataset.custom = '1'; }
     o.value = String(settings.speed); o.textContent = settings.speed + ' %';
-    const next = [...sel.querySelectorAll('option')].find(x => /^\d+$/.test(x.value) && !x.dataset.custom && +x.value < settings.speed) || null;
+    const next = [...sel.querySelectorAll('option')].find(x => /^\d+$/.test(x.value) && !x.dataset.custom && +x.value < settings.speed) || sel.querySelector('option[value=chord]');
     sel.insertBefore(o, next);
   } else if (o) o.remove();
   if (!on) { sel.value = ''; lbl.textContent = 'Üben'; return; }
@@ -4061,11 +4107,14 @@ $('#practiceSel').onchange = e => {
   const v = e.target.value; if (!v) return;
   if (v === 'stats') { settings.practStats = !settings.practStats; saveSettings(); syncPractice(); updateHud(); e.target.blur(); return; }
   if (v === 'drill') { e.target.blur(); drillStart(); return; }
+  practiceTo(v); e.target.blur(); if (song) { seek(t); updateHud(); }
+};
+function practiceTo(v) {
   drill.on = false;
   if (v === 'chord') settings.mode = 'chord'; else { settings.mode = 'play'; setSpeed(+v); }
   saveSettings(); document.querySelectorAll('#modeSeg button[data-mode]').forEach(b => b.setAttribute('aria-pressed', false));
-  syncPractice(); e.target.blur(); if (song) { seek(t); updateHud(); }
-};
+  syncPractice();
+}
 syncPractice();
 const STRICT_NAMES = ['sehr locker', 'locker', 'mittel', 'streng', 'sehr streng'];
 function syncStrict() { const v = Math.max(1, Math.min(5, settings.strict | 0 || 3)); $('#strict').value = v; $('#strictV').textContent = STRICT_NAMES[v - 1]; $('#strict').style.setProperty('--p', ((v - 1) / 4 * 100) + '%'); }
@@ -4213,7 +4262,7 @@ function finish() {
     $('#resRank').textContent = rank === 1 ? (list.length ? 'Neuer Rekord für diesen Song!' : 'Erster Eintrag für diesen Song.') : `Platz ${rank} im Highscore.`;
     nameForm.hidden = rank > 10; $('#nameIn').value = settings.player || '';
   } else { $('#resRank').textContent = ''; nameForm.hidden = true; }
-  $('#result').hidden = false;
+  syncResModes(); $('#result').hidden = false;
 }
 $('#nameForm').onsubmit = e => {
   e.preventDefault(); if (!lastResult) return;
@@ -4226,6 +4275,8 @@ $('#nameForm').onsubmit = e => {
 };
 $('#resClose').onclick = () => { $('#result').hidden = true; };
 $('#resAgain').onclick = () => { $('#result').hidden = true; synth.ensure(); restart(); };
+$('#resModes').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; $('#result').hidden = true; practiceTo(b.dataset.p); countRestart(); };
+function syncResModes() { const cur = settings.mode === 'chord' ? 'chord' : settings.mode === 'play' ? String(settings.speed) : ''; document.querySelectorAll('#resModes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === cur)); }
 $('#resDrill').onclick = () => { $('#result').hidden = true; synth.ensure(); drillStart(); };
 // practice time: every 5 s with a key played in the last 8 s counts, summed per day
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -4308,16 +4359,15 @@ function renderDrawer() {
     ic.onclick = () => tdOpen(i);
     const nm = document.createElement('div'); nm.className = 'tn';
     const b = document.createElement('b'); b.textContent = p.name;
-    const vol = document.createElement('input'); vol.type = 'range'; vol.min = 0; vol.max = 100; vol.value = p.vol ?? 100; vol.className = 'tr-vol'; vol.setAttribute('aria-label', 'Lautstärke ' + p.name);
-    const setVol = v => { const was = p.vol === 0; p.vol = v; vol.value = v; row.classList.toggle('mute', !v); mu.setAttribute('aria-pressed', !v); if (was !== (v === 0)) { score = null; page = null; rebuildYou(); seek(t, true); renderTracks(); } };
+    const vol = knob(p.vol ?? 100, v => setVol(v), () => tracksSave(), 'Lautstärke ' + p.name);
+    const setVol = v => { const was = p.vol === 0; p.vol = v; vol.set(v); row.classList.toggle('mute', !v); mu.setAttribute('aria-pressed', !v); if (was !== (v === 0)) { score = null; page = null; rebuildYou(); seek(t, true); renderTracks(); } };
     const mu = document.createElement('button'); mu.type = 'button'; mu.className = 'tr-mute'; mu.setAttribute('aria-pressed', p.vol === 0); mu.title = 'Spur aus- oder einschalten'; mu.setAttribute('aria-label', 'Spur ' + p.name + ' aus- oder einschalten');
     mu.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>';
     mu.onclick = () => { if (p.vol === 0) setVol(p.volWas || 100); else { p.volWas = p.vol ?? 100; setVol(0); } tracksSave(); };
-    vol.oninput = () => setVol(+vol.value); vol.onchange = () => tracksSave();
     vol.ondblclick = e => { e.stopPropagation(); setVol(100); tracksSave(); };
     row.classList.toggle('mute', p.vol === 0);
-    nm.append(b, vol); row.append(ic, nm, mu);
-    row.ondblclick = e => { if (e.target === vol || e.target.closest('.tr-mute')) return; tdOpen(i); };
+    nm.append(b, mu); row.append(ic, nm, vol);
+    row.ondblclick = e => { if (e.target.closest('.knob, .tr-mute')) return; tdOpen(i); };
     // between two tracks of the same instrument: a small plus joins them, after asking once
     const prev = song.parts[i - 1];
     if (prev && !rec && trInstName(prev) === trInstName(p)) {
@@ -4333,7 +4383,27 @@ function renderDrawer() {
   if (rec && rec.overdub) { const row = document.createElement('div'); row.className = 'track rec'; row.innerHTML = '<span class="sw" style="background:#ff5d6c"></span><div class="tn"><b>Vorläufige Spur</b><small>' + (rec.loop ? 'Loop, Runde ' + (rec.loop.pass + 1) + ' · ' : '') + 'noch nicht gespeichert</small></div>'; el.appendChild(row); }
   $('#trNew').hidden = !!rec;
   $('#trUndo').hidden = !(rec && rec.loop && rec.loop.hits.some(h => h.pass < rec.loop.pass)); $('#trLoopRow').hidden = !!rec;
-  $('#trRec').classList.toggle('on', !!(rec && rec.overdub)); $('#trRecTxt').textContent = rec && rec.overdub ? 'Als Spur hinzufügen' : 'Neue Spur aufnehmen';
+  const recOn = !!(rec && rec.overdub); $('#trRec').classList.toggle('on', recOn); $('#trRec').classList.toggle('plus', !recOn && !!song); $('#trRecTxt').textContent = recOn ? 'Als Spur hinzufügen' : song ? '+' : 'Neue Spur aufnehmen';
+  $('#trRec').title = recOn ? 'Das Eingespielte als Spur speichern' : 'Neue Spur aufnehmen'; $('#trRec').setAttribute('aria-label', recOn ? 'Als Spur hinzufügen' : 'Neue Spur aufnehmen');
+}
+// a small rotary knob (0–100): drag up or right, the wheel or the arrow keys turn it; double click resets elsewhere
+function knob(v0, onInput, onChange, label) {
+  const k = document.createElement('div'); k.className = 'knob'; k.tabIndex = 0; k.setAttribute('role', 'slider'); k.setAttribute('aria-label', label); k.setAttribute('aria-valuemin', 0); k.setAttribute('aria-valuemax', 100);
+  k.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><path class="kb-bg"/><path class="kb-v"/><circle class="kb-c" cx="15" cy="15" r="8"/><line class="kb-p" x1="15" y1="15"/></svg>';
+  const R = 12, P = a => [15 + R * Math.cos(a), 15 + R * Math.sin(a)], A0 = Math.PI * 0.75, SPAN = Math.PI * 1.5;
+  const arc = (a1, a2) => { const [x1, y1] = P(a1), [x2, y2] = P(a2); return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${a2 - a1 > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; };
+  k.querySelector('.kb-bg').setAttribute('d', arc(A0, A0 + SPAN));
+  let val = v0;
+  k.set = v => { val = Math.max(0, Math.min(100, Math.round(v))); const a = A0 + SPAN * val / 100; k.querySelector('.kb-v').setAttribute('d', val > 0.5 ? arc(A0, a) : ''); const l = k.querySelector('.kb-p'); l.setAttribute('x2', (15 + 6.5 * Math.cos(a)).toFixed(2)); l.setAttribute('y2', (15 + 6.5 * Math.sin(a)).toFixed(2)); k.setAttribute('aria-valuenow', val); k.title = label + ': ' + val + ' %'; };
+  k.set(v0);
+  let drag = null;
+  k.addEventListener('pointerdown', e => { e.stopPropagation(); drag = { x: e.clientX, y: e.clientY, v: val }; k.setPointerCapture(e.pointerId); });
+  k.addEventListener('pointermove', e => { if (!drag) return; onInput(drag.v + (drag.y - e.clientY) * 0.9 + (e.clientX - drag.x) * 0.5); });
+  const end = () => { if (drag) { drag = null; onChange(); } };
+  k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
+  k.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); onInput(val + (e.deltaY < 0 ? 5 : -5)); onChange(); }, { passive: false });
+  k.addEventListener('keydown', e => { const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key]; if (d === undefined) return; e.preventDefault(); e.stopPropagation(); onInput(val + d); onChange(); });
+  return k;
 }
 const trSound = p => p.drum ? 'drumkit' : (p.sound || settings.sound);
 const trInstName = p => p.drum ? 'Schlagzeug · ' + kitName() : instName(trSound(p));
@@ -4762,8 +4832,10 @@ function writeX() {
 // countRem: the beats still left as a fraction, so the film leader's sweep runs smoothly through each beat
 var countRem = 0;
 function countLeft() {
-  const c = synth.ctx; countRem = 0; if (!rec || rec.paused || !c) return 0;
+  const c = synth.ctx; countRem = 0;
   const left = r => { if (r <= 0) return 0; countRem = r; return Math.ceil(r); };
+  if (songCount && !rec) { if (playing && song && t < songCount.to - 0.02) return left((songCount.to - t) / songCount.spb - 0.08); songCount = null; }
+  if (!rec || rec.paused || !c) return 0;
   if (rec.overdub) {
     if (rec.starting && rec.cnt) return left(rec.cnt.n - Math.max(0, (c.currentTime - rec.cnt.a) / rec.cnt.spb + 0.08));
     if (playing && rec.countTo != null && t < rec.countTo - 0.02) return left((rec.countTo - t) / rec.countSpb - 0.08);
