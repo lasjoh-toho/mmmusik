@@ -446,23 +446,21 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .bp-row.dark .bc.beat { background: rgba(255,255,255,.045); }
 .bp-row.root .bc { background: rgba(220,185,120,.09); }
 .bp-row.root .bc.beat { background: rgba(220,185,120,.15); }
+.bp-row > span::before { content: ""; width: 4px; height: 14px; margin-right: 7px; border-radius: 2px; background: var(--c); }
+.bp-row > span small { margin-left: auto; }
 .bp-row .bc.bar { box-shadow: inset 2px 0 0 rgba(220,185,120,.45); }
 .bp-row .bc:hover { background: rgba(255,255,255,.16); }
 .bp-row .bc.now { background: rgba(255,255,255,.2); }
 .bp-grid { gap: 2px; }
-.bn { --c: #f0c879; grid-row: 1; z-index: 1; position: relative; height: 22px; min-width: 0; padding: 0 9px 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: var(--c); opacity: calc(.5 + .5 * var(--a)); color: #171c29; font: 700 10.5px/20px Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; cursor: grab; touch-action: none; }
+.bn { grid-row: 1; z-index: 1; position: relative; height: 22px; min-width: 0; padding: 0 9px 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: var(--c); opacity: calc(.5 + .5 * var(--a)); color: #171c29; font: 700 10.5px/20px Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; cursor: grab; touch-action: none; }
 .bn.sel { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; }
 .bn.fx::after { content: ""; position: absolute; top: 3px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: #1b2130; }
 .bn .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(23,28,41,.28); }
-.bn[data-art=pick], .bp-art [data-art=pick] { --c: #d8d36c; }
-.bn[data-art=slap], .bp-art [data-art=slap] { --c: #ef9a63; }
-.bn[data-art=pop], .bp-art [data-art=pop] { --c: #ee8296; }
-.bn[data-art=mute], .bp-art [data-art=mute] { --c: #93abd2; }
-.bn[data-art=ghost], .bp-art [data-art=ghost] { --c: #a3a8b4; }
-.bn[data-art=harm], .bp-art [data-art=harm] { --c: #7fd0c0; }
+.bn[data-art=ghost] { background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, #10141f) 3px 7px); color: #fff; text-shadow: 0 0 3px #000; }
+.bn[data-art=mute] { background: linear-gradient(180deg, var(--c) 72%, color-mix(in srgb, var(--c) 45%, #10141f) 72%); }
 .bp-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.bp-art button { --c: #f0c879; padding: 5px 2px; border-radius: 8px; border: 1px solid var(--line); border-bottom: 2px solid var(--c); background: var(--glass); color: var(--fg); font-size: 11.5px; cursor: pointer; }
-.bp-art button[aria-pressed=true] { background: var(--c); color: #171c29; font-weight: 600; }
+.bp-art button { padding: 5px 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font-size: 11.5px; cursor: pointer; }
+.bp-art button[aria-pressed=true] { background: var(--gold); color: #171c29; font-weight: 600; }
 .dp-cfg select { background: var(--glass); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); padding: 5px 6px; font: inherit; }
 .dp-cfg select option { background: #1b2131; color: var(--fg); }
 .dp-fx .seg button { padding: 5px 9px; font-size: 12px; }
@@ -6181,11 +6179,13 @@ function bassRender() {
   let h = '';
   for (let m = BASS_HI; m >= BASS_LO; m--) {
     const deg = (m - p.root + 120) % 12; if (sc && !sc.includes(deg) && !used.has(m)) continue;
-    h += `<div class="bp-row${deg ? '' : ' root'}${[1, 3, 6, 8, 10].includes(m % 12) ? ' dark' : ''}" data-m="${m}"><span data-try="${m}" title="Anhören">${noteName(m, true)}<small>${STR[m] || ''}</small></span>`
+    h += `<div class="bp-row${deg ? '' : ' root'}${[1, 3, 6, 8, 10].includes(m % 12) ? ' dark' : ''}" data-m="${m}" style="--c:${bassTint(m)}"><span data-try="${m}" title="Anhören">${noteName(m, true)}<small>${STR[m] || ''}</small></span>`
       + Array.from({ length: steps }, (_, i) => `<button type="button" tabindex="-1" class="bc${i % 4 ? '' : ' beat'}${i && i % (p.bar * 4) === 0 ? ' bar' : ''}" style="grid-column:${i + 2}" data-m="${m}" data-i="${i}" aria-label="${noteName(m, true)}, Schlag ${Math.floor(i / 4) + 1}, Sechzehntel ${i % 4 + 1}"></button>`).join('') + '</div>';
   }
   el.innerHTML = h; bassNotes(p);
 }
+// the app's octave colours, muted: mixed with a warm grey so the grid stays calm
+const bassTint = m => `color-mix(in oklab, ${PITCH[m % 12]} 58%, #a09c98)`;
 function bassNotes(p) {
   const el = $('#bpGrid'); el.querySelectorAll('.bn').forEach(x => x.remove());
   p.notes.forEach(n => {
