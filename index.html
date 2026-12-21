@@ -709,6 +709,15 @@ body.pick .band .band-close { display: grid; }
 body.free #viewChip { display: none; }
 .glass-chip { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 10px); z-index: 9; display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 4px; border-radius: 999px; border: 1px solid rgba(190,220,255,.28); background: rgba(16,22,36,.82); box-shadow: 0 8px 22px rgba(0,0,0,.35); font: 500 12px Inter, system-ui, sans-serif; color: var(--muted); }
 .glass-chip { transition: opacity .15s; }
+.glass-chip #camBtn .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5d6c; display: none; }
+.glass-chip #camBtn[aria-pressed=true] .dot { display: block; }
+body.cam .band { display: none; }
+body.cam.pick .band { display: block; }
+body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
+.cam-msg { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); z-index: 9; width: max-content; max-width: min(560px, calc(100% - 28px)); padding: 12px 18px; border-radius: 16px; border: 1px solid rgba(190,220,255,.3); background: rgba(12,16,28,.88); box-shadow: 0 12px 32px rgba(0,0,0,.45); color: var(--fg); font: 500 14px/1.5 Inter, system-ui, sans-serif; text-align: center; }
+.cam-msg[hidden] { display: none; }
+.cam-msg small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.cam-msg a { color: var(--gold); }
 .glass-chip.away { opacity: .12; pointer-events: none; }
 @media (max-width: 640px) { body.glass-tools .band { bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 52px); } }
 .glass-chip[hidden], .glass-chip .gl-snap[hidden] { display: none; }
@@ -1057,7 +1066,8 @@ header.bar.hide2 { display: none !important; }
       <div class="eb-keys"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Note wählen</span><span><kbd>⇧</kbd>+Pfeile oder ziehen: Note verschieben</span><span>rechte Maustaste ziehen oder <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd><kbd>8</kbd><kbd>6</kbd>: Dauer, <kbd>.</kbd> punktiert</span><span><kbd>+</kbd> dann Buchstaben: Noten einfügen · <kbd>−</kbd> Pause</span><span><kbd>F</kbd> dann <kbd>1</kbd>–<kbd>5</kbd>: Fingersatz · <kbd>H</kbd> Note auf die andere Hand legen</span><span><kbd>S</kbd> gebundene Note teilen · <kbd>V</kbd> mit der nächsten gleichen Note verbinden</span><span><kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> diese Note und alles danach verschieben, mit <kbd>⇧</kbd> um einen ganzen Takt (Platz einfügen)</span><span><kbd>Entf</kbd> löschen · <kbd>Strg</kbd><kbd>Z</kbd> zurück</span></div>
     </div>
     <div class="theory-chip" id="theoryChip" hidden><button type="button" id="thEdit" title="Tonleiter ändern"><b>Theorie</b><span id="thTxt">C-Dur</span></button><button type="button" id="thOff" title="Theorie beenden" aria-label="Theorie beenden">✕</button></div>
-    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
+    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><button type="button" id="camBtn" aria-pressed="false" title="Theremin per Kamera: spiel mit den Händen in der Luft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-5.500 6-2.600 0-4-1.200-5.500-3.700L4 14.200c-.8-1.500 1-2.600 2.100-1.400z"/><path d="M20 4c1 1.500 1 4 0 5.500" opacity=".7"/></svg>Luft<i class="dot"></i></button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
+    <div class="cam-msg" id="camMsg" role="status" hidden></div>
     <div class="metro-mini" id="metroMini" hidden role="button" tabindex="0" title="Tippen: Takt anhalten">
       <svg class="m-svg" viewBox="0 0 120 184"><defs><linearGradient id="mmBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3145"/><stop offset=".5" stop-color="#1b2131"/><stop offset="1" stop-color="#131826"/></linearGradient></defs>
         <path d="M42 6 H78 L112 164 V180 H8 V164 Z" fill="url(#mmBody)" stroke="rgba(255,255,255,.14)" stroke-linejoin="round"/><path class="face" d="M47 18 H73 L96 138 H24 Z"/>
@@ -1354,6 +1364,7 @@ header.bar.hide2 { display: none !important; }
     <section>
       <h3>Bilder</h3>
       <ul>
+        <li>Handerkennung für „Luft“: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank" rel="noopener">MediaPipe Hand Landmarker</a> von Google, Apache-Lizenz 2.0. Sie läuft im Browser, das Kamerabild verlässt dein Gerät nicht.</li>
         <li>Instrument-Bilder aus der Sammlung <a href="https://www.svgrepo.com/collection/musical-instruments-gallery/" target="_blank" rel="noopener">Musical Instruments Gallery</a> von <a href="https://www.svgrepo.com/" target="_blank" rel="noopener">SVG Repo</a><small>Gitarren, Bässe, Streicher, Bläser, Sitar, Veena und Schlagzeug · <a href="https://www.svgrepo.com/page/licensing/" target="_blank" rel="noopener">SVG Repo License</a></small></li>
         <li>Alle übrigen Bilder und Symbole sind für mmmusik gezeichnet</li>
       </ul>
@@ -2400,7 +2411,7 @@ function drawKitBand(now) {
 
 /* ---------- the glass keyboard: a pane over the keys. Left to right is the pitch without steps, bottom to top the loudness ---------- */
 const glassFits = () => GLIDERS.has(settings.sound) && !theoryOn() && !edit.on;
-const glassOn = () => settings.glass && glassFits();
+const glassOn = () => (settings.glass || cam.on) && glassFits();
 const glassTouch = new Map();   // pointer id -> the tone under that finger
 let glassTrails = [];
 // size of the picture at a height on the screen, 1 on the flat keyboard
@@ -2452,6 +2463,12 @@ function glassWants() {
   if (!song || settings.mode === 'free') return []; const w = waitGroup(); if (w.length) return w.map(n => n.midi);
   const out = []; for (let i = lb(song.all, t - song.maxDur, 'start'); i < song.all.length; i++) { const n = song.all[i]; if (n.start > t + 0.02) break; if (n.end > t && youRole(rn(n))) out.push(n.midi); } return out;
 }
+// the name of a tone and how many cents it is beside the clean note
+function toneLabel(m, x, y, fs) {
+  const n = Math.round(m), ct = Math.round((m - n) * 100), txt = noteName(Math.max(0, n), true) + (ct ? '  ' + (ct > 0 ? '+' : '−') + Math.abs(ct) : '');
+  cx.font = `700 ${fs}px Inter, system-ui, sans-serif`; const h = fs * 1.85, tw = cx.measureText(txt).width + fs * 1.4, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2));
+  cx.fillStyle = 'rgba(12,16,28,.92)'; rr(bx, y - h / 2, tw, h, h / 2); cx.fill(); cx.fillStyle = offCol(m - n); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, y + 0.5);
+}
 function drawGlass(now) {
   const [ya, yb] = glassY(), k0 = KB.keys[KB.lo]; if (!k0) return;
   const xl = y => W / 2 + (4 - W / 2) * scaleAt(y), xr = y => W / 2 + (W - 4 - W / 2) * scaleAt(y);
@@ -2472,13 +2489,12 @@ function drawGlass(now) {
   // loud at the top, soft at the bottom, written the way musicians do
   if (KB.h > 70) { cx.font = 'italic 700 15px Georgia, serif'; cx.textAlign = 'left'; const sig = (s, y) => { cx.lineWidth = 3; cx.strokeStyle = 'rgba(12,20,36,.75)'; cx.strokeText(s, Math.max(10, xl(y) + 8), y); cx.fillStyle = '#eaf4ff'; cx.fillText(s, Math.max(10, xl(y) + 8), y); }; cx.textBaseline = 'top'; sig('ff', ya + 4); cx.textBaseline = 'bottom'; sig('pp', yb - 18); }
   // the fingers: a drop of light, with the name of the tone and how far it is from the clean note
-  glassTouch.forEach(o => {
-    const y = yb - 5 - o.v * (yb - ya - 14), x = glassX(o.out, y), n = Math.round(o.out), ct = Math.round((o.out - n) * 100), c = PITCH[((n % 12) + 12) % 12], r = 9 + 15 * o.v;
+  glassTouch.forEach((o, id) => {
+    const y = yb - 5 - o.v * (yb - ya - 14), x = glassX(o.out, y), n = Math.round(o.out), c = PITCH[((n % 12) + 12) % 12], r = 9 + 15 * o.v;
     cx.strokeStyle = offCol(o.out - n, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(glassX(o.out, ya), ya); cx.lineTo(glassX(o.out, yb), yb); cx.stroke();
     const rg = cx.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.3, c); rg.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); cx.fillStyle = rg; cx.beginPath(); cx.arc(x, y, r * 2, 0, Math.PI * 2); cx.fill();
     cx.lineWidth = 2; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.stroke();
-    const txt = noteName(Math.max(0, n), true) + (ct ? '  ' + (ct > 0 ? '+' : '−') + Math.abs(ct) : ''); cx.font = '700 13px Inter, system-ui, sans-serif'; const tw = cx.measureText(txt).width + 18, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2)), by = ya - 30;
-    cx.fillStyle = 'rgba(12,16,28,.92)'; rr(bx, by, tw, 24, 12); cx.fill(); cx.fillStyle = offCol(o.out - n); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, by + 12.5);
+    if (id !== 'cam') toneLabel(o.out, x, ya - 18, 13);   // in the air the name floats at the hand
   });
   cx.restore();
 }
@@ -2530,10 +2546,122 @@ function drawBand() {
   cx.fillStyle = on ? 'rgba(250,215,140,1)' : 'rgba(220,185,120,.8)'; cx.fillRect(0, y - (on ? 1 : 0), W, on ? 4 : 2);
   rr(W / 2 - w / 2, y - 2, w, 6, 3); cx.fill(); cx.restore();
 }
+/* ---------- playing in the air: the camera watches your hands. One hand is the pitch (it hangs exactly above its key), the other the
+   loudness, high is loud. A single hand does both, a fist is silence. The picture is only looked at here in the browser ---------- */
+const cam = { on: false, busy: false, stream: null, video: null, lm: null, hands: [], seen: 0, last: -1, cost: 20, next: 0, lone: 0, fx: null, fv: null, run: 0 };
+const CAM_DIR = /^https?:$/.test(location.protocol) ? new URL('vendor/mediapipe/', location.href).href : 'https://lasjoh-toho.github.io/mmmusik/vendor/mediapipe/';
+const HAND_LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
+function camMsg(html) { const el = $('#camMsg'); el.hidden = !html; if (html && el.innerHTML !== html) el.innerHTML = html; }
+// smooths a hand that rests and follows a hand that moves (one euro filter), so the tone neither trembles nor lags
+function euro(min, beta) { let x = null, dx = 0; const al = (fc, dt) => 1 / (1 + 1 / (2 * Math.PI * fc * dt)); return (v, dt) => { if (x === null || dt > 0.4) { x = v; dx = 0; return v; } dx += ((v - x) / dt - dx) * al(1, dt); x += (v - x) * al(min + beta * Math.abs(dx), dt); return x; }; }
+async function camStart() {
+  if (cam.on || cam.busy) return; cam.busy = true; const run = ++cam.run; synth.ensure(); syncGlassBtn();
+  const off = () => run !== cam.run;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: 'NoCam' };
+    camMsg('Bitte erlaube die Kamera.<small>Das Bild bleibt auf deinem Gerät. Nichts wird gespeichert oder verschickt.</small>');
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 }, facingMode: 'user' }, audio: false });
+    if (off()) { stream.getTracks().forEach(x => x.stop()); return; }
+    cam.stream = stream; stream.getVideoTracks()[0].onended = () => camStop();
+    const v = cam.video = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; await v.play();
+    if (!cam.lm) {
+      camMsg('Die Handerkennung wird geladen …<small>Beim ersten Mal etwa 12 MB.</small>');
+      const { HandLandmarker } = await import(CAM_DIR + 'vision_bundle.mjs');
+      const files = { wasmLoaderPath: CAM_DIR + 'vision_wasm_internal.js', wasmBinaryPath: CAM_DIR + 'vision_wasm_internal.wasm' };
+      const make = delegate => HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: CAM_DIR + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.4, minHandPresenceConfidence: 0.4 });
+      cam.make = make; cam.lm = await make('GPU').catch(() => { cam.tried = true; return make('CPU'); });
+    }
+    if (off()) return;
+    if (!glassFits()) { const s = $('#soundSel'); s.value = 'theremin'; s.dispatchEvent(new Event('change')); }
+    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, fx: euro(1.6, 0.35), fv: euro(1.5, 1.2) }); document.body.classList.add('cam');
+    camHint(true);
+  } catch (e) {
+    if (off()) return; camRelease();
+    const n = e && e.name, live = '<a href="https://lasjoh-toho.github.io/mmmusik/" target="_blank" rel="noopener">auf der Webseite</a>';
+    camMsg(n === 'NotAllowedError' || n === 'SecurityError' ? (window.top !== window ? `In dieser Vorschau ist die Kamera gesperrt. Es geht ${live}.` : 'Die Kamera ist gesperrt.<small>Erlaube sie über das Symbol links neben der Adresse und tippe noch einmal auf „Luft“.</small>')
+      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Ich finde keine Kamera an diesem Gerät.' : n === 'NotReadableError' ? 'Die Kamera wird gerade von einem anderen Programm benutzt.'
+      : n === 'NoCam' ? `Dieser Browser gibt hier keine Kamera frei. Es geht ${live}.` : 'Die Handerkennung ließ sich nicht laden. Prüfe die Internetverbindung und versuch es noch einmal.');
+    const el = $('#camMsg'), txt = el.innerHTML; setTimeout(() => { if (!cam.on && !cam.busy && el.innerHTML === txt) camMsg(''); }, 9000);
+  } finally { if (!off()) { cam.busy = false; syncGlassBtn(); } }
+}
+function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
+function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
+function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides. Faust: Pause.</small>' : ''); }
+// where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
+function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2, w, h: hh }; }
+function camSee(now) {
+  const v = cam.video; if (!v || v.readyState < 2 || v.currentTime === cam.last || now < cam.next) return; cam.last = v.currentTime;
+  const t0 = performance.now(); let res; try { res = cam.lm.detectForVideo(v, t0); } catch (e) { return; }
+  // on a slow computer it looks less often, so that the sound always has room
+  cam.cost += (performance.now() - t0 - cam.cost) * 0.2; camFaster(); cam.next = now + (cam.cost > 14 ? cam.cost * 0.9 : 0);
+  const B = camBox(), dt = cam.seen ? (now - cam.seen) / 1000 : 0.03; cam.seen = now;
+  let found = (res.landmarks || []).map(p => { const q = p.map(o => ({ x: B.x + (1 - o.x) * B.w, y: B.y + o.y * B.h })), d = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y), palm = Math.max(1, d(0, 9));
+    // the fingertips curled in to the palm: a fist
+    return { q, palm, cx: (q[0].x + q[5].x + q[17].x) / 3, cy: (q[0].y + q[5].y + q[17].y) / 3, fist: [8, 12, 16, 20].filter(i => d(i, 0) < palm * 1.15).length >= 3 }; });
+  // the same hand seen twice counts once
+  if (found.length === 2 && Math.hypot(found[0].cx - found[1].cx, found[0].cy - found[1].cy) < found[0].palm * 0.5) found.length = 1;
+  // a hand keeps its job while it moves, also when the two cross; a new pair is told apart by its side
+  const old = cam.hands.filter(h => h.job); found.forEach(h => { h.job = null; });
+  if (found.length === 2) {
+    if (old.length === 2) { const [a, b] = found, P = old.find(h => h.job === 'pitch'), V = old.find(h => h.job === 'loud'), D = (h, o) => Math.hypot(h.cx - o.cx, h.cy - o.cy); const straight = D(a, P) + D(b, V) <= D(a, V) + D(b, P); a.job = straight ? 'pitch' : 'loud'; b.job = straight ? 'loud' : 'pitch'; }
+    else { const [l, rr] = [...found].sort((a, b) => a.cx - b.cx); l.job = 'loud'; rr.job = 'pitch'; }
+    cam.lone = 0;
+  } else if (found.length === 1) {
+    // one hand vanished for a moment: wait a little before the other takes over its job
+    if (!cam.lone) { cam.lone = now; cam.was = old.length === 2 ? old : null; }
+    if (cam.was && now - cam.lone < 350) { const near = [...cam.was].sort((a, b) => Math.hypot(a.cx - found[0].cx, a.cy - found[0].cy) - Math.hypot(b.cx - found[0].cx, b.cy - found[0].cy)); found[0].job = near[0].job; cam.was = cam.was.map(h => h === near[0] ? found[0] : h); found = [found[0], ...cam.was.filter(h => h !== found[0])]; }
+    else { cam.was = null; found[0].job = 'pitch'; }
+  } else if (old.length && now - (cam.gone || (cam.gone = now)) < 180) return;   // a single missed picture does not break the tone
+  if (found.length) cam.gone = 0;
+  cam.hands = found;
+  const P = found.find(h => h.job === 'pitch'), V = found.find(h => h.job === 'loud'), g = glassTouch.get('cam');
+  if (!P || P.fist) { if (g) glassEnd('cam'); cam.fx = euro(1.6, 0.35); cam.fv = euro(1.5, 1.2); return; }
+  const k = KB.keys[KB.lo], tip = P.q[8], raw = KB.lo + (tip.x - k.lx) / k.lw - 0.5, hgt = V ? V.cy : tip.y;
+  const m = Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, cam.fx(raw, dt))), loud = V && V.fist ? 0 : cam.fv(Math.max(0, Math.min(1, (KB.top * 0.86 - hgt) / (KB.top * 0.68))), dt);
+  P.at = { x: tip.x, y: tip.y };
+  if (!g) { glassStart('cam', m, loud); camHint(false); } else { g.raw = m; g.v = loud; }
+}
+// without a real graphics chip the plain processor can be quicker: try it once and keep the faster one
+function camFaster() {
+  cam.n = (cam.n || 0) + 1; if (cam.n < 10) return;
+  if (cam.other) { if (cam.cost > cam.before) { const x = cam.lm; cam.lm = cam.other; cam.cost = cam.before; x.close(); } else cam.other.close(); cam.other = null; return; }
+  if (cam.tried || cam.cost < 40) return; cam.tried = true;
+  cam.make('CPU').then(lm => { cam.other = cam.lm; cam.before = cam.cost; cam.lm = lm; cam.cost = 20; cam.n = 0; }).catch(() => {});
+}
+function drawCam(now) {
+  camSee(now); if (!cam.on) return;
+  const free = settings.mode === 'free', y1 = KB.top, B = camBox(), g = glassTouch.get('cam');
+  cx.save(); cx.beginPath(); cx.rect(0, 0, W, y1); cx.clip();
+  // in free play the picture fills the stage like a dark mirror; over a song only the hands of light are drawn
+  if (free) { cx.save(); cx.globalAlpha = 0.55; cx.translate(B.x + B.w, B.y); cx.scale(-1, 1); cx.drawImage(cam.video, 0, 0, B.w, B.h); cx.restore();
+    const sh = cx.createLinearGradient(0, 0, 0, y1); sh.addColorStop(0, 'rgba(8,10,24,.35)'); sh.addColorStop(1, 'rgba(6,8,18,.75)'); cx.fillStyle = sh; cx.fillRect(0, 0, W, y1); }
+  const n = g ? ((Math.round(g.out) % 12) + 12) % 12 : 0, col = g ? PITCH[n] : 'rgba(200,215,240,1)';
+  for (const h of cam.hands) {
+    const c = h.job === 'loud' ? 'rgba(170,215,255,1)' : col, lw = Math.max(2, h.palm * 0.05); cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
+    for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(h.q[i].x, h.q[i].y) : cx.moveTo(h.q[i].x, h.q[i].y)); cx.stroke(); }); }
+    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach(i => { cx.beginPath(); cx.arc(h.q[i].x, h.q[i].y, lw * 0.9, 0, Math.PI * 2); cx.fill(); });
+    if (h.job === 'loud') { // the loudness as a glowing column beside its hand
+      const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
+  }
+  const P = cam.hands.find(h => h.job === 'pitch');
+  if (g && P && P.at) {
+    const x = glassX(g.out, y1), y = P.at.y;
+    // a beam falls from the fingertip onto the key, and rings of sound spread from it, closer together for high tones
+    const bm = cx.createLinearGradient(0, y, 0, y1); bm.addColorStop(0, col); bm.addColorStop(1, col.replace(/[\d.]+\)$/, '.25)')); cx.globalAlpha = 0.35 + 0.65 * g.v; cx.strokeStyle = bm; cx.lineWidth = 2 + 5 * g.v; cx.beginPath(); cx.moveTo(P.at.x, y); cx.lineTo(x, y1); cx.stroke();
+    const gap = Math.max(12, 70 - (g.out - 36) * 0.9), ph = (now * 0.09) % gap; cx.lineWidth = 2; cx.strokeStyle = col;
+    for (let i = 0; i < 6; i++) { const rad = 12 + i * gap + ph; cx.globalAlpha = Math.max(0, 1 - rad / (7 * gap)) * g.v * 0.8; cx.beginPath(); cx.arc(P.at.x, y, rad, 0, Math.PI * 2); cx.stroke(); }
+    cx.globalAlpha = 1; toneLabel(g.out, P.at.x, Math.max(28, Math.min(y1 - 60, y - 44)), 20);
+  }
+  cx.restore();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) glassEnd('cam'); });
+$('#camBtn').onclick = () => { if (cam.on || cam.busy) camStop(); else camStart(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cam.on && !document.body.classList.contains('pick')) camStop(); });
 function syncGlass() {
   const show = glassFits() && !rec && !metroOpen() && !drawerOpen(), el = $('#glassChip'); if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('glass-tools', show); }
   if (el.classList.contains('away') !== !!glassTouch.size) el.classList.toggle('away', !!glassTouch.size);
   if (!glassOn() && glassTouch.size) [...glassTouch.keys()].forEach(glassEnd);
+  if (cam.on && !glassFits()) camStop();
 }
 const drumName = m => (DRUM_SOUNDS.find(x => x[0] === +m) || [0, 'Klang ' + m])[1];
 // a step is a velocity, or {v, off, pit, dec, rep} once it has effects
@@ -2863,6 +2991,7 @@ function render(now) {
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
   if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); }
+  if (cam.on) drawCam(now);
   drawGlassTrails(now); drawBand();
   kitLayer(now);
   syncBandVis(); syncGlass();
@@ -4261,7 +4390,7 @@ stage.addEventListener('pointerleave', () => { kitHover = null; bandHover = fals
 stage.addEventListener('click', e => { if (grabClick && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(); syncGlassBtn(); };
 $('#glassSnap').value = settings.glassSnap; $('#glassSnap').oninput = e => { settings.glassSnap = +e.target.value; saveSettings(); };
-function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); document.querySelector('.gl-snap').hidden = !settings.glass; }
+function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !settings.glass && !cam.on; }
 syncGlassBtn();
 stage.addEventListener('pointerdown', e => {
   if (e.target !== cv || grabs.has(e.pointerId)) return;
@@ -6552,7 +6681,7 @@ updateRangeLabel();
 lastNow = performance.now(); requestAnimationFrame(frame);
 syncTracksView(); syncFree();
 startOpen(); fitFooter();
-window.mmm = { edit, synth, glass: glassTouch, kit: () => kitGeo, glassX: (m, y) => glassX(m, y), get KB() { return KB; }, hits: () => sheetHits, get metro() { return metro; }, get rec() { return rec; }, saveRecording, get song() { return song; }, get t() { return t; }, seek, noteOn, noteOff, sc, settings, togglePlay, parseMidi, eventsToNotes, midiFile };
+window.mmm = { edit, synth, cam, glass: glassTouch, kit: () => kitGeo, glassX: (m, y) => glassX(m, y), get KB() { return KB; }, hits: () => sheetHits, get metro() { return metro; }, get rec() { return rec; }, saveRecording, get song() { return song; }, get t() { return t; }, seek, noteOn, noteOff, sc, settings, togglePlay, parseMidi, eventsToNotes, midiFile };
 })();
 </script>
 <!--APP-END-->
