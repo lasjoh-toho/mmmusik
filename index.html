@@ -132,11 +132,11 @@ body.free.band-off .band { display: none; }
 #scoreInner { position: absolute; top: 0; left: 0; will-change: transform; }
 #scoreMsg { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); color: #4a5266; }
 .hud {
-  position: absolute; bottom: calc(var(--kbh, 120px) + 14px); left: max(16px, env(safe-area-inset-left, 0px));
+  position: absolute; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 14px); left: max(16px, env(safe-area-inset-left, 0px));
   display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
 }
 .metro {
-  position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + 14px); z-index: 9; width: min(430px, calc(100% - 28px)); max-height: calc(100% - var(--kbh, 120px) - 28px);
+  position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 14px); z-index: 9; width: min(430px, calc(100% - 28px)); max-height: calc(100% - var(--kbh, 120px) - 28px);
   display: flex; flex-direction: column; padding: 14px; overflow: auto; border-radius: 18px; border: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(22,27,43,.97), rgba(10,13,22,.97)); box-shadow: 0 30px 60px rgba(0,0,0,.45);
 }
@@ -148,7 +148,7 @@ body.free.band-off .band { display: none; }
 .metro .m-cfg .seg button { padding: 5px 9px; font-size: 12px; }
 .metro[data-mode]:not([data-mode=sound]) .m-snd { display: none; }
 /* while recording, a small metronome stays in the bottom right corner */
-.metro-mini { position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + 14px); z-index: 11; display: flex; gap: 14px; align-items: center; padding: 10px 20px 10px 12px; border-radius: 20px; border: 1px solid var(--line); background: rgba(12,15,24,.88); backdrop-filter: blur(6px); cursor: pointer; transition: box-shadow .08s, border-color .08s; }
+.metro-mini { position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 14px); z-index: 11; display: flex; gap: 14px; align-items: center; padding: 10px 20px 10px 12px; border-radius: 20px; border: 1px solid var(--line); background: rgba(12,15,24,.88); backdrop-filter: blur(6px); cursor: pointer; transition: box-shadow .08s, border-color .08s; }
 .metro-mini:hover { border-color: rgba(220,185,120,.45); }
 .metro-mini.muted #mmSub::after { content: ' · stumm'; }
 .metro-mini[hidden] { display: none; }
@@ -266,7 +266,7 @@ body.free.band-off .band { display: none; }
 .edit-btn.on { border-color: rgba(220,185,120,.6); background: rgba(220,185,120,.12); }
 .edit-btn.on svg { color: var(--gold); }
 .edit-bar {
-  position: absolute; bottom: calc(var(--kbh, 120px) + 12px); left: 50%; transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100% - 24px);
+  position: absolute; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 12px); left: 50%; transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100% - 24px);
   display: grid; gap: 6px; justify-items: center; padding: 8px 12px; border-radius: 14px;
   background: rgba(16,20,31,.94); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.35);
 }
@@ -597,7 +597,7 @@ a.btn { text-decoration: none; color: inherit; }
 .split-chip b { color: var(--gold); min-width: 30px; text-align: center; font-weight: 600; }
 .split-chip button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font-size: 15px; line-height: 1; cursor: pointer; }
 .split-chip button:hover { border-color: rgba(220,185,120,.6); }
-.feather-btn { position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + 14px); z-index: 10; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px solid rgba(220,185,120,.45); background: rgba(16,20,31,.88); color: var(--gold); font: 600 12.5px Inter, system-ui, sans-serif; box-shadow: 0 10px 28px rgba(0,0,0,.35); backdrop-filter: blur(8px); cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.feather-btn { position: absolute; right: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 14px); z-index: 10; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px solid rgba(220,185,120,.45); background: rgba(16,20,31,.88); color: var(--gold); font: 600 12.5px Inter, system-ui, sans-serif; box-shadow: 0 10px 28px rgba(0,0,0,.35); backdrop-filter: blur(8px); cursor: pointer; transition: background .15s, color .15s, transform .15s; }
 .feather-btn svg { width: 20px; height: 20px; }
 .feather-btn:hover { transform: translateY(-1px); background: rgba(30,34,48,.95); }
 .feather-btn[aria-pressed=true] { background: var(--gold); color: var(--gold-ink); }
@@ -657,7 +657,7 @@ body.tv .td-list .track { height: 76px; }
 .pr-d.today span { color: var(--gold); font-weight: 600; }
 .td-card .tr-ic { width: 36px; height: 36px; display: grid; place-items: center; color: var(--gold); }
 .td-card .tr-ic svg { width: 30px; height: 30px; }
-.rec-bar { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + 14px); z-index: 12; display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 999px; border: 1px solid rgba(255,93,108,.45); background: rgba(16,20,31,.94); box-shadow: 0 12px 32px rgba(0,0,0,.45); backdrop-filter: blur(8px); font: 500 12.5px Inter, system-ui, sans-serif; color: var(--fg); max-width: calc(100% - 28px); }
+.rec-bar { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 14px); z-index: 12; display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 999px; border: 1px solid rgba(255,93,108,.45); background: rgba(16,20,31,.94); box-shadow: 0 12px 32px rgba(0,0,0,.45); backdrop-filter: blur(8px); font: 500 12.5px Inter, system-ui, sans-serif; color: var(--fg); max-width: calc(100% - 28px); }
 .rec-bar[hidden] { display: none; }
 .cut-bar { position: fixed; z-index: 64; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; border: 1px solid rgba(220,185,120,.5); background: rgba(16,20,31,.95); box-shadow: 0 10px 28px rgba(0,0,0,.45); font: 500 12px Inter, system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
 .cut-bar[hidden] { display: none; }
@@ -690,7 +690,7 @@ body.tv .td-list .track { height: 76px; }
 .rec-bar .rb-x { color: var(--muted); padding: 0 12px; font-weight: 500; }
 @media (max-width: 640px) { .rec-bar #rbAdd span, .rec-bar #rbErase span { display: none; } }
 @media (max-width: 640px) { .rb-txt, .rec-bar .rb-sep { display: none; } .rec-bar #rbDiscard { padding: 0 10px; } }
-.band { --bw: 74px; --bf: 12px; display: none; position: absolute; left: 0; right: 0; top: 0; bottom: var(--kbh, 120px); z-index: 7; pointer-events: none; }
+.band { --bw: 74px; --bf: 12px; display: none; position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--kbh, 120px) + var(--rise, 0px)); z-index: 7; pointer-events: none; }
 body.free .band, body.pick .band { display: block; }
 body.pick .band, body.free.band-off.pick .band { display: block; }
 body.pick .band { z-index: 30; top: 54px; background: radial-gradient(120% 90% at 50% 100%, rgba(20,24,38,.96), rgba(6,7,12,.97)); }
@@ -707,6 +707,18 @@ body.pick .band::before { content: ''; position: absolute; left: 0; right: 0; to
 .band .band-close { display: none; position: absolute; right: 12px; top: -44px; pointer-events: auto; }
 body.pick .band .band-close { display: grid; }
 body.free #viewChip { display: none; }
+.glass-chip { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 10px); z-index: 9; display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 4px; border-radius: 999px; border: 1px solid rgba(190,220,255,.28); background: rgba(16,22,36,.82); box-shadow: 0 8px 22px rgba(0,0,0,.35); font: 500 12px Inter, system-ui, sans-serif; color: var(--muted); }
+.glass-chip { transition: opacity .15s; }
+.glass-chip.away { opacity: .12; pointer-events: none; }
+@media (max-width: 640px) { body.glass-tools .band { bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 52px); } }
+.glass-chip[hidden], .glass-chip .gl-snap[hidden] { display: none; }
+.glass-chip button { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
+.glass-chip button:hover { background: rgba(255,255,255,.07); }
+.glass-chip button[aria-pressed=true] { background: rgba(170,210,255,.16); border-color: rgba(190,220,255,.5); color: #dcecff; }
+.glass-chip svg { width: 18px; height: 18px; }
+.glass-chip .gl-snap { display: flex; align-items: center; gap: 7px; padding: 0 10px 0 6px; }
+.glass-chip input { width: 84px; }
+@media (max-width: 640px) { .glass-chip input { width: 64px; } }
 @media (max-width: 900px) { .band { --bw: 52px; --bf: 10px; } }
 @media (max-width: 640px) { .band { --bw: 30px; --bf: 0px; } .band button span { display: none; } .band .row { flex-wrap: wrap; padding: 0 8px; } }
 .band .row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-end; }
@@ -1045,6 +1057,7 @@ header.bar.hide2 { display: none !important; }
       <div class="eb-keys"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Note wählen</span><span><kbd>⇧</kbd>+Pfeile oder ziehen: Note verschieben</span><span>rechte Maustaste ziehen oder <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd><kbd>8</kbd><kbd>6</kbd>: Dauer, <kbd>.</kbd> punktiert</span><span><kbd>+</kbd> dann Buchstaben: Noten einfügen · <kbd>−</kbd> Pause</span><span><kbd>F</kbd> dann <kbd>1</kbd>–<kbd>5</kbd>: Fingersatz · <kbd>H</kbd> Note auf die andere Hand legen</span><span><kbd>S</kbd> gebundene Note teilen · <kbd>V</kbd> mit der nächsten gleichen Note verbinden</span><span><kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> diese Note und alles danach verschieben, mit <kbd>⇧</kbd> um einen ganzen Takt (Platz einfügen)</span><span><kbd>Entf</kbd> löschen · <kbd>Strg</kbd><kbd>Z</kbd> zurück</span></div>
     </div>
     <div class="theory-chip" id="theoryChip" hidden><button type="button" id="thEdit" title="Tonleiter ändern"><b>Theorie</b><span id="thTxt">C-Dur</span></button><button type="button" id="thOff" title="Theorie beenden" aria-label="Theorie beenden">✕</button></div>
+    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
     <div class="metro-mini" id="metroMini" hidden role="button" tabindex="0" title="Tippen: Takt anhalten">
       <svg class="m-svg" viewBox="0 0 120 184"><defs><linearGradient id="mmBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3145"/><stop offset=".5" stop-color="#1b2131"/><stop offset="1" stop-color="#131826"/></linearGradient></defs>
         <path d="M42 6 H78 L112 164 V180 H8 V164 Z" fill="url(#mmBody)" stroke="rgba(255,255,255,.14)" stroke-linejoin="round"/><path class="face" d="M47 18 H73 L96 138 H24 Z"/>
@@ -1390,12 +1403,12 @@ header.bar.hide2 { display: none !important; }
       <select id="soundSel">
         <optgroup label="Klavier"><option value="concert">Konzertflügel (echte Aufnahmen)</option><option value="grand">Flügel (synthetisch)</option><option value="harpsi">Cembalo</option></optgroup>
         <optgroup label="Elektrisch"><option value="epiano">E-Piano (Rhodes-Stil)</option><option value="wurli">E-Piano (Wurlitzer-Stil)</option><option value="clav">Clavinet</option><option value="organ">Jazz-Orgel (Hammond-Stil)</option></optgroup>
-        <optgroup label="Synthesizer"><option value="moog">Analog-Lead (Moog-Stil)</option><option value="moogbass">Analog-Bass (Moog-Stil)</option><option value="brass">Synth-Brass (Prophet-Stil)</option><option value="pad">Streicher-Pad</option><option value="theremin">Theremin</option></optgroup>
+        <optgroup label="Synthesizer"><option value="moog">Analog-Lead (Moog-Stil)</option><option value="moogbass">Analog-Bass (Moog-Stil)</option><option value="brass">Synth-Brass (Prophet-Stil)</option><option value="pad">Streicher-Pad</option><option value="theremin">Theremin</option><option value="ondes">Ondes Martenot</option></optgroup>
         <optgroup label="Streicher (echte Aufnahmen)"><option value="strings">Streichorchester</option><option value="violin">Violine</option><option value="cello">Cello</option><option value="contrabass">Kontrabass</option></optgroup>
         <optgroup label="Bläser (echte Aufnahmen)"><option value="brasssec">Blechbläser-Satz</option><option value="trumpet">Trompete</option><option value="trombone">Posaune</option><option value="horn">Waldhorn</option><option value="tuba">Tuba</option><option value="flute">Querflöte</option><option value="clarinet">Klarinette</option><option value="sax">Saxophon</option></optgroup>
-        <optgroup label="Gitarre (echte Aufnahmen)"><option value="guitar">Konzertgitarre</option><option value="eguitar">E-Gitarre (clean)</option><option value="eguitardrive">E-Gitarre (verzerrt)</option></optgroup>
+        <optgroup label="Gitarre (echte Aufnahmen)"><option value="guitar">Konzertgitarre</option><option value="eguitar">E-Gitarre (clean)</option><option value="eguitardrive">E-Gitarre (verzerrt)</option><option value="slide">Slide-Gitarre</option></optgroup>
         <optgroup label="Bass"><option value="upright">Kontrabass gezupft (Upright)</option><option value="ebass">E-Bass (echte Aufnahmen)</option></optgroup>
-        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option></optgroup>
+        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option><option value="aah">Gesang („Aah“)</option></optgroup>
         <optgroup label="Aus aller Welt"><option value="kalimba">Kalimba (Daumenklavier)</option><option value="koto">Koto (Japan)</option><option value="sitar">Sitar (Indien)</option><option value="veena">Veena (Südindien)</option><option value="tabla">Tabla (Indien)</option><option value="nadaswaram">Nadaswaram (Südindien)</option><option value="steelpan">Steeldrum (Karibik)</option><option value="gamelan">Gamelan-Glocken (Indonesien)</option><option value="panflute">Panflöte (Anden)</option></optgroup>
         <optgroup label="Schlagzeug"><option value="drumkit">Schlagzeug (und Percussion auf den Tasten)</option></optgroup>
       </select>
@@ -1545,7 +1558,7 @@ function rn(n) {
 const GM_FAMILY = ['Klavier', 'Glocken & Mallets', 'Orgel', 'Gitarre', 'Bass', 'Streicher', 'Ensemble', 'Blechbläser', 'Rohrblatt', 'Flöten', 'Synth-Lead', 'Synth-Pad', 'Synth-Effekte', 'Ethno', 'Perkussion', 'Effekte'];
 
 /* ---------- Settings ---------- */
-const settings = Object.assign({ drums: 'file', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, strict: 3, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
+const settings = Object.assign({ drums: 'file', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', glass: true, glassSnap: 25, metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, strict: 3, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
 // every view has its own zoom and its own switch for the coloured lights on the keys
 const viewKey = () => settings.view === 'rain' ? 'road' : settings.view;
 const zoomOf = v => Math.max(0.4, Math.min(3, (settings.vz || {})[v || viewKey()] || 1));
@@ -1809,6 +1822,7 @@ const synth = {
     let sound = snd || settings.sound;
     // the drum kit on the keys: every key has its own drum or percussion sound (see KIT)
     if (sound === 'drumkit') { const g = KIT[m]; if (g) this.drum(g[0], vel, this.when || 0, { bus }); return null; }
+    if (SING[sound] && sound !== 'theremin') return this.sing(sound, m, vel / 127, { bus, gain: gainMul, from: bus === 'live' ? this._glide : null });
     if (sound === 'concert') { if (this.piano.state === 'ready') return this.sampleVoice(m, vel, gainMul, bus); this.loadPiano(); sound = 'grand'; }
     if (ORCH[sound]) { if (snd) ORCH[sound].layers.forEach(L => this.loadOrch(L.dir)); const v = this.orchVoice(sound, m, vel, gainMul, bus); if (v) return v; sound = ORCH[sound].stand; }
     const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[bus] || this.master);
@@ -2014,10 +2028,67 @@ const synth = {
       }
     };
   },
+  // a voice without steps: set(pitch, loudness) moves it freely while it sounds. Recorded instruments change to the
+  // nearest recording on the way, everything else is built from oscillators (see SING)
+  sing(kind, m0, v0, o = {}) {
+    if (!this.ensure()) return null;
+    const c = this.ctx, now = Math.max(c.currentTime, this.when || 0), k = ORCH[kind];
+    const sets = k ? k.layers.map(L => this.loadOrch(L.dir)) : [], rec = !!k && sets.every(x => x && x.state === 'ready');
+    const sp = rec ? null : SING[kind] || SING[k && k.stand === 'brass' ? '_brass' : '_bow'];
+    const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); out.connect(this.bus[o.bus || 'live'] || this.master);
+    const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.4) * (rec ? k.g || 1 : 0.32 * sp.g) * (o.gain ?? 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const bright = (m, v) => Math.min(16000, rec ? 1200 + Math.pow(v, 1.3) * 9500 : hz(m) * (sp.cut[0] + sp.cut[1] * v) + 200);
+    const nodes = new Set(), start = o.from ?? m0; let cur = m0, bendC = this.bendCents, stopped = false, set;
+    if (rec) {
+      let segs = null;   // the recordings sounding now, one per layer
+      const pick = m => { const a = []; k.layers.forEach((L, i) => {
+        const had = segs && segs.some(s => s.i === i), slack = had ? 1.5 : 0;   // near the edge of its range a layer stays, so a vibrato never flickers
+        if (m < (L.lo ?? 0) - slack || m > (L.hi ?? 127) + slack) return;
+        let best = null; sets[i].buf.forEach((_, n) => { if (best === null || Math.abs(n - m) < Math.abs(best - m)) best = n; });
+        const old = segs && segs.find(s => s.i === i); if (old && Math.abs(old.n - m) < Math.abs(best - m) + 1.5) best = old.n;
+        a.push({ i, n: best, L }); }); return a; };
+      const rate = (s, m) => Math.pow(2, (m - s.n) / 12 + (s.cents + bendC) / 1200);
+      const build = (m, at, first) => {
+        const list = pick(m); if (segs && list.length === segs.length && list.every((s, j) => s.i === segs[j].i && s.n === segs[j].n)) return;
+        const keep = segs ? segs.filter(s => list.some(l => l.i === s.i && l.n === s.n)) : [];
+        (segs || []).forEach(s => { if (!keep.includes(s)) { holdAt(s.g.gain, at); s.g.gain.setTargetAtTime(0, at, 0.035); s.src.forEach(x => { try { x.stop(at + 0.3); } catch (e) {} }); } });
+        segs = list.map(l => { const old = keep.find(s => s.i === l.i); if (old) return old;
+          const g = c.createGain(), amp = (l.L.g || 1) / (l.L.double ? 1.6 : 1), buf = sets[l.i].buf.get(l.n), lp = sets[l.i].loop.get(l.n); g.connect(tone);
+          g.gain.setValueAtTime(first ? amp : 0, at); if (!first) g.gain.setTargetAtTime(amp, at, 0.035);
+          const s = { i: l.i, n: l.n, g, cents: 0, src: [] };
+          (l.L.double ? [-7, 7] : [0]).forEach(ct => { const x = c.createBufferSource(); x.buffer = buf; x._ct = ct; x.playbackRate.setValueAtTime(rate(s, m) * Math.pow(2, ct / 1200), at);
+            if (lp) { x.loop = true; x.loopStart = lp[0]; x.loopEnd = lp[1]; }
+            x.connect(g); x.start(at, first ? 0 : lp ? lp[0] : Math.min(Math.max(0.05, at - now), buf.duration * 0.8)); nodes.add(x); x.onended = () => nodes.delete(x); s.src.push(x); });
+          return s; });
+      };
+      build(start, now, true);
+      set = (m, at, tc) => { build(m, at, false); segs.forEach(s => s.src.forEach(x => x.playbackRate.setTargetAtTime(rate(s, m) * Math.pow(2, x._ct / 1200), at, tc))); };
+    } else {
+      // all oscillators share one pitch, in cents above C4, so every slide is even to the ear
+      const pitch = c.createConstantSource(); pitch.offset.setValueAtTime((start - 60) * 100, now); pitch.start(now); nodes.add(pitch);
+      const mix = c.createGain();
+      sp.osc.forEach(([type, ratio, a]) => { const x = c.createOscillator(), g = c.createGain(); x.type = type; x.frequency.value = 261.6256 * ratio; g.gain.value = a; pitch.connect(x.detune); x.connect(g).connect(mix); x.start(now); nodes.add(x); });
+      if (sp.vib) { const l = c.createOscillator(), g = c.createGain(); l.frequency.value = sp.vib[0]; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(sp.vib[1] * (o.hand ? 0.25 : 1), now + 0.9); l.connect(g).connect(pitch.offset); l.start(now); nodes.add(l); }
+      if (sp.trem) { const l = c.createOscillator(), g = c.createGain(); l.frequency.value = sp.trem[0]; g.gain.value = sp.trem[1]; l.connect(g).connect(mix.gain); l.start(now); nodes.add(l); }
+      if (sp.form) { sp.form.forEach(([fq, q, a]) => { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; g.gain.value = a; mix.connect(b).connect(g).connect(tone); }); const d = c.createGain(); d.gain.value = 0.12; mix.connect(d).connect(tone); }
+      else mix.connect(tone);
+      set = (m, at, tc) => pitch.offset.setTargetAtTime((m - 60) * 100 + bendC, at, tc);
+    }
+    const att = rec ? k.att || 0.03 : sp.att, rel = rec ? k.rel || 0.25 : sp.rel;
+    tone.frequency.setValueAtTime(bright(m0, v0), now); out.gain.setValueAtTime(0, now); out.gain.setTargetAtTime(lvl(v0), now, Math.max(0.004, att / 2.5));
+    if (start !== m0) set(m0, now, Math.min(0.12, 0.035 + Math.abs(m0 - start) * 0.006));
+    return {
+      t0: now,
+      set(m, v) { if (stopped) return; const at = c.currentTime; cur = m; set(m, at, 0.012); const soft = at - now < att * 2 ? att / 2.5 : 0.025; out.gain.setTargetAtTime(lvl(v), at, soft); tone.frequency.setTargetAtTime(bright(m, v), at, 0.03); },
+      bend(cents) { bendC = cents; if (!stopped) set(cur, c.currentTime, 0.02); },
+      stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); stopped = true; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, rel / 3); nodes.forEach(x => { try { x.stop(t0 + rel * 2.5 + 0.05); } catch (e) {} }); }
+    };
+  },
   // glissando: on strings and trombone a key pressed while another is still held slides there from the held note (chords pressed together do not)
   noteOn(m, vel) {
+    if (this.hush) return;   // the glass makes the sound itself
     this.noteOff(m, true);
-    const k = ORCH[settings.sound]; let from = null;
+    const k = ORCH[settings.sound] || (settings.sound !== 'theremin' && SING[settings.sound] && { glide: 1 }); let from = null;
     if (k && k.glide && this.live.size) { const last = [...this.live.keys()].pop(), lv = this.live.get(last); if (lv && lv.t0 !== undefined && this.ctx.currentTime - lv.t0 > 0.06) from = last; }
     if (settings.sound === 'theremin' && this.ensure()) {
       // one voice only; it slides from the held note, or from the last one if that ended a moment ago
@@ -2036,6 +2107,7 @@ const synth = {
   bendCents: 0,
   bend(cents) { this.bendCents = cents; this.live.forEach(v => v.bend && v.bend(cents)); },
   noteOff(m, force) {
+    if (this.hush) return;
     if (this._th && this._th.m === m && this.ctx) this._th.t = this.ctx.currentTime;
     const v = this.live.get(m); if (!v) return;
     if (this.pedal && !force) { this.held.add(m); return; }
@@ -2083,8 +2155,22 @@ const ORCH = {
   guitar: { layers: [OL('guitar-nylon')], att: 0.004, rel: 0.25, stand: 'harp' },
   ebass: { layers: [OL('bass-electric')], att: 0.004, rel: 0.1, stand: 'upright' },
   eguitar: { layers: [OL('guitar-electric')], att: 0.004, rel: 0.2, stand: 'harp' },
+  slide: { glide: 1, slow: 1, layers: [OL('guitar-electric', { g: 1.2 })], att: 0.006, rel: 0.35, stand: 'harp' },
   eguitardrive: { layers: [OL('guitar-electric', { g: 0.55 })], att: 0.004, rel: 0.25, stand: 'moog', drive: 1 }
 };
+// sounds without steps, built from oscillators: [wave, ratio, loudness], how far the low-pass opens (at least, plus with loudness),
+// vibrato [Hz, cents], tremolo [Hz, depth], vowel formants [Hz, Q, loudness]
+const SING = {
+  theremin: { osc: [['sine', 1, 1], ['triangle', 1, 0.1], ['sine', 2, 0.05]], cut: [3, 4], vib: [5.7, 22], att: 0.06, rel: 0.2, g: 0.6 },
+  ondes: { osc: [['triangle', 1, 0.8], ['sawtooth', 1.001, 0.22], ['square', 0.5, 0.08]], cut: [2, 7], vib: [5.8, 14], att: 0.04, rel: 0.25, g: 0.6 },
+  saw: { osc: [['sine', 1, 1], ['sine', 2.003, 0.05], ['sine', 3.01, 0.015]], cut: [4, 3], vib: [6, 28], att: 0.16, rel: 0.9, g: 0.5 },
+  glassharp: { osc: [['sine', 1, 0.9], ['sine', 1.0015, 0.3], ['sine', 2.001, 0.12], ['sine', 3.005, 0.04]], cut: [4, 5], trem: [4.3, 0.12], att: 0.3, rel: 1.1, g: 0.5 },
+  aah: { osc: [['sawtooth', 1, 0.5], ['sawtooth', 1.004, 0.35], ['sawtooth', 0.9965, 0.35]], cut: [6, 14], vib: [5.2, 24], form: [[800, 7, 1.5], [1200, 9, 1], [2700, 10, 0.4], [3500, 12, 0.18]], att: 0.13, rel: 0.4, g: 1 },
+  _bow: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45]], cut: [3, 5], vib: [5.4, 12], att: 0.08, rel: 0.3, g: 0.8 },
+  _brass: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45], ['square', 1, 0.12]], cut: [1.5, 7], att: 0.05, rel: 0.2, g: 0.8 }
+};
+// the instruments whose pitch has no steps: strings, brass, theremin and the other gliding sounds. The glass can lie over the keys for them
+const GLIDERS = new Set(['strings', 'violin', 'cello', 'contrabass', 'brasssec', 'trumpet', 'trombone', 'horn', 'tuba', 'brass', 'theremin', 'ondes', 'saw', 'glassharp', 'aah', 'slide']);
 // "Cs4" -> 61
 const noteMidi = nm => { const r = /^([A-G])(s?)(-?\d)$/.exec(nm); return 12 * (+r[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[r[1]] + (r[2] ? 1 : 0); };
 // sustained instruments loop the middle of their recording; the end of the loop is crossfaded into the samples before its start, so the jump is seamless
@@ -2175,11 +2261,6 @@ const kitName = () => (DRUMKITS[settings.drumKit] || DRUMKITS.synth).name;
 const KIT_COL = { kick: '#e08a5f', floor: '#e08a5f', tom: '#e89a63', snare: '#e7cf8f', rim: '#e7cf8f', clap: '#f0b3a3', hhc: '#e6c46a', hhp: '#e6c46a', hho: '#e6c46a',
   crash: '#e9c25e', ride: '#d8b25a', bell: '#d8b25a', splash: '#f0d27a', china: '#d9a64e', tamb: '#c9b2e8', cowbell: '#a9bcd6', conga: '#c98f5e', bongo: '#d39d68',
   timbale: '#b9c6d8', gong: '#c9954a', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8' };
-// some instruments stand a little apart from their key: dy in units of the icon size (up is negative), front = drawn last
-const KIT_POS = { 54: { dy: -0.75 }, 74: { dy: 0.5, front: true } };
-// cymbals and hi-hats stand taller and wider than their black key, the way they tower over a real kit
-const KIT_CYM = { hhc: 1, hhp: 1, hho: 1, crash: 1, ride: 1, bell: 1, splash: 1, china: 1 };
-const kitOrder = () => Object.keys(KIT).map(Number).sort((a, b) => (KIT_POS[a] && KIT_POS[a].front ? 1 : 0) - (KIT_POS[b] && KIT_POS[b].front ? 1 : 0));
 // a hit lights the colour up towards white
 const kitLight = (hex, k) => { const n = parseInt(hex.slice(1), 16), ch = sh => { const v = (n >> sh) & 255; return Math.round(v + (255 - v) * k); }; return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 // a small picture of each instrument, standing on y with its middle at x; u is the unit size
@@ -2261,10 +2342,11 @@ const kitCv = document.createElement('canvas'), kitCx = kitCv.getContext('2d'); 
 let kitDirty = false;
 function kitLayer(now) {
   if (!kitCv.isConnected) $('#cv').after(kitCv);
-  if (settings.sound !== 'drumkit') { if (kitDirty) { kitCx.setTransform(1, 0, 0, 1, 0, 0); kitCx.clearRect(0, 0, kitCv.width, kitCv.height); kitDirty = false; } return; }
+  const glass = glassOn();
+  if (settings.sound !== 'drumkit' && !glass) { kitGeo = []; if (kitDirty) { kitCx.setTransform(1, 0, 0, 1, 0, 0); kitCx.clearRect(0, 0, kitCv.width, kitCv.height); kitDirty = false; } return; }
   const w = Math.round(W * DPR), h = Math.round(H * DPR); if (kitCv.width !== w || kitCv.height !== h) { kitCv.width = w; kitCv.height = h; }
   const keep = cx; cx = kitCx; cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
-  try { drawKitBand(now); } finally { cx = keep; }
+  try { if (glass) { kitGeo = []; drawGlass(now); drawBand(); } else drawKitBand(now); } finally { cx = keep; }
   kitDirty = true;
 }
 // the band of instruments in free play steps aside as soon as anything else is shown: another view, the tracks, a recording, theory
@@ -2273,36 +2355,185 @@ function syncBandVis() {
   const off = bandHide || drawerOpen() || metroOpen() || !!rec || theoryOn();
   if (document.body.classList.contains('band-off') !== off) document.body.classList.toggle('band-off', off);
 }
+// how far a picture reaches from its foot, in units of its size: measured once from the drawing itself
+const kitExt = new Map();
+function kitExtent(type) {
+  if (kitExt.has(type)) return kitExt.get(type);
+  const u = 40, S = 320, cvs = document.createElement('canvas'); cvs.width = cvs.height = S; const c2 = cvs.getContext('2d', { willReadFrequently: true }), keep = cx;
+  cx = c2; try { kitIcon(type, S / 2, S * 0.75, u, false, false, false); } finally { cx = keep; }
+  const d = c2.getImageData(0, 0, S, S).data; let x0 = S, x1 = 0, y0 = S, y1 = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const e = { l: (S / 2 - x0) / u, r: (x1 + 1 - S / 2) / u, t: (S * 0.75 - y0) / u, b: (y1 + 1 - S * 0.75) / u }; kitExt.set(type, e); return e;
+}
+// the kit stands in two rows, and nobody stands in front of anybody: the instruments of the white keys in front, those of the black keys
+// behind them, rising above the keyboard. Every instrument fills its own place; w = width in white keys, dx = a step aside
+const KIT_WIDE = { 76: { w: 1.9, back: true }, 77: { w: 1.4, dx: -0.22 }, 79: { w: 1.4, dx: 0.22 } };
+let kitGeo = [], kitHover = null;
+function kitPlaces() {
+  const { top, h, ww, keys, rise } = KB, out = []; if (ww < 8) return out;
+  const yF = top + h * 0.87, yB = top + h * 0.36;
+  for (const m of Object.keys(KIT).map(Number)) {
+    const k = keys[m]; if (!k) continue;
+    const [, type, sz, muted] = KIT[m], o = KIT_WIDE[m] || {}, back = k.black || !!o.back, base = back ? yB : yF, sc = scaleAt(base), e = kitExtent(type);
+    const room = back ? h * 0.36 + rise - 3 : yF - yB - 4, wide = ww * sc * (o.w || (back ? 1.12 : 0.97));
+    const u = Math.min(wide / (e.l + e.r), room / (e.t + e.b)) * Math.max(0.74, Math.min(1, sz / 1.12));
+    const mid = W / 2 + (k.x + k.w / 2 + (o.dx || 0) * ww - W / 2) * sc, x = mid + (e.l - e.r) / 2 * u, y = base - e.b * u;
+    out.push({ m, type, muted, u, x, y, back, x0: x - e.l * u, x1: x + e.r * u, y0: y - e.t * u, y1: base });
+  }
+  return out;
+}
+// the instrument under the pointer; the picture itself is the button, with a small margin around it
+function kitAt(x, y) {
+  if (settings.sound !== 'drumkit') return null; let best = null, bd = 6;
+  for (const g of kitGeo) { const d = Math.max(g.x0 - x, x - g.x1, g.y0 - y, y - g.y1, 0); if (d < bd) { bd = d; best = g.m; if (!d) break; } }
+  return best;
+}
 function drawKitBand(now) {
-  const top = KB.top, ww = KB.ww; if (ww < 8) return;
   const lit = m => pressed.has(m) || autoOn.has(m) || (loopLit.get(m) || 0) > performance.now();
-  if (!KEY3D) {
-    // flat keyboard (every view but the road): each instrument sits on its own key, small on the black ones
-    // big instruments (bass drum, floor toms, crash, gong, timpani) get bigger than small ones; the white keys stand in front
-    const kh = KB.h, uw = Math.max(6, Math.min(25, ww * 0.48, kh * 0.2)), ub = Math.max(5, Math.min(18, ww * 0.4, kh * 0.15));
-    const order = kitOrder();
-    for (const black of [true, false]) for (const m of order) {
-      const k = KB.keys[m]; if (!k || k.black !== black) continue;
-      const [, type, sz, muted] = KIT[m], on = lit(m), x = k.x + k.w / 2, pos = KIT_POS[m] || {};
-      const u = (black ? ub : uw) * Math.pow(sz, 1.7) * (KIT_CYM[type] ? 1.32 : 1);
-      const y = (black ? top + kh * 0.62 - ub * 0.9 : top + kh - Math.max(20, kh * 0.2)) + (pos.dy || 0) * u;
-      kitIcon(type, x, y, u * (on ? 1.08 : 1), on, muted, !black);
-    }
-    return;
+  kitGeo = kitPlaces();
+  for (const back of [true, false]) for (const g of kitGeo) {
+    if (g.back !== back) continue;
+    const on = lit(g.m), hov = kitHover === g.m;
+    kitIcon(g.type, g.x, g.y + (on ? 1.5 : 0), g.u * (on ? 0.96 : 1), on || hov, g.muted, !back);
   }
-  // road: the kit stands on the keys themselves and follows their perspective: the instruments of the white keys
-  // in front, just before the black keys end, those of the black keys further back on the black keys
-  const G = KEY3D.G, L = KEY3D.L, u0 = Math.max(5, Math.min(20, ww * 0.42));
-  for (const black of [true, false]) {
-    const d = L * (black ? 0.44 : 0.66), sc = G.scale(-d), y = top - G.toY(-d), grow = black ? 1.12 : 1.38;
-    for (const m of kitOrder()) {
-      const k = KB.keys[m]; if (!k || k.black !== black) continue;
-      const [, type, sz, muted] = KIT[m], on = lit(m), x = W / 2 + (k.x + k.w / 2 - W / 2) * sc, pos = KIT_POS[m] || {};
-      const u = u0 * grow * sc * sz * (KIT_CYM[type] ? 1.25 : 1), yy = y - (on ? u0 * 0.12 : 0) + (pos.dy || 0) * u * 0.6;
-      kitIcon(type, x, yy, u * (on ? 1.06 : 1), on, muted, !black);
+}
+
+/* ---------- the glass keyboard: a pane over the keys. Left to right is the pitch without steps, bottom to top the loudness ---------- */
+const glassFits = () => GLIDERS.has(settings.sound) && !theoryOn() && !edit.on;
+const glassOn = () => settings.glass && glassFits();
+const glassTouch = new Map();   // pointer id -> the tone under that finger
+let glassTrails = [];
+// size of the picture at a height on the screen, 1 on the flat keyboard
+const scaleAt = y => KEY3D ? KEY3D.G.scale(KEY3D.G.toD(KEY3D.y1 - y)) : 1;
+const glassY = () => [KB.top - KB.rise, KB.top + KB.h - 4];
+// an octave has twelve equal parts at the back of the keys (see layout), so the pitch runs evenly along the glass
+const glassX = (m, y) => { const k = KB.keys[KB.lo]; return W / 2 + (k.lx + (m - KB.lo + 0.5) * k.lw - W / 2) * scaleAt(y); };
+function glassAt(x, y) {
+  const k = KB.keys[KB.lo], [a, b] = glassY(), fx = W / 2 + (x - W / 2) / scaleAt(Math.max(a, Math.min(b, y)));
+  return { m: Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, KB.lo + (fx - k.lx) / k.lw - 0.5)), v: Math.max(0, Math.min(1, (b - 5 - y) / (b - a - 14))) };
+}
+function glassStart(id, m, v, extra) {
+  if (settings.sound === 'theremin') [...glassTouch.keys()].forEach(glassEnd);   // a theremin has one voice
+  const g = { raw: m, mid: m, out: m, v, near: null, seen: null, since: 0, trail: { p: [], end: 0 }, ...extra };
+  glassPitch(g, 0); g.voice = synth.sing(settings.sound, g.out, v, { hand: true });
+  glassTouch.set(id, g); glassTrails.push(g.trail); if (glassTrails.length > 60) glassTrails.shift();
+  glassNear(g, performance.now(), true); return g;
+}
+// the slow part of the movement is the note you mean, and the snap help pulls it to the nearest semitone;
+// the quick wobble around it is your vibrato and always stays, a little enlarged
+function glassPitch(g, dt) {
+  g.mid += (g.raw - g.mid) * (1 - Math.exp(-dt / 0.11));
+  if (Math.abs(g.raw - g.mid) > 1.2) g.mid = g.raw - Math.sign(g.raw - g.mid) * 1.2;
+  const s = settings.glassSnap / 100, n = Math.round(g.mid), still = Math.max(0, 1 - Math.abs(g.raw - g.mid) / 0.7);
+  g.out = g.mid + (n - g.mid) * s * still + (g.raw - g.mid) * (1 + 0.5 * still);
+}
+// the song, the recording and the keys only know semitones: they hear of the nearest one, once the finger rests on it for a moment
+function glassNear(g, now, first) {
+  const n = Math.max(0, Math.min(127, Math.round(g.out))); if (g.near !== null && Math.abs(g.out - g.near) < 0.6) { g.seen = null; return; }
+  if (!first) { if (g.seen !== n) { g.seen = n; g.since = now; return; } if (now - g.since < 70) return; }
+  const tr = settings.transp | 0; synth.hush = true;
+  try { if (g.near !== null) noteOff(g.near - tr); g.near = n; g.seen = null; noteOn(n - tr, Math.round(20 + g.v * 107)); } finally { synth.hush = false; }
+}
+function glassEnd(id) {
+  const g = glassTouch.get(id); if (!g) return; glassTouch.delete(id); if (g.voice) g.voice.stop(); g.trail.end = performance.now();
+  if (g.near !== null && ![...glassTouch.values()].some(o => o.near === g.near)) { synth.hush = true; try { noteOff(g.near - (settings.transp | 0)); } finally { synth.hush = false; } }
+}
+function glassTick(dt) {
+  if (!glassTouch.size) return; const now = performance.now();
+  glassTouch.forEach(g => {
+    glassPitch(g, dt); if (g.voice) g.voice.set(g.out, g.v); glassNear(g, now);
+    const p = g.trail.p, l = p[p.length - 1]; if (!l || now - l.at > 24) { p.push({ at: now, st: playing ? t : null, m: g.out, v: g.v }); if (p.length > 1500) p.shift(); }
+  });
+}
+// how far beside the note: green on it, gold near it, red between the notes
+const offCol = (c, a = 1) => { c = Math.abs(c); return c < 0.12 ? `rgba(120,230,160,${a})` : c < 0.3 ? `rgba(245,205,110,${a})` : `rgba(255,120,120,${a})`; };
+// the notes the song wants from you right now, for the lanes on the glass
+function glassWants() {
+  if (!song || settings.mode === 'free') return []; const w = waitGroup(); if (w.length) return w.map(n => n.midi);
+  const out = []; for (let i = lb(song.all, t - song.maxDur, 'start'); i < song.all.length; i++) { const n = song.all[i]; if (n.start > t + 0.02) break; if (n.end > t && youRole(rn(n))) out.push(n.midi); } return out;
+}
+function drawGlass(now) {
+  const [ya, yb] = glassY(), k0 = KB.keys[KB.lo]; if (!k0) return;
+  const xl = y => W / 2 + (4 - W / 2) * scaleAt(y), xr = y => W / 2 + (W - 4 - W / 2) * scaleAt(y);
+  const pane = () => { cx.beginPath(); cx.moveTo(xl(ya), ya); cx.lineTo(xr(ya), ya); cx.lineTo(xr(yb), yb); cx.lineTo(xl(yb), yb); cx.closePath(); };
+  cx.save(); pane();
+  const g = cx.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, 'rgba(176,212,255,.30)'); g.addColorStop(0.5, 'rgba(120,165,225,.17)'); g.addColorStop(1, 'rgba(90,130,200,.10)');
+  cx.fillStyle = g; cx.fill(); cx.save(); cx.clip();
+  // light falling across the pane
+  [[0.08, 0.1], [0.21, 0.03], [0.68, 0.16]].forEach(([p, w]) => { const x = W * p, bw = W * w, sl = (yb - ya) * 0.7; const lg = cx.createLinearGradient(x, 0, x + bw + sl, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.13)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = lg; cx.beginPath(); cx.moveTo(x + sl, ya); cx.lineTo(x + sl + bw, ya); cx.lineTo(x + bw, yb); cx.lineTo(x, yb); cx.closePath(); cx.fill(); });
+  // a fine line for every semitone, stronger on C
+  for (let m = KB.lo; m <= KB.hi; m++) { const c = m % 12 === 0; cx.strokeStyle = c ? 'rgba(20,50,100,.6)' : 'rgba(30,60,110,.26)'; cx.lineWidth = c ? 1.6 : 1; cx.beginPath(); cx.moveTo(glassX(m, ya), ya); cx.lineTo(glassX(m, yb), yb); cx.stroke();
+    cx.strokeStyle = c ? 'rgba(225,240,255,.55)' : 'rgba(225,240,255,.22)'; cx.beginPath(); cx.moveTo(glassX(m, ya) + 1, ya); cx.lineTo(glassX(m, yb) + 1, yb); cx.stroke(); }
+  // the lane of the note that is due
+  const wants = glassWants(), half = k0.lw * 0.3;
+  wants.forEach(m => { if (m < KB.lo || m > KB.hi) return; const a = 0.45 + 0.2 * Math.sin(now / 170); cx.fillStyle = PITCH[m % 12].replace(/[\d.]+\)$/, a + ')'); const sa = scaleAt(ya), sb = scaleAt(yb); cx.beginPath(); cx.moveTo(glassX(m, ya) - half * sa, ya); cx.lineTo(glassX(m, ya) + half * sa, ya); cx.lineTo(glassX(m, yb) + half * sb, yb); cx.lineTo(glassX(m, yb) - half * sb, yb); cx.closePath(); cx.fill(); });
+  cx.restore();
+  pane(); cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(205,228,255,.5)'; cx.stroke(); cx.beginPath(); cx.moveTo(xl(ya), ya); cx.lineTo(xr(ya), ya); cx.lineWidth = 2.5; cx.strokeStyle = 'rgba(240,248,255,.9)'; cx.stroke();
+  // loud at the top, soft at the bottom, written the way musicians do
+  if (KB.h > 70) { cx.font = 'italic 700 15px Georgia, serif'; cx.textAlign = 'left'; const sig = (s, y) => { cx.lineWidth = 3; cx.strokeStyle = 'rgba(12,20,36,.75)'; cx.strokeText(s, Math.max(10, xl(y) + 8), y); cx.fillStyle = '#eaf4ff'; cx.fillText(s, Math.max(10, xl(y) + 8), y); }; cx.textBaseline = 'top'; sig('ff', ya + 4); cx.textBaseline = 'bottom'; sig('pp', yb - 18); }
+  // the fingers: a drop of light, with the name of the tone and how far it is from the clean note
+  glassTouch.forEach(o => {
+    const y = yb - 5 - o.v * (yb - ya - 14), x = glassX(o.out, y), n = Math.round(o.out), ct = Math.round((o.out - n) * 100), c = PITCH[((n % 12) + 12) % 12], r = 9 + 15 * o.v;
+    cx.strokeStyle = offCol(o.out - n, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(glassX(o.out, ya), ya); cx.lineTo(glassX(o.out, yb), yb); cx.stroke();
+    const rg = cx.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.3, c); rg.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); cx.fillStyle = rg; cx.beginPath(); cx.arc(x, y, r * 2, 0, Math.PI * 2); cx.fill();
+    cx.lineWidth = 2; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.stroke();
+    const txt = noteName(Math.max(0, n), true) + (ct ? '  ' + (ct > 0 ? '+' : '−') + Math.abs(ct) : ''); cx.font = '700 13px Inter, system-ui, sans-serif'; const tw = cx.measureText(txt).width + 18, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2)), by = ya - 30;
+    cx.fillStyle = 'rgba(12,16,28,.92)'; rr(bx, by, tw, 24, 12); cx.fill(); cx.fillStyle = offCol(o.out - n); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, by + 12.5);
+  });
+  cx.restore();
+}
+// the trail of the tone: a line of light that leaves the glass upwards and shows every slide and every vibrato
+function drawGlassTrails(now) {
+  if (!glassTrails.length) return; const free = settings.mode === 'free', road = settings.view === 'road' && settings.road > 0 && !free;
+  if (!free && !rainLike()) return;
+  const y1 = KB.top, sp = 0.16 * Math.max(0.6, zoomOf('road')), G = road ? roadGeo(y1) : null, k = KB.keys[KB.lo]; if (!k) return;
+  const life = free ? y1 / sp + 200 : 3000;
+  glassTrails = glassTrails.filter(tr => !tr.end || now - tr.end < life);
+  cx.save(); cx.beginPath(); cx.rect(0, 0, W, y1); cx.clip(); cx.lineCap = 'butt'; cx.lineJoin = 'round';
+  for (const tr of glassTrails) {
+    // stretches of the same colour, width and strength are one line, so the ribbon has no seams
+    let run = null;
+    const flush = () => { if (!run || run.pts.length < 2) return; for (const [w, a] of [[2.4, 0.28], [1, 1]]) { cx.globalAlpha = run.a * a; cx.strokeStyle = run.col; cx.lineWidth = run.w * w; cx.beginPath(); run.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); } };
+    for (let i = tr.p.length - 1; i >= 0; i--) {
+      const p = tr.p[i], age = now - p.at; if (age > life) break; let y = age * sp, sc = 1; if (G) { sc = G.scale(y); y = G.toY(y); }
+      const pt = [W / 2 + (k.lx + (p.m - KB.lo + 0.5) * k.lw - W / 2) * sc, y1 - y], n = Math.round(p.m), col = free ? PITCH[((n % 12) + 12) % 12] : offCol(p.m - n);
+      const a = Math.round((free ? 1 : Math.max(0, 1 - age / life)) * (0.25 + 0.75 * p.v) * 12) / 12, w = Math.max(1, Math.round((2 + 9 * p.v) * sc));
+      if (run) run.pts.push(pt);
+      if (!run || run.col !== col || run.a !== a || run.w !== w) { flush(); run = { col, a, w, pts: [pt] }; }
     }
+    flush();
   }
-  cx.globalAlpha = 1;
+  cx.restore();
+}
+// on the lines the trail runs through the note heads: exactly on the note it is green
+function drawSheetTrail(xOf, yOf, x0) {
+  if (!glassTrails.length || !glassFits()) return; cx.save(); cx.lineCap = 'round'; cx.lineWidth = 3;
+  for (const tr of glassTrails) for (let i = 1; i < tr.p.length; i++) {
+    const a = tr.p[i - 1], b = tr.p[i]; if (a.st === null || b.st === null || b.st < a.st || b.st - a.st > 0.3) continue; const xb = xOf(b.st); if (xb < x0 || xb > W) continue;
+    const treble = Math.round(a.m) >= 60; cx.strokeStyle = offCol(b.m - Math.round(b.m), 1).replace('120,230,160', '30,160,90').replace('245,205,110', '205,145,20').replace('255,120,120', '215,60,60'); cx.beginPath(); cx.moveTo(xOf(a.st), yOf(a.m, treble)); cx.lineTo(xb, yOf(b.m, treble)); cx.stroke();
+  }
+  cx.restore();
+}
+// the golden band along the top of the keys is a handle: sideways it moves the octaves, up and down it zooms.
+// The key you took hold of stays under the finger
+let bandHover = false, bandDrag = null;
+const bandAt = (y, touch) => y > KB.top - (touch ? 13 : 8) && y < KB.top + (touch ? 9 : 5);
+function bandStart(id, x, y) { const span = range.b - range.a + 1; bandDrag = { id, y, span, at: range.a + x / W * span }; }
+function bandMove(x, y) {
+  const d = bandDrag, dy = y - d.y, z = Math.sign(dy) * Math.max(0, Math.abs(dy) - 14);   // a little up or down while moving sideways does not zoom yet
+  const span = Math.max(8, Math.min(WHITES.length, d.span * Math.exp(z / 150))), a = Math.round(Math.max(0, Math.min(WHITES.length - span, d.at - x / W * span)));
+  setRange(a, a + Math.round(span) - 1);
+}
+function drawBand() {
+  const on = bandDrag || bandHover, y = KB.top - 2, w = Math.min(64, W * 0.16); cx.save();
+  if (on) { cx.shadowColor = 'rgba(240,200,120,.9)'; cx.shadowBlur = 12; }
+  cx.fillStyle = on ? 'rgba(250,215,140,1)' : 'rgba(220,185,120,.8)'; cx.fillRect(0, y - (on ? 1 : 0), W, on ? 4 : 2);
+  rr(W / 2 - w / 2, y - 2, w, 6, 3); cx.fill(); cx.restore();
+}
+function syncGlass() {
+  const show = glassFits() && !rec && !metroOpen() && !drawerOpen(), el = $('#glassChip'); if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('glass-tools', show); }
+  if (el.classList.contains('away') !== !!glassTouch.size) el.classList.toggle('away', !!glassTouch.size);
+  if (!glassOn() && glassTouch.size) [...glassTouch.keys()].forEach(glassEnd);
 }
 const drumName = m => (DRUM_SOUNDS.find(x => x[0] === +m) || [0, 'Klang ' + m])[1];
 // a step is a velocity, or {v, off, pit, dec, rep} once it has effects
@@ -2585,7 +2816,10 @@ function layout() {
     if (!isBlack(m)) { keys[m] = { x: wi * ww, w: ww, black: false, lx, lw: slot }; wi++; }
     else keys[m] = { x: lx, w: slot, black: true, lx, lw: slot };
   }
-  KB = { keys, ww, top: H - kh, h: kh, lo, hi };
+  // room above the keys: for the cymbals of the drum kit, or the upper edge of the glass
+  const rise = Math.round(settings.sound === 'drumkit' ? Math.min(kh * 0.6, ww * 1.7, H * 0.16) : glassOn() ? Math.min(34, kh * 0.22) : 0);
+  if (rise !== KB.rise) { stage.style.setProperty('--rise', rise + 'px'); requestAnimationFrame(fitBand); }
+  KB = { keys, ww, top: H - kh, h: kh, lo, hi, rise };
   if (Math.round(kh) !== lastKh) { lastKh = Math.round(kh); stage.style.setProperty('--kbh', lastKh + 'px'); }
 }
 function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -2629,8 +2863,9 @@ function render(now) {
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
   if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); }
+  drawGlassTrails(now); drawBand();
   kitLayer(now);
-  syncBandVis();
+  syncBandVis(); syncGlass();
   drawSeq();
   syncFeather();
 }
@@ -3236,6 +3471,8 @@ function drawSheet(y0, y1, now, zk) {
       }
     }
   }
+  { const { LET } = spelling(), at = (m, tr) => (tr ? tBot : bBot) - (Math.floor(m / 12) * 7 + LET[m % 12] - (tr ? 37 : 25)) * gap / 2;
+    drawSheetTrail(xOf, (m, tr) => { const a = Math.max(0, Math.floor(m)), f = m - a; return at(a, tr) * (1 - f) + at(a + 1, tr) * f; }, clefW); }
   // clef area
   const fade = cx.createLinearGradient(clefW - 4, 0, clefW + 26, 0); fade.addColorStop(0, '#eef1f6'); fade.addColorStop(1, 'rgba(238,241,246,0)');
   cx.fillStyle = '#eef1f6'; cx.fillRect(0, y0, clefW - 4, h); cx.fillStyle = fade; cx.fillRect(clefW - 4, y0, 30, h);
@@ -3850,7 +4087,7 @@ function noteOn(m, vel = 96) {
   if (settings.mode !== 'watch' && playing && song) c = good ? (hitLook === 0 ? 'rgba(255,170,96,.95)' : settings.color === 'hand' ? ROLE.R.c : PITCH[m % 12]) : loud() ? 'rgba(255,107,122,.95)' : 'rgba(200,205,220,.55)';
   else c = PITCH[m % 12];
   pressed.set(m, { c, good });
-  if (settings.mode === 'free') { freeTrails.push({ m, t0: now, t1: 0, v: vel }); if (freeTrails.length > 300) freeTrails.splice(0, 100); }
+  if (settings.mode === 'free' && !synth.hush) { freeTrails.push({ m, t0: now, t1: 0, v: vel }); if (freeTrails.length > 300) freeTrails.splice(0, 100); }
   if (settings.mode === 'watch' || !playing) flashes.push({ midi: m, t0: now, c: PITCH_GLOW[m % 12] });
 }
 function noteOff(m) { m += settings.transp | 0; if (thBlocked.has(m)) { thBlocked.delete(m); pressed.delete(m); return; } for (let i = freeTrails.length - 1; i >= 0; i--) if (freeTrails[i].m === m && !freeTrails[i].t1) { freeTrails[i].t1 = performance.now(); break; } synth.noteOff(m); pressed.delete(m); recEvent(0, m, 0); }
@@ -3995,8 +4232,39 @@ function keyAt(x, y) {
   for (let m = KB.lo; m <= KB.hi; m++) { const k = KB.keys[m]; if (k && !k.black && x >= k.x && x < k.x + k.w) return m; }
   return null;
 }
+// drums and glass come first: every finger is on its own there (two fingers are two sounds, never a pinch).
+// They also stand in front of the band, so a tap on a cymbal is not a tap on the guitar behind it
+const grabs = new Map(); let grabClick = false;
+const grabHit = e => {
+  if (document.body.classList.contains('pick') || (e.target !== cv && !e.target.closest('#band')) || e.target.closest('.band-kit')) return null;
+  const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const drum = kitAt(x, y); if (drum !== null) return { drum };
+  if (bandAt(y, e.pointerType === 'touch')) return { band: true, x, y };
+  if (glassOn() && y >= KB.top - KB.rise) return glassAt(x, y);
+  return null;
+};
 stage.addEventListener('pointerdown', e => {
-  if (e.target !== cv) return;
+  grabClick = false; if (e.button > 0) return; const h = grabHit(e); if (!h) return;
+  grabClick = true; synth.ensure(); try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+  if (h.drum !== undefined) { noteOn(h.drum - (settings.transp | 0), 104); grabs.set(e.pointerId, h); }
+  else if (h.band) { if (bandDrag) return; grabs.set(e.pointerId, h); bandStart(e.pointerId, h.x, h.y); }
+  else { grabs.set(e.pointerId, h); glassStart(e.pointerId, h.m, h.v); }
+}, true);
+stage.addEventListener('pointermove', e => {
+  const h = grabs.get(e.pointerId);
+  if (!h) { if (e.pointerType === 'mouse' && !e.buttons) { const o = grabHit(e); kitHover = o && o.drum !== undefined ? o.drum : null; bandHover = !!(o && o.band); stage.classList.toggle('on-band', bandHover); cv.style.cursor = !o ? '' : o.band ? 'move' : o.drum !== undefined ? 'pointer' : 'crosshair'; } return; }
+  if (h.band) { const r = stage.getBoundingClientRect(); bandMove(e.clientX - r.left, e.clientY - r.top); return; }
+  const g = glassTouch.get(e.pointerId); if (!g) return; const r = stage.getBoundingClientRect(), p = glassAt(e.clientX - r.left, e.clientY - r.top); g.raw = p.m; g.v = p.v;
+}, true);
+['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, e => { const h = grabs.get(e.pointerId); if (!h) return; grabs.delete(e.pointerId); if (h.drum !== undefined) noteOff(h.drum - (settings.transp | 0)); else if (h.band) bandDrag = null; else glassEnd(e.pointerId); }, true));
+stage.addEventListener('pointerleave', () => { kitHover = null; bandHover = false; });
+stage.addEventListener('click', e => { if (grabClick && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
+$('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(); syncGlassBtn(); };
+$('#glassSnap').value = settings.glassSnap; $('#glassSnap').oninput = e => { settings.glassSnap = +e.target.value; saveSettings(); };
+function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); document.querySelector('.gl-snap').hidden = !settings.glass; }
+syncGlassBtn();
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== cv || grabs.has(e.pointerId)) return;
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (edit.on && /^(sheet|score|page)$/.test(settings.view) && y < KB.top && song) { stage.setPointerCapture(e.pointerId); editDown(e, x, y); return; }
   ptrs.set(e.pointerId, { x, y, note: null });
@@ -5319,7 +5587,7 @@ function printScore() {
   setTimeout(() => window.print(), 50);
 }
 $('#pdfBtn').onclick = printScore;
-$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (autoRange) fitRange(); };
+$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (settings.sound === 'drumkit' && song && song.jam) { const p = KEY3D ? 2 : 0; setRange(WHITES.indexOf(36) - p, WHITES.indexOf(innerWidth <= 640 ? 52 : 81) + p); } else if (autoRange) fitRange(); };
 $('#drumSel').value = settings.drums; $('#drumSel').onchange = e => { settings.drums = e.target.value; saveSettings(); if (typeof syncInst === 'function') syncInst(); };
 soundNote();
 $('#colorSel').value = settings.color; $('#colorSel').onchange = e => { settings.color = e.target.value; saveSettings(); };
@@ -5401,7 +5669,12 @@ const INSTS = [
 const BOLT = '<path d="M455 300l-60 85h55l-45 80" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>';
 Object.entries({ concert: 'piano', guitar: 'ukelele', eguitar: 'electric-guitar', eguitardrive: ['electric-guitar', BOLT], ebass: 'bass-guitar', upright: 'contrabass', contrabass: 'contrabass', cello: 'cello', trumpet: 'trumpet', tuba: 'tuba', flute: 'flute', clarinet: 'clarinet', sax: 'saxophone', trombone: 'big-trombone', horn: 'french-horn', violin: 'violin', harp: 'harp', tabla: 'tablas' })
   .forEach(([v, k]) => { const it = INSTS.find(x => x[0] === v); if (it) it[2] = Array.isArray(k) ? FI(k[0], k[1]) : FI(k); });
-INSTS.push(['drumkit', 'Schlagzeug', FI('drum-set')]);
+INSTS.push(['drumkit', 'Schlagzeug', FI('drum-set')],
+  ['ondes', 'Ondes Martenot', IC('<path d="M3 15h26v9H3z"/><path d="M3 20h26M8 20v4M13 20v4M18 20v4M23 20v4"/><path d="M5 12c3-6 6 3 10-2s7 3 12-3"/><circle cx="15" cy="10" r="1.6"/>')],
+  ['saw', 'Säge', IC('<path d="M5 28l5-6 3 2.5-4 5z"/><path d="M10 22C14 16 12 9 21 3l5 2c-6 6-5 13-13 19.5"/><path d="M26 5l-1.2 2.4-2-.4-.6 2.6-2-.2-.3 2.7-1.9 0-.2 2.7-1.8.2-.4 2.6-1.8.2" opacity=".7"/>')],
+  ['glassharp', 'Glasharfe', IC('<path d="M3 8h8c0 5-1 8-4 8s-4-3-4-8zM7 16v8M4 24h6M12.500 6h7c0 5-.8 8-3.500 8s-3.500-3-3.500-8zM16 14v10M13 24h6M21 9h8c0 4-1 7-4 7s-4-3-4-7zM25 16v8M22 24h6"/><path d="M3.300 11h7.400M12.800 10h6.400M21.300 12h7.400" opacity=".6"/>')],
+  ['aah', 'Gesang', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/>')],
+  ['slide', 'Slide', FI('electric-guitar', '<rect x="300" y="180" width="120" height="52" rx="22" transform="rotate(-45 360 206)" fill="none" stroke="currentColor" stroke-width="20"/>')]);
 const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['waltz', 'Walzer'], ['latin', 'Percussion']];
 // grouped like the instrument list in the settings
 $('#instGrid').innerHTML = [...$('#soundSel').querySelectorAll('optgroup')].map(g => {
@@ -6125,6 +6398,7 @@ window.addEventListener('resize', () => headRows());
 function tick() {
   const now = performance.now(), dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000)); lastNow = now;
   if (playing) advance(dt * settings.speed / 100);
+  glassTick(dt);
   if (rec && rec.loop) loopTick();
 }
 setInterval(() => { if (!document.hidden) tick(); }, 10);
@@ -6278,7 +6552,7 @@ updateRangeLabel();
 lastNow = performance.now(); requestAnimationFrame(frame);
 syncTracksView(); syncFree();
 startOpen(); fitFooter();
-window.mmm = { edit, hits: () => sheetHits, get metro() { return metro; }, get rec() { return rec; }, saveRecording, get song() { return song; }, get t() { return t; }, seek, noteOn, noteOff, sc, settings, togglePlay, parseMidi, eventsToNotes, midiFile };
+window.mmm = { edit, synth, glass: glassTouch, kit: () => kitGeo, glassX: (m, y) => glassX(m, y), get KB() { return KB; }, hits: () => sheetHits, get metro() { return metro; }, get rec() { return rec; }, saveRecording, get song() { return song; }, get t() { return t; }, seek, noteOn, noteOff, sc, settings, togglePlay, parseMidi, eventsToNotes, midiFile };
 })();
 </script>
 <!--APP-END-->
