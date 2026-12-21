@@ -434,6 +434,42 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-fx-acts { display: flex; gap: 6px; justify-content: flex-end; }
 .dp-row button.now { outline: 2px solid rgba(255,255,255,.55); outline-offset: -2px; }
 .dp-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+/* the bass pattern editor: the same card, but the rows are pitches and a note can be longer than one step */
+.bp-row { display: grid; grid-template-columns: 76px repeat(var(--steps), minmax(20px, 1fr)); gap: 0 2px; align-items: stretch; }
+.bp-row > span { grid-row: 1; grid-column: 1; position: sticky; left: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding-right: 8px; background: rgb(16,20,31); font-size: 11px; color: var(--muted); cursor: pointer; }
+.bp-row > span:hover { color: var(--fg); }
+.bp-row > span small { font-size: 9px; opacity: .6; }
+.bp-row.root > span { color: var(--gold); }
+.bp-row .bc { grid-row: 1; height: 22px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.045); cursor: pointer; }
+.bp-row .bc.beat { background: rgba(255,255,255,.085); }
+.bp-row.dark .bc { background: rgba(255,255,255,.018); }
+.bp-row.dark .bc.beat { background: rgba(255,255,255,.045); }
+.bp-row.root .bc { background: rgba(220,185,120,.09); }
+.bp-row.root .bc.beat { background: rgba(220,185,120,.15); }
+.bp-row .bc.bar { box-shadow: inset 2px 0 0 rgba(220,185,120,.45); }
+.bp-row .bc:hover { background: rgba(255,255,255,.16); }
+.bp-row .bc.now { background: rgba(255,255,255,.2); }
+.bp-grid { gap: 2px; }
+.bn { --c: #f0c879; grid-row: 1; z-index: 1; position: relative; height: 22px; min-width: 0; padding: 0 9px 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: var(--c); opacity: calc(.5 + .5 * var(--a)); color: #171c29; font: 700 10.5px/20px Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; cursor: grab; touch-action: none; }
+.bn.sel { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; }
+.bn.fx::after { content: ""; position: absolute; top: 3px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: #1b2130; }
+.bn .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(23,28,41,.28); }
+.bn[data-art=pick], .bp-art [data-art=pick] { --c: #d8d36c; }
+.bn[data-art=slap], .bp-art [data-art=slap] { --c: #ef9a63; }
+.bn[data-art=pop], .bp-art [data-art=pop] { --c: #ee8296; }
+.bn[data-art=mute], .bp-art [data-art=mute] { --c: #93abd2; }
+.bn[data-art=ghost], .bp-art [data-art=ghost] { --c: #a3a8b4; }
+.bn[data-art=harm], .bp-art [data-art=harm] { --c: #7fd0c0; }
+.bp-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.bp-art button { --c: #f0c879; padding: 5px 2px; border-radius: 8px; border: 1px solid var(--line); border-bottom: 2px solid var(--c); background: var(--glass); color: var(--fg); font-size: 11.5px; cursor: pointer; }
+.bp-art button[aria-pressed=true] { background: var(--c); color: #171c29; font-weight: 600; }
+.dp-cfg select { background: var(--glass); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); padding: 5px 6px; font: inherit; }
+.dp-cfg select option { background: #1b2131; color: var(--fg); }
+.dp-fx .seg button { padding: 5px 9px; font-size: 12px; }
+#bpFx { gap: 8px; }
+@media (max-width: 560px) { #bpVeil .dp-card > .note { display: none; } }
+.rhy-panel [data-rtab][hidden] { display: none; }
+.rhy-panel [data-rtab] { display: grid; gap: 10px; }
 /* the instrument picker opens in the middle of the window, below the header (the header is its containing block) */
 .inst-ctl .inst-panel { position: fixed; left: 50%; top: calc(100% + 8px); transform: translateX(-50%) scale(.96); transform-origin: top center; }
 .inst-ctl:hover .inst-panel { opacity: 0; pointer-events: none; }
@@ -982,7 +1018,9 @@ header.bar.hide2 { display: none !important; }
           <div class="rf m-snd2"><h4>Lautstärke</h4><span class="m-vol"><input type="range" id="mVol" min="0" max="100" step="1" aria-label="Lautstärke des Metronoms"><b id="mVolPct">70</b></span></div>
           <div class="rf m-show"><h4>Anzeige</h4><span class="seg" id="rShowSeg"><button data-metro-show="swing" title="Das Pendel schwingt im Takt">Pendel</button><button data-metro-show="light" title="Bei jedem Schlag leuchtet das Metronom kurz auf">Lichtimpuls</button></span></div></div>
         <p class="note">Das Metronom läuft beim Aufnehmen und beim freien Spielen mit ▶. Takt und Tempo gelten fürs freie Spielen und für neue Stücke.</p>
-        <h4>Rhythmus zur Begleitung</h4><div class="drum-chips" id="drumChips"></div><p class="note">Der Rhythmus folgt Takt und Tempo des Liedes. Den Schlagzeug-Klang wählst du bei den Instrumenten.</p></div>
+        <div class="rhy-top"><h4>Begleitung</h4><span class="seg" id="rhyTab"><button type="button" data-rt="drums" aria-pressed="true">Schlagzeug</button><button type="button" data-rt="bass" aria-pressed="false">Bass</button></span></div>
+        <div data-rtab="drums"><div class="drum-chips" id="drumChips"></div><p class="note">Der Rhythmus folgt Takt und Tempo des Liedes. Den Schlagzeug-Klang wählst du bei den Instrumenten.</p></div>
+        <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Der Bass spielt mit dem Schlagzeug zusammen und folgt Takt und Tempo. Nochmal auf eine gewählte Basslinie klicken öffnet sie im Editor.</p></div></div>
     </div>
     <div class="tempo-ctl" title="Tempo des Liedes (↑ ↓)"><span class="k-lbl">Tempo</span><button class="t-step" id="speedDown" aria-label="Langsamer">−</button><span class="t-track"><input type="range" id="speed" min="25" max="110" step="5" value="100" aria-label="Tempo des Liedes in Prozent"><span class="t-thumb" id="speedPct" aria-hidden="true">100</span></span><button class="t-step" id="speedUp" aria-label="Schneller">+</button></div>
     <div class="knobs" aria-label="Lautstärke">
@@ -1160,6 +1198,42 @@ header.bar.hide2 { display: none !important; }
           <div class="dp-fx-acts"><button class="btn" id="fxDel">Entfernen</button><button class="btn" id="fxTry">▶ Anhören</button><button class="btn primary" id="fxDone">Fertig</button></div>
         </div>
         <div class="dp-acts"><button class="btn" id="dpDel">Pattern löschen</button><button class="btn" id="dpCopy">Kopie</button><button class="btn primary" id="dpDone">Fertig</button></div>
+      </div>
+    </div>
+    <div class="dp-veil" id="bpVeil" hidden>
+      <div class="dp-card" role="dialog" aria-label="Eigenes Bass-Pattern">
+        <div class="dp-head"><b>Bass-Pattern</b><input id="bpName" maxlength="24" aria-label="Name des Bass-Patterns"><button class="btn icon" id="bpClose" title="Schließen" aria-label="Schließen">✕</button></div>
+        <div class="dp-cfg">
+          <span class="seg" id="bpSig"><button data-bp-beats="3">3/4</button><button data-bp-beats="4">4/4</button></span>
+          <span class="seg" id="bpLen"><button data-bp-bars="1">1 Takt</button><button data-bp-bars="2">2 Takte</button><button data-bp-bars="4">4 Takte</button></span>
+          <label class="dp-bpm">Klang <select id="bpSound"><option value="ebass">E-Bass</option><option value="upright">Kontrabass</option><option value="moogbass">Synth-Bass</option></select></label>
+          <label class="dp-bpm" title="Ein anderer Grundton verschiebt die ganze Basslinie mit">Grundton <select id="bpRoot"></select></label>
+          <label class="dp-bpm" title="Zeigt nur die Töne dieser Tonleiter; gesetzte Noten bleiben immer sichtbar">Töne <select id="bpScale"><option value="all">alle</option><option value="dur">Dur</option><option value="moll">Moll</option><option value="penta">Moll-Pentatonik</option><option value="blues">Blues</option></select></label>
+          <label class="dp-swing">Lautstärke <input type="range" id="bpVol" min="0" max="150" step="5" value="100"><b id="bpVolV">100 %</b></label>
+          <label class="dp-bpm">Tempo <input type="number" id="bpBpm" min="40" max="220" value="100"></label>
+          <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="bpSwing" min="0" max="100" step="1" value="0"><b id="bpSwingV">0 %</b></label>
+          <label class="dp-bpm" title="Spielt beim Probehören den gewählten Rhythmus mit (ohne Auswahl: Pop)"><input type="checkbox" id="bpDrums" checked style="width:auto"> mit Schlagzeug</label>
+          <button class="btn primary" id="bpPlay">▶ Probehören</button>
+        </div>
+        <div class="dp-grid bp-grid" id="bpGrid"></div>
+        <span class="dp-clip" id="bpClip" hidden style="justify-self:start;align-self:flex-start"></span>
+        <p class="note">Klick auf ein leeres Feld setzt einen Ton. Ziehen verschiebt ihn, am rechten Rand ziehen macht ihn länger. Klick auf einen Ton öffnet Spielweise, Übergang, Bending, Vibrato und Klang. Pfeiltasten verschieben den gewählten Ton, Shift+←/→ ändert die Länge, Entf löscht ihn. Ein Bass spielt immer nur einen Ton zugleich. Alles wird sofort gespeichert.</p>
+        <div class="dp-fx" id="bpFx" hidden role="dialog" aria-label="Spielweise für diesen Ton">
+          <div class="dp-fx-head"><b id="bpFxTitle">Ton</b><button class="btn icon" id="bpFxClose" aria-label="Schließen">✕</button></div>
+          <div class="bp-art" id="bxArt"></div>
+          <div class="dp-fx-rep">Übergang <span class="seg" id="bxCon"><button data-con="" title="Der Ton wird neu angeschlagen">Anschlag</button><button data-con="hammer" title="Vom Ton davor gebunden, ohne neuen Anschlag: aufwärts Hammer-on, abwärts Pull-off">Hammer/Pull</button><button data-con="slide" title="Vom Ton davor hierher rutschen">Slide</button></span></div>
+          <div class="dp-fx-rep">Rutschen <span class="seg" id="bxSl"><button data-sl="in" title="Von unten in den Ton hineinrutschen">hinein</button><button data-sl="out" title="Am Ende nach unten abrutschen">abwärts raus</button></span></div>
+          <label>Länge <input type="range" id="bxLen" min="1" max="16" step="1"><output id="bxLeno"></output></label>
+          <label>Lautstärke <input type="range" id="bxV" min="1" max="127"><output id="bxVo"></output></label>
+          <label>Timing <input type="range" id="bxOff" min="-50" max="50" step="1"><output id="bxOffo"></output></label>
+          <label>Bending <input type="range" id="bxBend" min="0" max="4" step="0.5"><output id="bxBendo"></output></label>
+          <label>Vibrato <input type="range" id="bxVib" min="0" max="100" step="5"><output id="bxVibo"></output></label>
+          <label>Klangfarbe <input type="range" id="bxTone" min="-100" max="100" step="10"><output id="bxToneo"></output></label>
+          <label>Verzerrung <input type="range" id="bxDrive" min="0" max="100" step="5"><output id="bxDriveo"></output></label>
+          <div class="dp-fx-acts dp-fx-cp"><button class="btn" id="bxCopy" title="Diesen Ton mit seiner Spielweise merken (Strg+C)">Kopieren</button><button class="btn" id="bxPaste" title="Gemerkte Spielweise auf diesen Ton übertragen (Strg+V)" disabled>Spielweise einsetzen</button></div>
+          <div class="dp-fx-acts"><button class="btn" id="bxDel">Entfernen</button><button class="btn" id="bxTry">▶ Anhören</button><button class="btn primary" id="bxDone">Fertig</button></div>
+        </div>
+        <div class="dp-acts"><button class="btn" id="bpDel">Pattern löschen</button><button class="btn" id="bpCopy">Kopie</button><button class="btn primary" id="bpDone">Fertig</button></div>
       </div>
     </div>
   </main>
@@ -1569,7 +1643,7 @@ function rn(n) {
 const GM_FAMILY = ['Klavier', 'Glocken & Mallets', 'Orgel', 'Gitarre', 'Bass', 'Streicher', 'Ensemble', 'Blechbläser', 'Rohrblatt', 'Flöten', 'Synth-Lead', 'Synth-Pad', 'Synth-Effekte', 'Ethno', 'Perkussion', 'Effekte'];
 
 /* ---------- Settings ---------- */
-const settings = Object.assign({ drums: 'file', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', glass: true, glassSnap: 25, metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, strict: 3, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
+const settings = Object.assign({ drums: 'file', bass: 'off', road: 0, keys3d: true, metroBpm: 90, metroMode: 'sound', metroSig: '4/4', metroCount: '1', metroClick: 'on', metroSound: 'wood', drumKit: 'lm2', glass: true, glassSnap: 25, metroVol: 70, metroWith: 'metro', hands: 'both', recHand: 'P', trackName: '', vz: {}, kl: {}, recLoop: 0, loopFill: true, practStats: false, strict: 3, fingerKeys: true, volLive: 80, volGuide: 60, volAcc: 70, pre: 2, guide: 0, sound: 'concert', color: 'pitch', names: true, german: true, look: 3, vol: 70, self: false, mode: 'watch', view: 'rain', speed: 100, chan: 'all', transp: 0, player: '' }, store.get('settings', {}));
 // every view has its own zoom and its own switch for the coloured lights on the keys
 const viewKey = () => settings.view === 'rain' ? 'road' : settings.view;
 const zoomOf = v => Math.max(0.4, Math.min(3, (settings.vz || {})[v || viewKey()] || 1));
@@ -2038,6 +2112,67 @@ const synth = {
         oscs.forEach(o => { try { o.stop(t0 + release * 8 + 0.1); } catch (e) {} });
       }
     };
+  },
+  // one note of the bass line. n: how it is played (art), from (the pitch it is bound to by hammer-on, pull-off or slide),
+  // sl (slides in from below / falls off at the end), bend (semitones), vib, tone (-1 dark … 1 bright), drive
+  bass(kind, m, vel, at, dur, n = {}, gainMul = 1) {
+    if (!this.ensure()) return null;
+    const c = this.ctx, t0 = Math.max(at || 0, c.currentTime), t1 = t0 + dur, vv = vel / 127, art = n.art || 'finger', bound = n.from != null;
+    const harm = art === 'harm', f = 440 * Math.pow(2, (m - 69) / 12) * (harm ? 2 : 1);
+    const G = x => { const g = c.createGain(); g.gain.value = x; return g; };
+    const F = (type, fq, q, db) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = Math.min(16000, fq); if (q) b.Q.value = q; if (db) b.gain.value = db; return b; };
+    const nodes = [], pitched = [], pre = G(1), out = G(0);   // pitched: [parameter, its value at the written pitch]
+    out.connect(this.bus.acc);
+    // the string: a recording, the plucked-string model, or oscillators
+    let lvl = Math.pow(vv, 1.3), sharp = 1;
+    if (kind === 'moogbass') {
+      [['sawtooth', 1.003, 0.5], ['sawtooth', 0.997, 0.5], ['square', 0.5, 0.45]].forEach(([type, r, a]) => { const o = c.createOscillator(); o.type = type; o.connect(G(a)).connect(pre); pitched.push([o.frequency, f * r]); nodes.push([o, 0]); });
+      lvl *= 0.24; sharp = 0.8;
+    } else {
+      const set = kind === 'ebass' ? this.loadOrch('bass-electric') : null, src = c.createBufferSource(); let rate = harm ? 2 : 1;
+      if (set && set.state === 'ready') {
+        let best = null; set.buf.forEach((_, k) => { if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = k; });
+        src.buffer = set.buf.get(best); rate *= Math.pow(2, (m - best) / 12); lvl *= ORCH.ebass.layers[0].g || 1;
+      } else { src.buffer = this.pluck('upright', m); lvl *= 0.28; }
+      // a bound note has no new attack: it starts behind the pluck in the recording
+      src.connect(pre); pitched.push([src.playbackRate, rate]); nodes.push([src, bound ? 0.09 : 0]);
+      if (kind === 'upright') { const b = F('peaking', 98, 2, 6), d = F('peaking', 205, 1.6, 3); pre._out = d; pre.connect(b).connect(d); }
+    }
+    // the pitch over time, in semitones around the written note
+    const pts = [[t0, bound ? n.from - m : n.sl === 'in' ? -4 : 0]];
+    if (pts[0][1]) pts.push([t0 + Math.min(dur * 0.6, bound && n.con === 'hammer' ? 0.012 : 0.05 + Math.min(0.13, Math.abs(pts[0][1]) * 0.014)), 0]);
+    if (n.bend) { const a = Math.max(pts[pts.length - 1][0], t0 + dur * 0.12); pts.push([a, 0], [a + Math.min(0.35, dur * 0.45), n.bend]); }
+    if (n.sl === 'out') { const last = pts[pts.length - 1], a = Math.max(last[0], t1 - Math.min(0.28, dur * 0.45)); pts.push([a, last[1]], [t1 + 0.05, last[1] - 8]); }
+    pitched.forEach(([p, base]) => {
+      pts.forEach(([x, st], i) => { const val = base * Math.pow(2, st / 12); if (i) p.exponentialRampToValueAtTime(val, Math.max(x, pts[i - 1][0] + 0.001)); else p.setValueAtTime(val, x); });
+    });
+    if (n.vib) { const l = c.createOscillator(); l.frequency.value = 5.4; nodes.push([l, 0]); pitched.forEach(([p, base]) => { const g = G(0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(base * 0.03 * n.vib, t0 + Math.min(0.25, dur * 0.4)); l.connect(g).connect(p); }); }
+    // the playing hand: [filter at the attack, filter afterwards, seconds until then, how long it rings]
+    const H = { finger: [1100 + 3200 * vv, 1000, 0.3, 0], pick: [2600 + 5000 * vv, 1900, 0.35, 0], slap: [5200 + 5000 * vv, 2300, 0.28, 0], pop: [7000 + 5000 * vv, 3200, 0.22, 0], mute: [520 + 900 * vv, 320, 0.09, 0.24], ghost: [900, 420, 0.04, 0.07], harm: [6500, 3800, 0.5, 0] }[art];
+    const br = Math.pow(2, (n.tone || 0) * 1.6) * sharp, lp = F('lowpass', 1000, kind === 'moogbass' ? 4 : 0.8);
+    lp.frequency.setValueAtTime(Math.min(16000, Math.max(120, (bound ? H[1] * 1.3 : H[0]) * br)), t0); lp.frequency.exponentialRampToValueAtTime(Math.min(16000, Math.max(f * 1.2, H[1] * br)), t0 + H[2]);
+    let x = (pre._out || pre).connect(lp); const chain = b => { x = x.connect(b); };
+    if (art === 'slap') { chain(F('peaking', 600, 0.9, -8)); chain(F('lowshelf', 110, 0, 4)); chain(F('highshelf', 2800, 0, 6)); }
+    if (art === 'pop') { chain(F('lowshelf', 150, 0, -5)); chain(F('peaking', 2600, 0.9, 8)); }
+    if (harm) chain(F('highpass', f * 0.8, 0.7));
+    // the click of the thumb on the fret, the string snapping back, the plectrum, the dead string
+    const click = { pick: [2600, 0.18, 0.018], slap: [1700, 0.5, 0.03], pop: [3400, 0.45, 0.025], ghost: [420, 0.7, 0.05], mute: [700, 0.12, 0.02] }[art];
+    if (click && !bound) { const s = c.createBufferSource(), g = G(0); s.buffer = this.noiseBuf(); g.gain.setValueAtTime(click[1] * 0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + click[2]); s.connect(F('bandpass', click[0], 1.1)).connect(g).connect(x); nodes.push([s, Math.random() * 0.4]); }
+    if (n.drive) {
+      // an overdriven bass amp: the lows stay clean below the distortion
+      if (!this._bassCurve) { const k = 1024, cv = new Float32Array(k); for (let i = 0; i < k; i++) cv[i] = Math.tanh((i / (k - 1) * 2 - 1) * 5); this._bassCurve = cv; }
+      const mix = G(1), ws = c.createWaveShaper(); ws.curve = this._bassCurve; ws.oversample = '2x';
+      x.connect(G(1 - n.drive * 0.5)).connect(mix); x.connect(G(0.4 + n.drive * 5)).connect(ws).connect(F('lowpass', 3600, 0.7)).connect(G(0.16 + n.drive * 0.16)).connect(mix); x = mix;
+    }
+    x.connect(out);
+    const peak = lvl * gainMul * (bound ? 0.8 : 1) * ({ slap: 1.1, pop: 0.95, ghost: 0.75, mute: 1.15, harm: 0.8 }[art] || 1), end = H[3] ? Math.min(t1, t0 + H[3]) : t1;
+    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(peak, t0 + (bound ? 0.014 : 0.003));
+    if (H[3]) out.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.05), Math.max(t0 + 0.02, end));
+    out.gain.setTargetAtTime(0, Math.max(t0 + 0.02, end), n.sl === 'out' ? 0.04 : 0.02);
+    nodes.forEach(([s, offset]) => { if (s.buffer) s.start(t0, offset); else s.start(t0); s.stop(t1 + 0.3); });
+    const v = { stop: when => { const q = Math.max(when || 0, c.currentTime); holdAt(out.gain, q); out.gain.setTargetAtTime(0, q, 0.02); nodes.forEach(([s]) => { try { s.stop(q + 0.15); } catch (e) {} }); } };
+    this.auto.add(v); setTimeout(() => { this.auto.delete(v); out.disconnect(); }, (t1 - c.currentTime + 0.6) * 1000);
+    return v;
   },
   // a voice without steps: set(pitch, loudness) moves it freely while it sounds. Recorded instruments change to the
   // nearest recording on the way, everything else is built from oscillators (see SING)
@@ -2696,6 +2831,42 @@ function grooveHits(b0, b1, speed, at0) {
   const len = (b1 ? b1.time : b0.time + 0.5) - b0.time, n = b0.n || 4;
   synth._spb = len / (speed / 100);
   G(pos, n, abs).forEach(([fr, note, vel, fx]) => { if (vel > 0) synth.drum(note, vel, at0 + fr * len / (speed / 100), fx); });
+}
+
+/* bass lines: notes { i: first sixteenth, len: in sixteenths, m: pitch, v: loudness, and how it is played } – one note at a time, like on a real bass */
+const BASS_LO = 28, BASS_HI = 55;   // open E string up to G on the G string
+const BASS_ART = [['finger', 'Finger', ''], ['pick', 'Plektrum', '▾'], ['slap', 'Slap', 'S'], ['pop', 'Pop', 'P'], ['mute', 'Palm Mute', 'PM'], ['ghost', 'Ghost', '×'], ['harm', 'Flageolett', '◇']];
+const BASS_SCALES = { dur: [0, 2, 4, 5, 7, 9, 11], moll: [0, 2, 3, 5, 7, 8, 10], penta: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10] };
+const bassLine = (name, root, sound, bars, list) => ({ name, root, sound, beats: bars * 4, bar: 4, swing: 0, scale: 'all', vol: 100, notes: list.map(([i, len, m, v, o]) => ({ i, len, m, v, ...o })) });
+const BASSLINES = {
+  rock: bassLine('Achtel-Rock', 9, 'ebass', 1, [0, 2, 4, 6, 8, 10, 12, 14].map((i, k) => [i, 2, k < 6 ? 33 : k === 6 ? 31 : 32, k % 2 ? 84 : 106, { art: 'pick' }])),
+  slap: bassLine('Funk-Slap', 9, 'ebass', 1, [[0, 2, 33, 118, { art: 'slap' }], [2, 1, 33, 70, { art: 'ghost' }], [3, 1, 45, 108, { art: 'pop' }], [4, 1, 33, 64, { art: 'ghost' }], [6, 1, 33, 104, { art: 'slap' }], [7, 2, 36, 96, { con: 'hammer' }], [10, 1, 38, 104, { art: 'slap' }], [11, 2, 40, 96, { con: 'hammer' }], [13, 1, 33, 66, { art: 'ghost' }], [14, 2, 43, 110, { art: 'pop', vib: 0.4 }]]),
+  disco: bassLine('Disco-Oktaven', 9, 'ebass', 1, [0, 2, 4, 6, 8, 10, 12, 14].map((i, k) => [i, k % 2 ? 1 : 2, k % 2 ? 45 : 33, k % 2 ? 90 : 108, {}])),
+  walking: bassLine('Walking Bass', 0, 'upright', 2, [[0, 4, 36, 104, {}], [4, 3, 40, 96, {}], [7, 1, 40, 60, { art: 'ghost', off: -0.33 }], [8, 4, 43, 102, {}], [12, 4, 45, 96, {}], [16, 4, 46, 104, {}], [20, 4, 45, 96, {}], [24, 3, 43, 102, {}], [27, 1, 43, 60, { art: 'ghost', off: -0.33 }], [28, 4, 40, 96, {}]]),
+  reggae: bassLine('Reggae', 9, 'ebass', 1, [[0, 3, 33, 112, { tone: -0.6 }], [4, 2, 33, 96, { tone: -0.6 }], [6, 2, 36, 100, { tone: -0.6 }], [10, 2, 40, 104, { tone: -0.6 }], [12, 3, 38, 100, { tone: -0.6, con: 'slide' }]]),
+  sub: bassLine('Hip-Hop Synth', 9, 'moogbass', 1, [[0, 5, 33, 114, { tone: -0.5 }], [6, 2, 33, 92, { tone: -0.5 }], [10, 3, 36, 108, { tone: -0.5, con: 'slide' }], [13, 3, 31, 100, { tone: -0.5, con: 'slide' }]])
+};
+const bassPats = () => store.get('bassPats', []);
+const bassOf = v => typeof v !== 'string' ? null : v.startsWith('b:') ? bassPats().find(x => 'b:' + x.id === v) : BASSLINES[v] || null;
+// the notes that begin in beat bb: [fraction of the beat, length in beats, note, pitch it is bound to]
+function bassHits(p, bb) {
+  const N = [...p.notes].sort((a, b) => a.i - b.i), steps = p.beats * 4, sw = (p.swing || 0) / 100 / 12, pos = i => i / 4 + (i % 2 ? sw : 0), beg = n => pos(n.i) + (n.off || 0) * 0.25, out = [];
+  N.forEach((n, k) => {
+    if (Math.floor(n.i / 4) !== bb) return;
+    const nx = N[(k + 1) % N.length], pv = N[(k - 1 + N.length) % N.length], wrap = k === N.length - 1 ? p.beats : 0, gap = nx.i + (wrap ? steps : 0) - (n.i + n.len);
+    // the finger stays on the string until a bound note takes over
+    let end = nx.con && gap <= 4 ? beg(nx) + wrap : pos(n.i + n.len); if (N.length > 1) end = Math.min(end, beg(nx) + wrap);
+    out.push([beg(n) - bb, Math.max(0.06, end - beg(n)), n, n.con && pv !== n ? pv.m : null]);
+  });
+  return out;
+}
+function bassPlay(p, n, from, at, dur) { return synth.bass(p.sound, n.m, n.v, at, dur, from === null ? n : { ...n, from }, (p.vol ?? 100) / 100); }
+function bassBeat(b0, b1, speed, at0) {
+  // the bass line for the beat that starts at b0, counted from the first bar of the song like the drums
+  const p = bassOf(settings.bass); if (!p || !p.notes.length || !song || !synth.ctx) return;
+  const abs = Math.max(0, song.beats.indexOf(b0) - Math.max(0, song.beats.findIndex(b => b.bar)));
+  const spb = ((b1 ? b1.time : b0.time + 0.5) - b0.time) / (speed / 100);
+  bassHits(p, abs % p.beats).forEach(([fr, len, n, from]) => bassPlay(p, n, from, at0 + fr * spb, len * spb));
 }
 
 /* ---------- MIDI file parser ---------- */
@@ -4112,6 +4283,7 @@ function advance(dt) {
   if (((rec && rec.overdub && settings.metroClick === 'on') || (song.jam && playing && !rec)) && synth.ctx && hi > lo) { let pos = 0; const B = song.beats; for (let i = 0; i < B.length; i++) { const b = B[i]; pos = b.bar ? 0 : pos + 1; if (b.time >= lo && b.time < hi) { const spb = (B[i + 1] ? B[i + 1].time - b.time : 0.5) / sp; metroBeat(audioAt(b.time) + 0.005, pos, b.n || 4, spb, false); } if (b.time >= hi) break; } }
   // drum groove: when a beat starts, schedule its hits
   if (grooveOf(settings.drums) && !waitish() && synth.ctx && hi > lo) { const B = song.beats; for (let i = lb(B, lo, 'time'); i < B.length && B[i].time < hi; i++) if (B[i].time >= lo) grooveHits(B[i], B[i + 1], settings.speed, audioAt(B[i].time)); }
+  if (bassOf(settings.bass) && !waitish() && synth.ctx && hi > lo) { const B = song.beats; for (let i = lb(B, lo, 'time'); i < B.length && B[i].time < hi; i++) if (B[i].time >= lo) bassBeat(B[i], B[i + 1], settings.speed, audioAt(B[i].time)); }
   // auto-played notes: the sound is planned a little ahead on the audio clock, so a slow frame never makes it stutter;
   // in the waiting modes the song may stop at any note, so there it plays right when it is reached
   if (audIdx < autoIdx) audIdx = autoIdx;
@@ -4326,6 +4498,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyC' && fx.m !== null) { e.preventDefault(); fxCopy(); return; }
     if (e.code === 'KeyV' && fx.m !== null && fx.clip) { e.preventDefault(); $('#fxPaste').click(); return; }
   }
+  if (!$('#bpVeil').hidden) { bassKey(e); return; }
   if (edit.on && !e.target.closest('input, select, textarea') && editKey(e)) { e.preventDefault(); return; }
   if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (!$('#dpVeil').hidden) { if (e.code === 'Escape') dpClose(); else if (e.code === 'Space') { e.preventDefault(); $('#dpPlay').click(); } return; }
@@ -5967,6 +6140,245 @@ $('#dpDel').onclick = () => {
   delete b.dataset.armed; b.textContent = 'Pattern löschen';
   store.set('drumPats', drumPats().filter(x => x.id !== dp.id)); settings.drums = 'file'; saveSettings(); $('#drumSel').value = 'file'; dpClose();
 };
+/* ---------- bass pattern editor ---------- */
+const bed = { id: null, sel: null, clip: null, timer: 0, a0: 0, next: 0, drag: null };
+const clone = x => JSON.parse(JSON.stringify(x));
+function bassGet() { return bassPats().find(x => x.id === bed.id); }
+function bassPut(p) { const list = bassPats(), i = list.findIndex(x => x.id === p.id); if (i < 0) list.push(p); else list[i] = p; store.set('bassPats', list); }
+function bassNew() {
+  return { ...bassLine('Mein Bass ' + (bassPats().length + 1), 0, 'ebass', 1, [[0, 3, 36, 108, {}], [4, 1, 36, 60, { art: 'ghost' }], [6, 2, 36, 96, {}], [8, 3, 31, 104, {}], [12, 2, 34, 96, {}], [14, 2, 35, 96, { con: 'hammer' }]]), id: Date.now().toString(36) };
+}
+function bassOpen(id) {
+  let p = id ? bassPats().find(x => x.id === id) : null;
+  if (!p) { p = bassNew(); bassPut(p); }
+  bed.id = p.id; bed.sel = null; settings.bass = 'b:' + p.id; saveSettings(); renderBassList(); syncInst();
+  document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
+  if (document.activeElement) document.activeElement.blur();
+  if (playing) setPlaying(false);
+  $('#bpVeil').hidden = false; $('#bpName').value = p.name;
+  $('#bpBpm').value = song && song.beats.length > 1 ? Math.max(40, Math.min(220, Math.round(60 / (song.beats[1].time - song.beats[0].time)))) : 100;
+  if (synth.ensure() && p.sound === 'ebass') synth.loadOrch('bass-electric');
+  bassRender();
+  // the notes sit low, so the view starts at the lowest one
+  const g = $('#bpGrid'), low = g.querySelector(`.bp-row[data-m="${Math.min(...p.notes.map(n => n.m), BASS_HI)}"]`);
+  if (low) g.scrollTop = low.offsetTop - g.offsetTop - g.clientHeight + 90;
+}
+function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; renderBassList(); syncInst(); }
+// keep the line playable: sorted, inside the pattern, and one note at a time (a note ends where the next one begins)
+function bassFix(p) {
+  const steps = p.beats * 4; p.notes = p.notes.filter(n => n.i < steps).sort((a, b) => a.i - b.i);
+  p.notes.forEach((n, k) => { const nx = p.notes[k + 1]; n.len = Math.max(1, Math.min(n.len, (nx ? nx.i : steps) - n.i)); });
+}
+function bassRender() {
+  const p = bassGet(); if (!p) return;
+  const steps = p.beats * 4, el = $('#bpGrid'), sc = BASS_SCALES[p.scale], used = new Set(p.notes.map(n => n.m)); el.style.setProperty('--steps', steps);
+  document.querySelectorAll('#bpSig button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bpBeats === p.bar));
+  document.querySelectorAll('#bpLen button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bpBars === p.beats / p.bar));
+  $('#bpRoot').innerHTML = ROOTS().map((r, i) => `<option value="${i}">${r}</option>`).join(''); $('#bpRoot').value = p.root;
+  $('#bpScale').value = p.scale; $('#bpSound').value = p.sound;
+  $('#bpSwing').value = p.swing || 0; $('#bpSwingV').textContent = (p.swing || 0) + ' %'; $('#bpVol').value = p.vol ?? 100; $('#bpVolV').textContent = (p.vol ?? 100) + ' %';
+  const STR = { 28: 'E-Saite', 33: 'A-Saite', 38: 'D-Saite', 43: 'G-Saite' };
+  let h = '';
+  for (let m = BASS_HI; m >= BASS_LO; m--) {
+    const deg = (m - p.root + 120) % 12; if (sc && !sc.includes(deg) && !used.has(m)) continue;
+    h += `<div class="bp-row${deg ? '' : ' root'}${[1, 3, 6, 8, 10].includes(m % 12) ? ' dark' : ''}" data-m="${m}"><span data-try="${m}" title="Anhören">${noteName(m, true)}<small>${STR[m] || ''}</small></span>`
+      + Array.from({ length: steps }, (_, i) => `<button type="button" tabindex="-1" class="bc${i % 4 ? '' : ' beat'}${i && i % (p.bar * 4) === 0 ? ' bar' : ''}" style="grid-column:${i + 2}" data-m="${m}" data-i="${i}" aria-label="${noteName(m, true)}, Schlag ${Math.floor(i / 4) + 1}, Sechzehntel ${i % 4 + 1}"></button>`).join('') + '</div>';
+  }
+  el.innerHTML = h; bassNotes(p);
+}
+function bassNotes(p) {
+  const el = $('#bpGrid'); el.querySelectorAll('.bn').forEach(x => x.remove());
+  p.notes.forEach(n => {
+    const row = el.querySelector(`.bp-row[data-m="${n.m}"]`); if (!row) return;
+    const art = BASS_ART.find(a => a[0] === (n.art || 'finger')), prev = p.notes[(p.notes.indexOf(n) - 1 + p.notes.length) % p.notes.length];
+    const sign = (n.con === 'slide' ? '⟋' : n.con === 'hammer' ? (prev.m > n.m ? 'p' : 'h') : '') + (n.sl === 'in' ? '↗' : '') + art[2] + (n.bend ? '⤴' : '') + (n.vib ? '~' : '') + (n.sl === 'out' ? '↘' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bn' + (n.off || n.tone || n.drive ? ' fx' : '') + (bed.sel === n.i ? ' sel' : '');
+    b.dataset.n = n.i; b.dataset.art = art[0]; b.style.gridColumn = `${n.i + 2} / span ${n.len}`; b.style.setProperty('--a', (n.v / 127).toFixed(2));
+    b.setAttribute('aria-label', `${noteName(n.m, true)}, ${art[1]}, Schlag ${Math.floor(n.i / 4) + 1}, Länge ${n.len} Sechzehntel`);
+    b.textContent = sign; b.insertAdjacentHTML('beforeend', '<i class="rz"></i>'); row.appendChild(b);
+  });
+}
+const bassSpb = () => 60 / Math.max(40, Math.min(220, +$('#bpBpm').value || 100));
+// play one note the way it sounds in the line, together with the note it is bound to
+function bassTry(p, n) {
+  if (!n || bed.timer || !synth.ensure()) return;
+  const spb = bassSpb(), hit = i => bassHits(p, Math.floor(i / 4)).find(x => x[2].i === i), h = hit(n.i); if (!h) return;
+  synth.stopAuto(); let at = synth.ctx.currentTime + 0.03;
+  if (h[3] !== null) { const k = p.notes.findIndex(x => x.i === n.i), pv = p.notes[(k - 1 + p.notes.length) % p.notes.length], d = Math.min(0.35, hit(pv.i)[1] * spb); bassPlay(p, pv, null, at, d); at += d; }
+  bassPlay(p, n, h[3], at, h[1] * spb);
+}
+function bassChange(fn, redraw) { const p = bassGet(); if (!p) return; fn(p); bassFix(p); bassPut(p); if (redraw) bassRender(); else bassNotes(p); return p; }
+const bassSel = p => p && bed.sel !== null ? p.notes.find(n => n.i === bed.sel) : null;
+$('#bpGrid').onclick = e => {
+  const tr = e.target.closest('[data-try]'), note = e.target.closest('.bn');
+  if (tr) { const p = bassGet(); synth.stopAuto(); bassPlay(p, { m: +tr.dataset.try, v: 100 }, null, 0, 0.6); return; }
+  if (note) { if (e.detail === 0) bxOpen(+note.dataset.n); return; }   // from the keyboard; the pointer is handled below
+  const b = e.target.closest('.bc'); if (!b) return;
+  const m = +b.dataset.m, i = +b.dataset.i, how = e.shiftKey && bed.clip ? clone(bed.clip) : { len: 2, v: 100 };
+  bxClose(); bed.sel = i;
+  const p = bassChange(q => {
+    // a note put into a longer one cuts it off there
+    const on = q.notes.find(n => n.i < i && n.i + n.len > i); if (on) on.len = i - on.i;
+    q.notes = q.notes.filter(n => n.i !== i); q.notes.push({ ...how, i, m });
+  });
+  bassTry(p, bassSel(p));
+};
+// dragging a note moves it in time and pitch, its right edge changes the length; a tap opens it
+$('#bpGrid').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.bn'); if (!b || e.button) return;
+  const p = bassGet(), n = p.notes.find(x => x.i === +b.dataset.n); if (!n) return;
+  const cell = bassCell(e); bed.drag = { p, n0: clone(n), size: !!e.target.closest('.rz'), grab: cell ? cell.i - n.i : 0, x: e.clientX, y: e.clientY, moved: false, m: n.m };
+  $('#bpGrid').setPointerCapture(e.pointerId);
+});
+function bassCell(e) { const c = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('bc')); return c ? { m: +c.dataset.m, i: +c.dataset.i } : null; }
+$('#bpGrid').addEventListener('pointermove', e => {
+  const d = bed.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
+  if (!d.moved) { d.moved = true; bxClose(); }
+  const c = bassCell(e); if (!c) return;
+  // always from the line as it was, so notes that are only passed over stay as they are
+  const p = clone(d.p), n = p.notes.find(x => x.i === d.n0.i);
+  if (d.size) { n.len = Math.max(1, c.i - n.i + 1); p.notes = p.notes.filter(x => x === n || x.i < n.i || x.i >= n.i + n.len); }
+  else { const i = Math.max(0, Math.min(p.beats * 4 - 1, c.i - d.grab)); p.notes = p.notes.filter(x => x === n || x.i !== i); n.i = i; n.m = c.m; const on = p.notes.find(x => x !== n && x.i < i && x.i + x.len > i); if (on) on.len = i - on.i; }
+  bassFix(p); d.now = p; bed.sel = n.i; bassNotes(p);
+  if (!d.size && n.m !== d.m) { d.m = n.m; bassTry(p, n); }
+});
+$('#bpGrid').addEventListener('pointerup', () => { const d = bed.drag; bed.drag = null; if (!d) return; if (!d.moved) { bxOpen(d.n0.i); return; } if (d.now) bassPut(d.now); });
+$('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { bed.sel = null; bassRender(); } });
+/* how one note is played */
+$('#bxArt').innerHTML = BASS_ART.map(([k, nm]) => `<button type="button" data-art="${k}">${nm}</button>`).join('');
+function bxOpen(i) {
+  const p = bassGet(); bed.sel = i; const n = bassSel(p); if (!n) return; bassNotes(p);
+  const box = $('#bpFx'), card = box.parentElement.getBoundingClientRect(), r = $(`#bpGrid .bn[data-n="${i}"]`).getBoundingClientRect();
+  box.hidden = false; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+  // beside the note, so that the note itself stays in view
+  const bw = box.offsetWidth, bh = box.offsetHeight; let left = r.right - card.left + 12; if (left + bw > card.width - 8) left = r.left - card.left - bw - 12;
+  left = Math.max(8, Math.min(card.width - bw - 8, left)); const top = Math.max(8, Math.min(card.height - bh - 8, r.top - card.top - bh / 2));
+  box.style.left = left + 'px'; box.style.top = top + 'px';
+  box.style.setProperty('--ox', (r.left - card.left + r.width / 2 - left) + 'px'); box.style.setProperty('--oy', (r.top - card.top + r.height / 2 - top) + 'px');
+  bxSync(); bassTry(p, n);
+}
+function bxClose() { $('#bpFx').hidden = true; bed.sel = null; document.querySelectorAll('#bpGrid .sel').forEach(x => x.classList.remove('sel')); }
+function bxSync() {
+  const p = bassGet(), n = bassSel(p); if (!n) return;
+  const put = (id, v, txt) => { $('#bx' + id).value = v; $('#bx' + id + 'o').textContent = txt; }, sgn = v => (v > 0 ? '+' : '') + v;
+  $('#bpFxTitle').textContent = noteName(n.m, true) + ' · Schlag ' + (Math.floor(n.i / 4) + 1) + (n.i % 4 ? '.' + (n.i % 4 + 1) : '');
+  document.querySelectorAll('#bxArt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.art === (n.art || 'finger')));
+  document.querySelectorAll('#bxCon button').forEach(b => b.setAttribute('aria-pressed', b.dataset.con === (n.con || '')));
+  document.querySelectorAll('#bxSl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sl === n.sl));
+  const nx = p.notes[p.notes.indexOf(n) + 1]; $('#bxLen').max = (nx ? nx.i : p.beats * 4) - n.i; put('Len', n.len, n.len + '/16');
+  put('V', n.v, Math.round(n.v / 1.27) + ' %'); const off = Math.round((n.off || 0) * 100); put('Off', off, sgn(off) + ' %');
+  put('Bend', n.bend || 0, sgn(String(n.bend || 0).replace('.', ',')) + ' HT'); if (n.bend) $('#bxBendo').textContent = '+' + String(n.bend).replace('.', ',') + ' HT';
+  put('Vib', Math.round((n.vib || 0) * 100), Math.round((n.vib || 0) * 100) + ' %');
+  const to = Math.round((n.tone || 0) * 100); put('Tone', to, to ? (to > 0 ? 'hell ' : 'dunkel ') + Math.abs(to) : 'neutral'); put('Drive', Math.round((n.drive || 0) * 100), Math.round((n.drive || 0) * 100) + ' %');
+  $('#bxPaste').disabled = !bed.clip;
+}
+// neutral values are not stored, so a plain note stays plain
+function bxSet(ch, hear) { const p = bassChange(q => { const n = bassSel(q); if (!n) return; Object.assign(n, ch); for (const k of ['con', 'sl', 'off', 'bend', 'vib', 'tone', 'drive']) if (!n[k]) delete n[k]; if (n.art === 'finger') delete n.art; }); bxSync(); if (hear) bassTry(p, bassSel(p)); }
+$('#bxArt').onclick = e => { const b = e.target.closest('button'); if (b) bxSet({ art: b.dataset.art }, true); };
+$('#bxCon').onclick = e => { const b = e.target.closest('button'); if (b) bxSet(b.dataset.con && (bassSel(bassGet()) || {}).sl === 'in' ? { con: b.dataset.con, sl: '' } : { con: b.dataset.con }, true); };
+$('#bxSl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = bassSel(bassGet()), sl = n.sl === b.dataset.sl ? '' : b.dataset.sl; bxSet(sl === 'in' ? { sl, con: '' } : { sl }, true); };
+[['Len', v => ({ len: v })], ['V', v => ({ v })], ['Off', v => ({ off: v / 100 })], ['Bend', v => ({ bend: v })], ['Vib', v => ({ vib: v / 100 })], ['Tone', v => ({ tone: v / 100 })], ['Drive', v => ({ drive: v / 100 })]].forEach(([id, f]) => {
+  $('#bx' + id).oninput = e => bxSet(f(+e.target.value)); $('#bx' + id).onchange = () => { const p = bassGet(); bassTry(p, bassSel(p)); };
+});
+function bxCopy() { const n = bassSel(bassGet()); if (!n) return; bed.clip = clone(n); bassClip(); bxSync(); }
+function bassClip() { const el = $('#bpClip'); el.hidden = !bed.clip; if (bed.clip) el.innerHTML = 'Kopiert: ' + BASS_ART.find(a => a[0] === (bed.clip.art || 'finger'))[1] + ' mit Spielweise · Shift+Klick auf ein Feld setzt den Ton dort ein<button type="button" id="bpClipX" aria-label="Kopie verwerfen">✕</button>'; }
+function bxPaste() { const c = bed.clip; if (!c) return; const { i, m, len, ...how } = clone(c); bxSet({ art: 'finger', con: '', sl: '', off: 0, bend: 0, vib: 0, tone: 0, drive: 0, ...how }, true); }
+function bxDel() { const i = bed.sel; if (i === null) return; bassChange(q => { q.notes = q.notes.filter(n => n.i !== i); }); bxClose(); }
+$('#bxCopy').onclick = bxCopy; $('#bxPaste').onclick = bxPaste; $('#bxDel').onclick = bxDel;
+$('#bpClip').onclick = e => { if (e.target.id === 'bpClipX') { bed.clip = null; bassClip(); } };
+$('#bxTry').onclick = () => { const p = bassGet(); bassTry(p, bassSel(p)); };
+$('#bxDone').onclick = bxClose; $('#bpFxClose').onclick = bxClose;
+function bassKey(e) {
+  const typing = e.target.closest('input:not([type=range]):not([type=checkbox]), select, textarea'); if (typing) { if (e.code === 'Escape') e.target.blur(); return; }
+  if (e.ctrlKey || e.metaKey) { if (bed.sel === null) return; if (e.code === 'KeyC') { e.preventDefault(); bxCopy(); } else if (e.code === 'KeyV' && bed.clip) { e.preventDefault(); bxPaste(); } return; }
+  if (e.altKey) return;
+  if (e.code === 'Escape') { if (bed.sel !== null) bxClose(); else bassClose(); return; }
+  if (e.code === 'Space') { e.preventDefault(); $('#bpPlay').click(); return; }
+  if (bed.sel === null || e.target.closest('input')) return;
+  if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); bxDel(); return; }
+  const dx = { ArrowLeft: -1, ArrowRight: 1 }[e.code] || 0, dy = { ArrowUp: 1, ArrowDown: -1 }[e.code] || 0; if (!dx && !dy) return;
+  e.preventDefault(); const p0 = bassGet(), n0 = bassSel(p0); if (!n0) return;
+  if (dx && e.shiftKey) { bxSet({ len: Math.max(1, n0.len + dx) }, true); return; }
+  const rows = [...document.querySelectorAll('#bpGrid .bp-row')].map(r => +r.dataset.m), m = rows[rows.indexOf(n0.m) - dy], i = n0.i + dx;
+  // at the edge, or on the step of another note, it stays where it is
+  if (m === undefined || i < 0 || i >= p0.beats * 4 || (dx && p0.notes.some(n => n !== n0 && n.i === i))) return;
+  const p = bassChange(q => { const n = bassSel(q); n.i = i; n.m = m; const on = q.notes.find(x => x !== n && x.i < i && x.i + x.len > i); if (on) on.len = i - on.i; bed.sel = i; });
+  bxSync(); bassTry(p, bassSel(p));
+}
+/* the pattern as a whole */
+$('#bpName').oninput = e => bassChange(p => { p.name = e.target.value.trim() || 'Bass'; });
+$('#bpSwing').oninput = e => { bassChange(p => { p.swing = +e.target.value; }); $('#bpSwingV').textContent = e.target.value + ' %'; };
+$('#bpVol').oninput = e => { bassChange(p => { p.vol = +e.target.value; }); $('#bpVolV').textContent = e.target.value + ' %'; };
+$('#bpSound').onchange = e => { const p = bassChange(q => { q.sound = e.target.value; }); if (p.notes.length) bassTry(p, p.notes[0]); };
+$('#bpScale').onchange = e => { bxClose(); bassChange(p => { p.scale = e.target.value; }, true); };
+$('#bpRoot').onchange = e => {
+  bxClose(); bassChange(p => {
+    // the shortest way to the new root; whatever leaves the fingerboard moves by an octave
+    const to = +e.target.value, ms = p.notes.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms); let d = (to - p.root + 18) % 12 - 6;
+    if (lo + d < BASS_LO && hi + d + 12 <= BASS_HI) d += 12; else if (hi + d > BASS_HI && lo + d - 12 >= BASS_LO) d -= 12;
+    p.root = to; p.notes.forEach(n => { n.m += d; while (n.m < BASS_LO) n.m += 12; while (n.m > BASS_HI) n.m -= 12; });
+  }, true);
+};
+function bassResize(bar, bars) {
+  bxClose(); bassChange(p => {
+    // more bars repeat what is there; a new time signature keeps each bar and cuts or fills its end
+    const old = p.beats / p.bar, ob = p.bar * 4, nb = bar * 4, out = [];
+    for (let b = 0; b < bars; b++) p.notes.filter(n => Math.floor(n.i / ob) === b % old && n.i % ob < nb).forEach(n => out.push({ ...n, i: b * nb + n.i % ob }));
+    p.notes = out; p.bar = bar; p.beats = bar * bars;
+  }, true);
+}
+$('#bpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = bassGet(); bassResize(+b.dataset.bpBeats, p.beats / p.bar); };
+$('#bpLen').onclick = e => { const b = e.target.closest('button'); if (b) bassResize(bassGet().bar, +b.dataset.bpBars); };
+function bassStop() { clearInterval(bed.timer); if (bed.timer) synth.stopAuto(); bed.timer = 0; $('#bpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); }
+$('#bpPlay').onclick = () => {
+  if (bed.timer) { bassStop(); return; }
+  if (!synth.ensure()) return;
+  const c = synth.ctx; synth.stopAuto(); bed.a0 = c.currentTime + 0.1; bed.next = 0; $('#bpPlay').textContent = '■ Stopp';
+  let shown = -1;
+  bed.timer = setInterval(() => {
+    const p = bassGet(); if (!p) { bassStop(); return; }
+    const spb = bassSpb(), steps = p.beats * 4;
+    while (bed.a0 + bed.next * spb < c.currentTime + 0.2) {
+      const t0 = bed.a0 + bed.next * spb, k = bed.next++;
+      bassHits(p, k % p.beats).forEach(([fr, len, n, from]) => bassPlay(p, n, from, t0 + fr * spb, len * spb));
+      if ($('#bpDrums').checked) { synth._spb = spb; (grooveOf(settings.drums) || GROOVES[p.bar === 3 ? 'waltz' : 'pop'])(k % p.bar, p.bar, k).forEach(([fr, m, v, f]) => { if (v > 0) synth.drum(m, v, t0 + fr * spb, f); }); }
+    }
+    const cur = Math.floor((c.currentTime - bed.a0) / spb * 4) % steps;
+    if (cur !== shown && cur >= 0) { shown = cur; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); document.querySelectorAll(`#bpGrid .bc[data-i="${cur}"]`).forEach(x => x.classList.add('now')); }
+  }, 25);
+};
+$('#bpBpm').onchange = () => { if (bed.timer) { bassStop(); $('#bpPlay').click(); } };
+$('#bpDone').onclick = bassClose; $('#bpClose').onclick = bassClose;
+$('#bpVeil').addEventListener('pointerdown', e => { if (e.target === $('#bpVeil')) bassClose(); });
+function bassCopyOf(p, name) { const q = clone(p); q.id = Date.now().toString(36); q.name = name.slice(0, 24); bassPut(q); bxClose(); bassStop(); bassOpen(q.id); }
+$('#bpCopy').onclick = () => { const p = bassGet(); if (p) bassCopyOf(p, p.name + ' (Kopie)'); };
+$('#bpDel').onclick = () => {
+  const b = $('#bpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Pattern löschen'; }, 3000); return; }
+  delete b.dataset.armed; b.textContent = 'Pattern löschen';
+  store.set('bassPats', bassPats().filter(x => x.id !== bed.id)); settings.bass = 'off'; saveSettings(); bassClose();
+};
+/* the bass lines in the rhythm menu */
+function renderBassList() {
+  const own = bassPats(), row = (v, p, ti) => `<button type="button" data-bass="${v}" aria-pressed="${settings.bass === v}"${ti ? ` class="own" title="${ti}"` : ''}><span>${esc(p.name)}</span><i>${p.bar ? p.bar + '/4' : ''}</i></button>`;
+  $('#bassChips').innerHTML = row('off', { name: 'Aus' }) + '<h5>Basslinien</h5>' + Object.entries(BASSLINES).map(([k, p]) => row(k, p)).join('')
+    + (own.length ? '<h5>Eigene Basslinien</h5>' + own.map(p => row('b:' + p.id, p, 'Eigene Basslinie (nochmal klicken zum Bearbeiten)')).join('') : '')
+    + '<button type="button" class="dp-new" data-bpnew="1" title="Eine eigene Basslinie bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h28M2 10h28M2 15h28M2 20h28" opacity=".45"/><rect x="4" y="17.5" width="8" height="5" rx="2" fill="currentColor"/><rect x="14" y="12.5" width="5" height="5" rx="2" fill="currentColor"/><rect x="21" y="7.5" width="8" height="5" rx="2" fill="currentColor"/></svg><span>Eigene Basslinie</span></button>';
+}
+$('#bassChips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.bpnew) { bassOpen(null); return; }
+  const v = b.dataset.bass;
+  if (v !== 'off' && settings.bass === v) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else bassCopyOf(BASSLINES[v], 'Mein ' + BASSLINES[v].name); return; }
+  settings.bass = v; saveSettings(); syncInst(); synth.stopAuto();
+  const p = bassOf(v); if (p && p.sound === 'ebass' && synth.ensure()) synth.loadOrch('bass-electric');
+  if (song && song.jam && settings.mode === 'free') { const go = !!p || !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
+};
+$('#rhyTab').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#rhyTab button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.rhy-panel [data-rtab]').forEach(x => { x.hidden = x.dataset.rtab !== b.dataset.rt; });
+};
 // every built-in groove is a 4/4 pattern except the waltz; own patterns have the bar they were built in
 const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (v === 'waltz') return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
 function renderDrumLists() {
@@ -5983,7 +6395,7 @@ function renderDrumLists() {
   if (own.length) { const g = document.createElement('optgroup'); g.label = 'Eigene Pattern'; g.dataset.own = 1; own.forEach(p => { const o = document.createElement('option'); o.value = 'p:' + p.id; o.textContent = p.name; g.appendChild(o); }); sel.appendChild(g); }
   sel.value = settings.drums; if (sel.value !== settings.drums) { settings.drums = 'file'; sel.value = 'file'; }
 }
-renderDrumLists();
+renderDrumLists(); renderBassList();
 function syncInst() {
   const cur = INSTS.find(i => i[0] === settings.sound) || INSTS[0];
   $('#instBtn').innerHTML = cur[2]; $('#instLbl').innerHTML = cur[1].replace('&shy;', '').split(' ')[0];
@@ -5991,6 +6403,7 @@ function syncInst() {
   if ($('#mInst')) $('#mInst').textContent = instName(settings.sound);
   document.querySelectorAll('#instGrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === settings.sound));
   document.querySelectorAll('#drumChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.drum === settings.drums));
+  document.querySelectorAll('#bassChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bass === settings.bass));
   document.querySelectorAll('#kitChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kit === settings.drumKit)); kitNote(); if (typeof syncBand === 'function') syncBand();
   if (typeof syncRhythm === 'function' && $('#rhyCtl')) syncRhythm();
 }
@@ -6021,7 +6434,7 @@ $('#drumChips').onclick = e => {
   // free play follows the rhythm's time signature (a waltz is in 3/4)
   const sig = rhySig(b.dataset.drum);
   if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
-  if (song && song.jam && settings.mode === 'free') { const go = !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
+  if (song && song.jam && settings.mode === 'free') { const go = !['off', 'file'].includes(settings.drums) || !!bassOf(settings.bass); if (go !== playing) togglePlay(); }
 };
 // the instrument button shows the whole orchestra on the stage; a click on an instrument picks it
 function bandPick(on) {
@@ -6032,10 +6445,10 @@ $('#instBtn').onclick = () => bandPick(!document.body.classList.contains('pick')
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pick')) bandPick(false); });
 popToggle('#rhyCtl', '#rhyBtn');
 function syncRhythm() {
-  const v = settings.drums, d = DRUMS.find(x => x[0] === v), own = patOf(v), on = v !== 'off' && v !== 'file';
-  $('#rhyCtl').classList.toggle('on', on);
-  $('#rhyLbl').innerHTML = on ? (own ? esc(own.name) : d ? d[1] : 'Rhythmus') : 'Rhythmus';
-  $('#rhyBtn').title = 'Rhythmus zur Begleitung: ' + (own ? own.name : d ? d[1].replace('&amp;', '&') : v);
+  const v = settings.drums, d = DRUMS.find(x => x[0] === v), own = patOf(v), on = v !== 'off' && v !== 'file', bass = bassOf(settings.bass);
+  $('#rhyCtl').classList.toggle('on', on || !!bass);
+  $('#rhyLbl').innerHTML = on ? (own ? esc(own.name) : d ? d[1] : 'Rhythmus') : bass ? esc(bass.name) : 'Rhythmus';
+  $('#rhyBtn').title = 'Rhythmus zur Begleitung: ' + (own ? own.name : d ? d[1].replace('&amp;', '&') : v) + (bass ? ' · Bass: ' + bass.name : '');
 }
 /* fullscreen */
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
