@@ -1017,7 +1017,7 @@ header.bar.hide2 { display: none !important; }
           <div class="rf m-show"><h4>Anzeige</h4><span class="seg" id="rShowSeg"><button data-metro-show="swing" title="Das Pendel schwingt im Takt">Pendel</button><button data-metro-show="light" title="Bei jedem Schlag leuchtet das Metronom kurz auf">Lichtimpuls</button></span></div></div>
         <p class="note">Das Metronom läuft beim Aufnehmen und beim freien Spielen mit ▶. Takt und Tempo gelten fürs freie Spielen und für neue Stücke.</p>
         <div class="rhy-top"><h4>Begleitung</h4><span class="seg" id="rhyTab"><button type="button" data-rt="drums" aria-pressed="true">Schlagzeug</button><button type="button" data-rt="bass" aria-pressed="false">Bass</button></span></div>
-        <div data-rtab="drums"><div class="drum-chips" id="drumChips"></div><p class="note">Der Rhythmus folgt Takt und Tempo des Liedes. Den Schlagzeug-Klang wählst du bei den Instrumenten.</p></div>
+        <div data-rtab="drums"><div class="drum-chips" id="drumChips"></div><p class="note">Der Rhythmus folgt Takt und Tempo des Liedes. Den Schlagzeug-Klang wählst du bei den Instrumenten. Nochmal auf einen gewählten Rhythmus klicken öffnet ihn im Editor, einen fertigen als Kopie.</p></div>
         <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Der Bass spielt mit dem Schlagzeug zusammen und folgt Takt und Tempo. Nochmal auf eine gewählte Basslinie klicken öffnet sie im Editor.</p></div></div>
     </div>
     <div class="tempo-ctl" title="Tempo des Liedes (↑ ↓)"><span class="k-lbl">Tempo</span><button class="t-step" id="speedDown" aria-label="Langsamer">−</button><span class="t-track"><input type="range" id="speed" min="25" max="110" step="5" value="100" aria-label="Tempo des Liedes in Prozent"><span class="t-thumb" id="speedPct" aria-hidden="true">100</span></span><button class="t-step" id="speedUp" aria-label="Schneller">+</button></div>
@@ -5992,6 +5992,19 @@ function dpNew() {
   [0, 8].forEach(i => steps[36][i] = 127); [4, 12].forEach(i => steps[38][i] = 100); for (let i = 0; i < 16; i += 2) steps[42][i] = i % 4 ? 60 : 100;
   return { id: Date.now().toString(36), name: 'Mein Pattern ' + n, beats: 4, steps, rows: DP_ROWS.map(r => r[0]), swing: 0 };
 }
+// a built-in groove as a pattern of its own: every hit goes to the nearest sixteenth and keeps its exact time as a timing shift
+function dpFromGroove(k) {
+  const G = GROOVES[k], bar = k === 'waltz' ? 3 : 4, d = DRUMS.find(x => x[0] === k), steps = {};
+  const row = m => steps[m] || (steps[m] = new Array(bar * 4).fill(0)); DP_ROWS.forEach(([m]) => row(m));
+  for (let b = 0; b < bar; b++) G(b, bar, b).forEach(([fr, m, v]) => {
+    if (!v) return;
+    const i = Math.min(bar * 4 - 1, b * 4 + Math.round(fr * 4 + 1e-6)), off = Math.round((b * 4 + fr * 4 - i) * 1000) / 1000;
+    // in a fast roll two strokes share a sixteenth: the second one goes to the closed pedal hi-hat, which sounds almost the same
+    const r = hv(row(m)[i]) && m === 42 ? row(44) : row(m); r[i] = off ? { v, off } : v;
+  });
+  const order = m => DRUM_SOUNDS.findIndex(x => x[0] === m);
+  return { id: Date.now().toString(36), name: ('Mein ' + (d ? d[1].replace('&amp;', '&') : k)).slice(0, 24), beats: bar, bar, steps, rows: Object.keys(steps).map(Number).sort((a, b) => order(a) - order(b)), swing: 0 };
+}
 function dpOpen(id) {
   let p = id ? drumPats().find(x => x.id === id) : null;
   if (!p) { p = dpNew(); dpPut(p); }
@@ -6430,6 +6443,7 @@ $('#drumChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.dpnew) { dpOpen(null); return; }
   if (b.dataset.drum.startsWith('p:') && settings.drums === b.dataset.drum) { dpOpen(b.dataset.drum.slice(2)); return; }
+  if (GROOVES[b.dataset.drum] && settings.drums === b.dataset.drum) { const p = dpFromGroove(b.dataset.drum); dpPut(p); dpOpen(p.id); return; }
   const s = $('#drumSel'); s.value = b.dataset.drum; s.dispatchEvent(new Event('change')); syncInst();
   // free play follows the rhythm's time signature (a waltz is in 3/4)
   const sig = rhySig(b.dataset.drum);
