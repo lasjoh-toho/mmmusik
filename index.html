@@ -4729,7 +4729,7 @@ function blankSong() {
   // an empty piece in the metronome's tempo and time, ready for its first track
   const [n, d] = settings.metroSig.split('/').map(Number), spb = 60 / settings.metroBpm, beats = [];
   for (let i = 0; i <= n * 16; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d });
-  const s = makeSongFinal(recName(), [], beats, 0, {}); s.metro = true; s.blank = { bpm: settings.metroBpm, sig: [n, d] }; s.source = 'Neue Aufnahme';
+  const s = makeSongFinal(recName(), [], beats, 0, {}); s.metro = true; s.blank = { bpm: settings.metroBpm, sig: [n, d] }; s.source = 'Neue Aufnahme'; s.sound = settings.sound;   // you go on with the instrument in your hand
   loadSong(s);
 }
 // free play: no song, just an endless empty bar line, so a rhythm can run on its own
