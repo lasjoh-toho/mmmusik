@@ -826,7 +826,8 @@ body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
 .cam-msg small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .cam-msg a { color: var(--gold); }
 .kw-ico { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from -15deg, #ff6b7a, #ffb454, #ffe066, #7ddc84, #4fd1c5, #5aa9ff, #a78bfa, #ff6b7a); -webkit-mask: radial-gradient(circle, transparent 28%, #000 32%); mask: radial-gradient(circle, transparent 28%, #000 32%); }
-.key-wheel { position: absolute; left: 14px; z-index: 11; box-sizing: border-box; padding: 8px; border-radius: 24px; border: 1px solid rgba(190,220,255,.28); background: rgba(12,16,28,.94); box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+.key-wheel { position: absolute; left: 14px; z-index: 11; box-sizing: border-box; padding: 9px; pointer-events: none; }
+.key-wheel g[role=button] { pointer-events: auto; }
 .key-wheel[hidden] { display: none; }
 .key-wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
 .key-wheel g[role=button] { cursor: pointer; outline: none; }
@@ -835,7 +836,7 @@ body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
 .key-wheel g[role=button]:hover .f { opacity: .75; }
 .key-wheel g[role=button]:focus-visible .f { opacity: .85; stroke: #fff; }
 .key-wheel g[aria-pressed=true] .f { opacity: 1; stroke: #fff; }
-.key-wheel text { fill: #fff; font: 700 15px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(10,14,24,.55); stroke-width: 3px; }
+.key-wheel text { fill: #fff; font: 700 17px Georgia, 'Times New Roman', serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .key-wheel g.out[role=button] .f { opacity: .78; }
 .key-wheel g.out[role=button]:hover .f, .key-wheel g.out[aria-pressed=true] .f { opacity: 1; }
 .key-wheel { touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -843,13 +844,13 @@ body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
 .key-wheel .tip.on { fill: #fff; stroke: rgba(255,255,255,.45); stroke-width: 9; }
 .key-wheel [data-ring] g[aria-pressed=true]:not(:focus-visible) .f { stroke: rgba(12,16,28,.95); }
 .key-wheel path.mark { fill: none; stroke: #fff; stroke-width: 2.5; pointer-events: none; }
-.key-wheel .out text { font-size: 9.9px; font-weight: 650; dominant-baseline: auto; }
-.key-wheel .t { stroke-width: 0; opacity: .9; }
+.key-wheel .out text { font-size: 11px; dominant-baseline: auto; }
+.key-wheel .disc { fill: #0c101c; stroke: none; }
 .key-wheel path.p { fill: none; stroke: none; }
 .key-wheel .hub circle { fill: #1b2233; opacity: 1; }
 .key-wheel .hub:hover circle { fill: #2a3450; }
 .key-wheel .hub:focus-visible circle { stroke: #fff; }
-.key-wheel .hub text { font-size: 12.5px; }
+.key-wheel .hub text { font-size: 14px; }
 .glass-chip.away { opacity: .12; pointer-events: none; }
 @media (max-width: 640px) { body.glass-tools .band { bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 52px); } }
 .glass-chip[hidden], .glass-chip button[hidden], .glass-chip .gl-snap[hidden] { display: none; }
@@ -3304,25 +3305,28 @@ function airMoving(K, now) {
   const v = K.move, x = Math.min(1, (now - v.t0) / AIR_MOVE); cam.pan = v.pan + (v.pan1 - v.pan) * x * x * (3 - 2 * x);
   return now - v.t0 < AIR_MOVE + 60;
 }
-const AIR_WAIT = 10000;   // how long the line waits for flat hands
-// takes over the picture and says true while the hands play keys, or are just turning that way
+const AIR_WAIT = 10000;   // how long the picture keeps its place without a hand
+// a hand that can play: lying over the keys, or pointing at them with a finger. A raised hand cannot
+const airPoint = (h, j) => { const q = h.q, row = [5, 9, 13, 17].reduce((y, i) => y + q[i].y, 0) / 4; return j > 0 && h.reach[j - 1] >= Math.min(1.05, Math.max(...h.reach)) && q[AIR_TIPS[j]].y > row - 0.3 * h.wide; };
+const airPlays = h => h.floor > 0 || [1, 2, 3, 4].some(j => airPoint(h, j));
+// takes over the picture and says true while the air is a piano
 function airKeys(found, now) {
   if (airGlides()) return false;
   const K = cam.keys;
   if (!K) {
-    // one hand has to lie flat for a moment and none may be raised
-    const flat = found.some(h => h.floor === 2) && found.every(h => h.floor), g = glassTouch.get('cam');
-    if (!flat || (g && g.dive)) { cam.flat = 0; return false; }
-    if (!cam.flat) cam.flat = now;
-    if (now - cam.flat < 180) { if (g) return false; cam.hands = found; return true; }   // no tone slips out while the hands come in flat
+    // the line is always there, so it also plays from the first moment a hand is seen, however that hand is held
+    const g = glassTouch.get('cam'); if (!found.length || (g && g.dive)) return false;
     glassEnd('cam'); camCalm(); camHint(false); cam.lone = cam.gone = 0; cam.was = null; cam.low = null;
-    airPlace(cam.keys = { hands: [], born: now, flat: now, off: 0, played: false }, found, now);
+    cam.keys = { hands: [], flat: now, off: 0, played: false, move: { t0: -1e9, pan: cam.pan, pan1: cam.pan }, born: 0 };
     cam.hands = found; return true;
   }
-  if (found.some(h => h.floor)) K.flat = now;
+  if (found.length) K.flat = now;
   cam.hands = found; if (now - K.flat > AIR_WAIT) { airKeysEnd(); return false; }
   if (!found.length && now - K.flat > 1500) K.played = false;   // whoever comes back may sit differently
-  const moving = airMoving(K, now);
+  // the hands come in: a moment later, when they have settled, the picture slides them to the line
+  if (!K.born && found.some(airPlays)) K.born = now;
+  if (K.born > 0 && now - K.born > 180 && found.some(airPlays)) { K.born = -1; airPlace(K, found.filter(airPlays), now); }
+  const moving = K.born >= 0 || airMoving(K, now);
   // each hand is followed by where it was; one that is lost for a moment keeps its keys
   const left = [...K.hands], pairs = [];
   found.forEach(h => left.forEach(o => pairs.push([Math.hypot(h.cx - o.cx, h.cy - o.cy) / h.wide, h, o])));
@@ -3356,21 +3360,29 @@ function airKeys(found, now) {
     // a finger that points steeply down hides its own tip and is then taken for a folded one: its light jumps far up. For a moment that is no lifting
     tips.forEach(f => { f.hid = f.m !== null && f.solo < -0.12 ? f.hid || clock : 0; }); const veiled = tips.some(f => f.hid && clock - f.hid < 250);
     tips.forEach((f, j) => {
-      if (moving) { f.ready = f.deep < -0.09; f.own = false; f.free = true; return; }
-      if (f.m !== null) { if (f.hid && clock - f.hid < 250 || clock - f.t0 < 60) return; if (f.own ? f.solo < Math.min(0.07, f.peak * 0.4) : f.deep < -0.09 && f.solo < 0.12) { airLift(f); f.up = clock; } return; }
-      if (f.deep < -0.09) f.ready = true;
+      // where the light of this finger is drawn, in widths of the hand from the line: its place, and what it dips by itself several times enlarged.
+      // The light and the sound go by the same measure: a tone sounds exactly while the light is below the line
+      const least = Math.max(0.085, 3.5 * f.noise), show = v => { f.v = f.m !== null ? Math.max(v, 0.05) : v < 0.35 && !moving ? Math.min(v, -0.03) : v; };
+      const swell = f.dip >= 0.055 && f.deep > -0.85 && (j % 4 || f.solo > 0.25 || f.was > 0.05) ? f.solo * (j % 4 ? 4.5 : 8) * Math.max(0, Math.min(1, (f.solo / least - 0.4) / 0.6)) : 0;
+      if (moving) { f.ready = f.deep < -0.05; f.own = false; f.free = true; show(f.deep); return; }
+      if (f.m !== null) { if (!(f.hid && clock - f.hid < 250 || clock - f.t0 < 60) && (f.own ? f.solo < Math.min(0.07, f.peak * 0.4) : f.deep < -0.06 && (f.solo < 0.12 || !h.floor))) { airLift(f); f.up = clock; } show(f.deep + swell); return; }
+      if (f.deep < -0.05) f.ready = true;
       if (f.solo < 0.045 && clock - (f.up || 0) > 80) f.free = true;
-      if (!h.floor || veiled) return;
+      if (!h.floor && !airPoint(h, j)) { f.v = f.deep; return; }
       // neighbours are taken along: beside a finger that strikes, or has just struck, another one has to move nearly as much
       const beside = last && last !== f, fair = f.solo >= lead * 0.6 && (f.solo === lead && !beside || f.solo >= 0.2) && (!beside || f.solo >= last.peak * 0.7);
-      const alone = f.free && fair && now > o.still && now - K.born > 500 && f.solo >= Math.max(0.085, 3.5 * f.noise) && (j % 4 || f.solo > 0.25 || f.was > 0.05) && f.dip >= 0.055 && f.deep > -0.85 && f.deep + f.solo * (j % 4 ? 4.5 : 8) >= 0;
-      if (alone || f.ready && f.deep >= (beside ? 0.12 : 0) && f.solo >= lead * 0.5 - 0.1) { f.own = f.solo >= 0.085; f.free = false; f.peak = f.solo; airStrike(f, f.sp); }
+      const alone = h.floor && f.free && fair && now > o.still && f.solo >= least && swell > 0 && f.deep + swell >= 0;
+      if (!veiled && (alone || f.ready && f.deep >= (beside ? 0.12 : 0) && (!h.floor || f.solo >= lead * 0.5 - 0.1))) { f.own = h.floor > 0 && f.solo >= 0.085; f.free = false; f.peak = f.solo; airStrike(f, f.sp); }
+      show(f.deep + (h.floor && f.free && fair && now > o.still ? swell : 0));
     });
   }
   // the picture stays where it is while you play. It only slides again when the hands came to lie below the line without playing, or rest far above it, after the first note only very far and for longer
-  const seen = found.filter(h => !h.blur), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => y - airLineY();
-  const high = rest && !seen.some(keyNear) && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -(K.played ? 1.3 : 0.72) * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
+  const seen = found.filter(h => !h.blur && airPlays(h)), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => y - airLineY();
+  const high = rest && !seen.some(keyNear) && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -(K.played ? 1.3 : 0.72) * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.05 * h.wide).length > (h.floor ? 2 : 0));
   if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > (high && K.played ? 900 : 300)) airPlace(K, seen, now);
+  for (const h of found) if (h.air) {
+    h.show = [...h.q]; h.air.tips.forEach((f, j) => { if (f.v === undefined || h.blur) return; const i = AIR_TIPS[j], L = airLineY(), y = Math.min(L + 4 + f.v * h.wide, Math.max(h.q[i].y, L + 4 + (KB.top - L) * 0.6)), d = y - h.q[i].y; h.show[i] = { x: h.q[i].x, y }; h.show[i - 1] = { x: h.q[i - 1].x, y: h.q[i - 1].y + d * 0.45 }; });
+  }
   cam.hands = found; return true;
 }
 /* the key of the air piano: the inner wheel chooses the root on a circle of fifths, the outer one the scale. The keys in the air then are only the notes
@@ -3407,6 +3419,8 @@ function keyPlace() {
   if (el.style.bottom !== b) el.style.bottom = b; if (el.style.width !== w) el.style.width = w; keyRoll();
 }
 function keySync() { $('#keyTxt').textContent = keyText(); $('#keyBtn').setAttribute('aria-pressed', !!settings.airKey); }
+// light names on dark fields, dark ones on light fields; `a` is how strongly the field covers the dark disc below it
+const keyInk = (c, a) => { const [x, y, z] = c.match(/[\d.]+/g).map(Number); return (0.3 * x + 0.59 * y + 0.11 * z) * a > 128 ? '#12151f' : '#fff'; };
 let keyLast = { root: 0, scale: 'major' };   // while every note is on, the wheel still knows what a turn of one ring means for the other
 const keySlot = { out: () => Object.keys(KEY_SCALES).indexOf(keyLast.scale), in: () => keyLast.root * 7 % 12 };
 // both rings turn; what stands at the top is chosen. `at` is the angle now, in degrees, `hold` who is turning: a finger in the air, a mouse or a touch
@@ -3414,20 +3428,19 @@ const keySpin = { out: { at: 0 }, in: { at: 0 }, hold: null, t: 0 };
 function keyDraw() {
   const at = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), D = Math.PI / 12, sel = settings.airKey; if (sel) keyLast = { root: sel.root, scale: keyScale(sel) };
   const { root: R, scale: S } = keyLast, ring = (a, b, m, d) => `M${at(a, m - d)}L${at(b, m - d)}A${b} ${b} 0 0 1 ${at(b, m + d)}L${at(a, m + d)}A${a} ${a} 0 0 0 ${at(a, m - d)}Z`; let out = '', inn = '';
-  // outside the scales: each in the colour of the root as this scale paints it, and on the rim its notes, from the root upwards
-  Object.entries(KEY_SCALES).forEach(([id, [n, steps]], i) => {
-    const m = i * 2 * D, w = 2 * D / steps.length, arc = (q, low) => `M${at(q, m + (low ? D : -D))}A${q} ${q} 0 0 ${low ? 0 : 1} ${at(q, m + (low ? -D : D))}`;
-    const rim = steps.map((st, j) => `<path class="t" fill="${keyTone(id, (R + st) % 12)}" d="${ring(130, 137, m - D + (j + 0.5) * w, w / 2)}"/>`).join('');
-    out += `<g role="button" tabindex="0" class="out" data-scale="${id}" aria-pressed="${!!sel && id === S}" aria-label="Tonleiter ${n}"><path class="f" fill="${keyTone(id, R)}" d="${ring(96, 130, m, D)}"/>${rim}`
-      + `<path id="kwp${i}" class="p" d="${arc(109, false)}"/><path id="kwq${i}" class="p" d="${arc(117, true)}"/><text${n.length > 10 ? ' style="font-size:9px"' : ''}><textPath href="#kwp${i}" startOffset="50%">${n}</textPath></text></g>`;
+  // outside the scales: each in the colour of the root as this scale paints it
+  Object.entries(KEY_SCALES).forEach(([id, [n]], i) => {
+    const m = i * 2 * D, arc = (q, low) => `M${at(q, m + (low ? D : -D))}A${q} ${q} 0 0 ${low ? 0 : 1} ${at(q, m + (low ? -D : D))}`;
+    out += `<g role="button" tabindex="0" class="out" data-scale="${id}" aria-pressed="${!!sel && id === S}" aria-label="Tonleiter ${n}"><path class="f" fill="${keyTone(id, R)}" d="${ring(96, 134, m, D)}"/>`
+      + `<path id="kwp${i}" class="p" d="${arc(111, false)}"/><path id="kwq${i}" class="p" d="${arc(119, true)}"/><text style="fill:${keyInk(keyTone(id, R), sel && id === S ? 1 : 0.78)}${n.length > 9 ? `;font-size:${n.length > 10 ? 9 : 9.8}px` : ''}"><textPath href="#kwp${i}" startOffset="50%">${n}</textPath></text></g>`;
   });
   // inside the roots, already in the colours of the chosen scale
   for (let i = 0; i < 12; i++) {
     const m = i * 2 * D, root = i * 7 % 12, n = keyName(root, S), [x, y] = at(70, m).split(' ');
-    inn += `<g role="button" tabindex="0" class="in" data-root="${root}" aria-pressed="${!!sel && root === R}" aria-label="Grundton ${n}"><path class="f" fill="${keyTone(S, root)}" d="${ring(46, 93, m, D)}"/><text data-x="${x}" data-y="${y}" x="${x}" y="${y}">${n}</text></g>`;
+    inn += `<g role="button" tabindex="0" class="in" data-root="${root}" aria-pressed="${!!sel && root === R}" aria-label="Grundton ${n}"><path class="f" fill="${keyTone(S, root)}" d="${ring(46, 93, m, D)}"/><text style="fill:${keyInk(keyTone(S, root), sel && root === R ? 1 : 0.5)}" data-x="${x}" data-y="${y}" x="${x}" y="${y}">${n}</text></g>`;
   }
-  $('#keyWheel').innerHTML = `<svg viewBox="-140 -140 280 280"><g data-ring="out">${out}</g><g data-ring="in">${inn}</g><g role="button" tabindex="0" class="hub" aria-pressed="${!sel}" aria-label="Alle Töne"><circle r="43"/><text y="-8">alle</text><text y="8">Töne</text></g>`
-    + `${sel ? `<path class="mark" d="${ring(96, 137, 0, D)}"/><path class="mark" d="${ring(46, 93, 0, D)}"/>` : ''}<circle class="tip" r="9" visibility="hidden"/></svg>`;
+  $('#keyWheel').innerHTML = `<svg viewBox="-140 -140 280 280"><circle class="disc" r="134"/><g data-ring="out">${out}</g><g data-ring="in">${inn}</g><g role="button" tabindex="0" class="hub" aria-pressed="${!sel}" aria-label="Alle Töne"><circle r="43"/><text y="-8">alle</text><text y="8">Töne</text></g>`
+    + `${sel ? `<path class="mark" d="${ring(96, 134, 0, D)}"/><path class="mark" d="${ring(46, 93, 0, D)}"/>` : ''}<circle class="tip" r="9" visibility="hidden"/></svg>`;
   keyShow('out'); keyShow('in');
 }
 // puts a ring at its angle; the names stay the right way up
@@ -3460,7 +3473,7 @@ function keyTurn(ring, deg) {
   if (Math.abs(off) < 0.62 && settings.airKey) { keyShow(ring); return; }
   const n = ((Math.round(now) % 12) + 12) % 12; keySet(ring === 'out' ? { ...keyLast, scale: Object.keys(KEY_SCALES)[n] } : { ...keyLast, root: n * 7 % 12 });
 }
-// where a point of the stage lies on the wheel, in its own units: the rim is 137 from the middle
+// where a point of the stage lies on the wheel, in its own units: the rim is 134 from the middle
 function wheelAt(x, y) { const el = $('#keyWheel'), w = el.offsetWidth, k = (w - 18) / 280; return [(x - el.offsetLeft - w / 2) / k, (y - el.offsetTop - w / 2) / k]; }
 /* the index finger in the air turns the wheel: it rests on a ring in the upper half for a moment and wipes left or right. The lower half does not
    listen, there hands hang over the keys. Lifting the finger out upwards or down to the middle lets go */
@@ -3603,10 +3616,10 @@ function drawCam(now) {
     for (const h of cam.hands) if (h.air) for (const f of h.air.tips) if (f.m !== null) airBeam(f.x, f.y, f.m, f.vel / 120 * Math.max(0.35, Math.exp((f.t0 - performance.now()) / 900)), PITCH[f.m % 12], now, false);
   }
   for (const h of cam.hands) {
-    const metal = h.job === 'pitch' && h.count === 'metal', c = h.job === 'loud' ? 'rgba(170,215,255,1)' : metal ? `rgba(255,${Math.round(215 - 135 * (h.drive || 0))},${Math.round(150 - 110 * (h.drive || 0))},1)` : h.count === 'loose' ? 'rgba(80,225,205,1)' : col, lw = Math.max(2, h.palm * 0.05); cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
-    for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(h.q[i].x, h.q[i].y) : cx.moveTo(h.q[i].x, h.q[i].y)); cx.stroke(); }); }
+    const metal = h.job === 'pitch' && h.count === 'metal', c = h.job === 'loud' ? 'rgba(170,215,255,1)' : metal ? `rgba(255,${Math.round(215 - 135 * (h.drive || 0))},${Math.round(150 - 110 * (h.drive || 0))},1)` : h.count === 'loose' ? 'rgba(80,225,205,1)' : col, lw = Math.max(2, h.palm * 0.05), q = h.show || h.q; cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
+    for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(q[i].x, q[i].y) : cx.moveTo(q[i].x, q[i].y)); cx.stroke(); }); }
     const few = metal || h.job === 'pitch' && h.count > 0 && h.count < 4;   // the fingers that make the chord carry bigger lights
-    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach((i, j) => { const on = h.count === 'loose' ? h.job === 'pitch' && j % 4 === 0 : few && j && h.reach[j - 1] > 1.14; cx.beginPath(); cx.arc(h.q[i].x, h.q[i].y, lw * (on ? 1.8 : 0.9), 0, Math.PI * 2); cx.fill(); });
+    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach((i, j) => { const on = h.count === 'loose' ? h.job === 'pitch' && j % 4 === 0 : few && j && h.reach[j - 1] > 1.14; cx.beginPath(); cx.arc(q[i].x, q[i].y, lw * (on ? 1.8 : 0.9), 0, Math.PI * 2); cx.fill(); });
     if (h.job === 'loud') { // the loudness as a glowing column beside its hand
       const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
   }
