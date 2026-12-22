@@ -1150,7 +1150,7 @@ header.bar.hide2 { display: none !important; }
       <div class="eb-keys"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Note wählen</span><span><kbd>⇧</kbd>+Pfeile oder ziehen: Note verschieben</span><span>rechte Maustaste ziehen oder <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd><kbd>8</kbd><kbd>6</kbd>: Dauer, <kbd>.</kbd> punktiert</span><span><kbd>+</kbd> dann Buchstaben: Noten einfügen · <kbd>−</kbd> Pause</span><span><kbd>F</kbd> dann <kbd>1</kbd>–<kbd>5</kbd>: Fingersatz · <kbd>H</kbd> Note auf die andere Hand legen</span><span><kbd>S</kbd> gebundene Note teilen · <kbd>V</kbd> mit der nächsten gleichen Note verbinden</span><span><kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> diese Note und alles danach verschieben, mit <kbd>⇧</kbd> um einen ganzen Takt (Platz einfügen)</span><span><kbd>Entf</kbd> löschen · <kbd>Strg</kbd><kbd>Z</kbd> zurück</span></div>
     </div>
     <div class="theory-chip" id="theoryChip" hidden><button type="button" id="thEdit" title="Tonleiter ändern"><b>Theorie</b><span id="thTxt">C-Dur</span></button><button type="button" id="thOff" title="Theorie beenden" aria-label="Theorie beenden">✕</button></div>
-    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><button type="button" id="camBtn" aria-pressed="false" title="Theremin per Kamera: spiel mit den Händen in der Luft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-5.500 6-2.600 0-4-1.200-5.500-3.700L4 14.200c-.8-1.500 1-2.600 2.100-1.400z"/><path d="M20 4c1 1.500 1 4 0 5.500" opacity=".7"/></svg>Luft<i class="dot"></i></button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton. Jedes Instrument merkt sich seinen Wert, getrennt für Glas und Luft"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
+    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><button type="button" id="camBtn" aria-pressed="false" title="Theremin per Kamera: spiel mit den Händen in der Luft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-5.500 6-2.600 0-4-1.200-5.500-3.700L4 14.200c-.8-1.500 1-2.600 2.100-1.400z"/><path d="M20 4c1 1.500 1 4 0 5.500" opacity=".7"/></svg>Luft<i class="dot"></i></button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton. Deine Stellung gilt für alle Instrumente, auf dem Glas und in der Luft. Doppelklick: Startwert des Instruments"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
     <div class="cam-msg" id="camMsg" role="status" hidden></div>
     <div class="metro-mini" id="metroMini" hidden role="button" tabindex="0" title="Tippen: Takt anhalten">
       <svg class="m-svg" viewBox="0 0 120 184"><defs><linearGradient id="mmBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3145"/><stop offset=".5" stop-color="#1b2131"/><stop offset="1" stop-color="#131826"/></linearGradient></defs>
@@ -2748,27 +2748,36 @@ function glassStart(id, m, v, extra) {
 // The air needs more help than the glass. A trombone slides more than a trumpet, and a glass harp only has the notes of its glasses
 const SNAPS = { theremin: [10, 60], strings: [30, 70], violin: [25, 65], cello: [25, 65], contrabass: [30, 70], brasssec: [50, 85], trumpet: [50, 85], horn: [50, 85], tuba: [50, 85], brass: [50, 85], trombone: [20, 60], ondes: [25, 65], saw: [10, 50], glassharp: [100, 100], aah: [35, 70], ooh: [35, 70], soprano: [25, 65], alto: [25, 65], tenor: [25, 65], bassvoice: [25, 65], slide: [20, 60] };
 const snapSlot = () => cam.on || cam.busy ? 1 : 0;
-function snapOf(air) { const mine = (settings.snaps || {})[settings.sound]; return mine && mine[air] != null ? mine[air] : (SNAPS[settings.sound] || [25, 65])[air]; }
-function snapSet(v) { const all = settings.snaps || (settings.snaps = {}), a = all[settings.sound] || (all[settings.sound] = [null, null]); a[snapSlot()] = v; saveSettings(); }
-// a hand in the air never rests like a finger on the glass, so there the pull depends only on where the hand is, not on how it moves.
-// Around every semitone lies a flat place, wider the firmer it is set, with a slope to the next one; fully firm there are only steps
+// Once the slider has been moved, its place alone counts: on the glass and in the air, for every instrument and every shape of the hand.
+// It never moves by itself again; a double click gives it back to the instruments
+if (settings.snap === undefined) {   // places chosen in earlier versions: per instrument, before that one for all (25 was where it started)
+  const mine = (settings.snaps || {})[settings.sound] || Object.values(settings.snaps || {}).pop() || [], old = settings.glassSnap;
+  settings.snap = mine[1] ?? mine[0] ?? (old !== undefined && old !== 25 ? old : null); delete settings.snaps; delete settings.glassSnap;
+}
+function snapOf(air) { return settings.snap ?? (SNAPS[settings.sound] || [25, 65])[air]; }
+// Around every semitone lies a flat place, wider the firmer it is set, with a slope to the next one: at 0 there is nothing but the slope
+// and the tone is exactly where the finger is, at 100 there are only steps
+function snapped(g, s) {
+  if (g.step == null || Math.abs(g.raw - g.step) > 0.5 + 0.12 * s) g.step = Math.round(g.raw);
+  const d = g.raw - g.step; return s < 0.01 ? g.raw : s > 0.99 ? g.step : g.step + Math.sign(d) * 0.5 * Math.pow(Math.min(1, 2 * Math.abs(d)), 1 / (1 - s));
+}
+// a hand in the air never rests like a finger on the glass, so there the pull depends only on where the hand is, not on how it moves
 function airPitch(g, dt) {
-  const s = snapOf(1) / 100; if (g.step == null || Math.abs(g.raw - g.step) > 0.5 + 0.12 * s) g.step = Math.round(g.raw);
-  const d = g.raw - g.step; g.mid = g.raw;
-  g.out = g.step + (s > 0.99 ? 0 : Math.sign(d) * 0.5 * Math.pow(Math.min(1, 2 * Math.abs(d)), 1 / (1 - s)));
+  g.mid = g.raw; g.out = snapped(g, snapOf(1) / 100);
   if (!g.loose) { g.glide = null; return; }
   // hang loose always slides softly, and shaking the hand makes the tone swing
   g.glide = g.glide == null ? g.out : g.glide + (g.out - g.glide) * (1 - Math.exp(-dt / (0.06 + 0.08 * g.shake))); g.beat = (g.beat || 0) + dt * 5.6 * 2 * Math.PI;
   g.out = g.glide + 0.45 * g.shake * Math.sin(g.beat);
 }
 // the slow part of the movement is the note you mean, and the snap help pulls it to the nearest semitone;
-// the quick wobble around it is your vibrato and always stays, a little enlarged
+// the quick wobble around it is your vibrato: it stays, a little enlarged, until the slider, from the middle on, irons it out into firm steps
 function glassPitch(g, dt) {
   if (g.air) { airPitch(g, dt); return; }
   g.mid += (g.raw - g.mid) * (1 - Math.exp(-dt / 0.11));
   if (Math.abs(g.raw - g.mid) > 1.2) g.mid = g.raw - Math.sign(g.raw - g.mid) * 1.2;
-  const s = snapOf(0) / 100, n = Math.round(g.mid), still = Math.max(0, 1 - Math.abs(g.raw - g.mid) / 0.7);
-  g.out = g.mid + (n - g.mid) * s * still + (g.raw - g.mid) * (1 + 0.5 * still);
+  const s = snapOf(0) / 100, n = Math.round(g.mid), still = Math.max(0, 1 - Math.abs(g.raw - g.mid) / 0.7), firm = Math.max(0, Math.min(1, 2 * s - 0.5));
+  const soft = g.mid + (n - g.mid) * s * still + (g.raw - g.mid) * (1 + 0.5 * still * Math.min(1, 4 * s));
+  g.out = soft + (snapped(g, s) - soft) * firm;
 }
 // the song, the recording and the keys only know semitones: they hear of the nearest one, once the finger rests on it for a moment
 function glassNear(g, now, first) {
@@ -4894,7 +4903,8 @@ stage.addEventListener('pointermove', e => {
 stage.addEventListener('pointerleave', () => { kitHover = null; bandHover = false; });
 stage.addEventListener('click', e => { if (grabClick && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(); syncGlassBtn(); };
-$('#glassSnap').oninput = e => snapSet(+e.target.value);
+$('#glassSnap').oninput = e => { settings.snap = +e.target.value; saveSettings(); };
+$('#glassSnap').ondblclick = () => { settings.snap = null; saveSettings(); };
 function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !settings.glass && !cam.on; }
 syncGlassBtn();
 stage.addEventListener('pointerdown', e => {
