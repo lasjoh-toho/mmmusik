@@ -1487,7 +1487,7 @@ header.bar.hide2 { display: none !important; }
       <h3>Klänge</h3>
       <ul>
         <li><a href="https://github.com/Tonejs/audio" target="_blank" rel="noopener">Salamander Grand Piano</a> von Alexander Holm<small>Konzertflügel · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></small></li>
-        <li><a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a> von Nicholaus P. Brosowsky<small>Streicher, Bläser, Gitarren und E-Bass · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></small></li>
+        <li><a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a> von Nicholaus P. Brosowsky<small>Streicher, Bläser, Gitarren, E-Bass und Xylophon · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></small></li>
         <li><a href="https://github.com/smpldsnds/drum-machines" target="_blank" rel="noopener">drum-machines</a> von smpldsnds<small>LinnDrum LM-2, Roland TR-808 und CR-8000, Casio RZ-1 · gemeinfrei (Public Domain). Die Gerätenamen sind Marken ihrer Hersteller.</small></li>
         <li>Alle anderen Instrumente erzeugt die App selbst<small>Synthesizer, Orgel, E-Pianos, Veena, Tabla, Nadaswaram und das synthetische Schlagzeug</small></li>
       </ul>
@@ -1550,7 +1550,7 @@ header.bar.hide2 { display: none !important; }
         <optgroup label="Bläser (echte Aufnahmen)"><option value="brasssec">Blechbläser-Satz</option><option value="trumpet">Trompete</option><option value="trombone">Posaune</option><option value="horn">Waldhorn</option><option value="tuba">Tuba</option><option value="flute">Querflöte</option><option value="clarinet">Klarinette</option><option value="sax">Saxophon</option></optgroup>
         <optgroup label="Gitarre (echte Aufnahmen)"><option value="guitar">Konzertgitarre</option><option value="eguitar">E-Gitarre (clean)</option><option value="eguitardrive">E-Gitarre (verzerrt)</option><option value="slide">Slide-Gitarre</option></optgroup>
         <optgroup label="Bass"><option value="upright">Kontrabass gezupft (Upright)</option><option value="ebass">E-Bass (echte Aufnahmen)</option></optgroup>
-        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option></optgroup>
+        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="xylophone">Xylophon</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option></optgroup>
         <optgroup label="Gesang (echte Aufnahmen)"><option value="aah">Chor „Aah“</option><option value="ooh">Chor „Ooh“</option><option value="soprano">Sopran</option><option value="alto">Alt</option><option value="tenor">Tenor</option><option value="bassvoice">Bass</option></optgroup>
         <optgroup label="Aus aller Welt"><option value="kalimba">Kalimba (Daumenklavier)</option><option value="koto">Koto (Japan)</option><option value="sitar">Sitar (Indien)</option><option value="veena">Veena (Südindien)</option><option value="tabla">Tabla (Indien)</option><option value="nadaswaram">Nadaswaram (Südindien)</option><option value="steelpan">Steeldrum (Karibik)</option><option value="gamelan">Gamelan-Glocken (Indonesien)</option><option value="panflute">Panflöte (Anden)</option></optgroup>
         <optgroup label="Schlagzeug"><option value="drumkit">Schlagzeug (und Percussion auf den Tasten)</option></optgroup>
@@ -2404,6 +2404,7 @@ const ORCH_DIRS = {
   'guitar-nylon': { db: -22.4, loop: 0, notes: 'B1 D2 E2 Gs2 B2 D3 E3 G3 B3 Cs4 E4 Gs4 B4 D5 Fs5' },
   'bass-electric': { db: -19.8, loop: 0, notes: 'Cs1 E1 G1 As1 Cs2 E2 G2 As2 Cs3 E3 G3 As3 Cs4 E4 G4' },
   'guitar-electric': { db: -27.3, loop: 0, notes: 'Cs2 E2 Fs2 A2 C3 Fs3 A3 C4 Fs4 A4' },
+  xylophone: { db: -18, loop: 0, notes: 'G4 C5 G5 C6 G6 C7 G7 C8' },
   'chor-ah': { db: -20.9, sung: 1, loop: { from: 1.5, to: 5, fade: 0.6, many: 1 }, notes: 'As2 D3 Fs3 As3 D4 Fs4 As4 D5 Fs5' },
   'chor-oo': { db: -20.9, sung: 1, loop: { from: 1.5, to: 5, fade: 0.6, many: 1 }, notes: 'As2 D3 Fs3 As3 D4 Fs4 As4 D5 Fs5' },
   sopran: { db: -20.9, sung: 1, loop: { from: 1.2, to: 3.6, fade: 0.2 }, notes: 'A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6' },
@@ -2432,6 +2433,8 @@ const ORCH = {
   eguitar: { layers: [OL('guitar-electric')], att: 0.004, rel: 0.2, stand: 'harp' },
   slide: { glide: 1, slow: 1, layers: [OL('guitar-electric', { g: 1.2 })], att: 0.006, rel: 0.35, stand: 'harp' },
   eguitardrive: { layers: [OL('guitar-electric', { g: 0.55 })], att: 0.004, rel: 0.25, stand: 'moog', drive: 1 },
+  // a struck bar rings out by itself, however short the key was held
+  xylophone: { layers: [OL('xylophone', { g: 1.5 })], att: 0.001, rel: 1.2, stand: 'marimba' },
   // sung = played by sing() on the keys too; vib = vibrato [Hz, cents]. The choir answers chords, a solo voice slides from key to key
   aah: { sung: 1, layers: [OL('chor-ah', { g: 1.6 })], att: 0.09, rel: 0.7, stand: 'aah' },
   ooh: { sung: 1, layers: [OL('chor-oo', { g: 1.6 })], att: 0.09, rel: 0.7, stand: 'aah' },
@@ -6307,6 +6310,7 @@ const INSTS = [
   ['theremin', 'Theremin', IC('<rect x="4" y="17" width="20" height="8" rx="2"/><path d="M20 17V3"/><path d="M4 21c-2.5 0-3-3-1-4.5" opacity=".8"/><path d="M8 28l1-3M20 28l-1-3"/><path d="M26 9c1.5 1 1.5 3 0 4M28.5 7c3 2.2 3 6.8 0 9" opacity=".6"/>')],
   ['vibes', 'Vibraphon', IC('<path d="M4 9h6v9H4zM12 9h6v8h-6zM20 9h6v7h-6z"/><path d="M7 18v7M15 17v8M23 16v9"/><path d="M27 4l-4 6M23 9.5l1-1"/><circle cx="23" cy="10" r="1.6"/>')],
   ['marimba', 'Marimba', IC('<path d="M3 8h4v15H3zM9 9h4v12H9zM15 10h4v10h-4zM21 11h4v8h-4z"/><path d="M2 26h26"/><path d="M29 3l-5 8"/><circle cx="23.5" cy="11.5" r="1.8"/>')],
+  ['xylophone', 'Xylophon', IC('<g stroke-width="3"><path d="M5 3v17M10.500 4.500v14M16 6v11M21.500 7.500v8M27 9v5"/></g><path d="M9 30l12.500-7M23 30l-12.500-7"/><circle cx="23" cy="22.200" r="1.700" fill="currentColor"/><circle cx="9" cy="22.200" r="1.700" fill="currentColor"/>')],
   ['harp', 'Harfe', IC('<path d="M8 28V5c6 0 9 3 11 8s6 8 9 8v4H8"/><path d="M12 7v18M15.5 9v16M19 14v11M22.5 19v6"/>')],
   ['musicbox', 'Spieluhr', IC('<rect x="4" y="13" width="24" height="13" rx="2"/><path d="M4 13l3-5h18l3 5"/><circle cx="16" cy="19.5" r="2.5"/><path d="M28 18h2.5v4"/>')],
   ['kalimba', 'Kalimba', IC('<path d="M6 27h20l-2-21H8z"/><circle cx="16" cy="22" r="2.2"/><path d="M10 6v9M13 6v12M16 6v8M19 6v12M22 6v9"/>')],
