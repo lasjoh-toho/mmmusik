@@ -44,7 +44,7 @@ Diese Teile stehen unter ihren eigenen Lizenzen. Die Bildungslizenz schränkt si
 - `samples/orchester`: Instrument-Aufnahmen, CC BY 3.0. Die Quellen stehen in `samples/orchester/LIZENZ.md`.
 - `samples/stimmen`: Chor und Gesangsstimmen aus VocalSet und epic-choir, CC BY 4.0. Die Quellen stehen in `samples/stimmen/LIZENZ.md`.
 - `samples/drums`: Drumcomputer-Klänge, gemeinfrei (Public Domain). Die Quelle steht in `samples/drums/LIZENZ.md`.
-- Instrument-Bilder (Gitarren, Bässe, Streicher, Bläser, Sitar, Veena, Schlagzeug) aus der Sammlung „Musical Instruments Gallery“ von SVG Repo (https://www.svgrepo.com/collection/musical-instruments-gallery/), SVG Repo License (https://www.svgrepo.com/page/licensing/).
+- Instrument-Bilder (Gitarren, Bässe, Streicher, Bläser, Sitar, Veena, Schlagzeug) aus der Sammlung „Musical Instruments Gallery“ von SVG Repo (https://www.svgrepo.com/collection/musical-instruments-gallery/), SVG Repo License (https://www.svgrepo.com/page/licensing/). Das Bild der Säge stammt ebenfalls von SVG Repo.
 - `vendor/mediapipe`: MediaPipe Tasks Vision und Hand-Landmarker-Modell von Google, Apache-Lizenz 2.0.
 - VexFlow (Notensatz, zur Laufzeit geladen): MIT-Lizenz.
 - Die mitgelieferten Musikstücke sind gemeinfreie Kompositionen.
