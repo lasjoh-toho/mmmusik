@@ -126,6 +126,7 @@ header.bar {
 #stage { position: relative; min-height: 0; overflow: hidden; touch-action: none; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #frost { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+#handCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 12; pointer-events: none; }
 #kitCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 8; pointer-events: none; }
 body.free.band-off .band { display: none; }
 #score { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
@@ -3079,12 +3080,22 @@ function toneLabel(m, x, y, fs, name) {
   cx.font = `700 ${fs}px Inter, system-ui, sans-serif`; const h = fs * 1.85, tw = cx.measureText(txt).width + fs * 1.4, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2));
   cx.fillStyle = 'rgba(12,16,28,.92)'; rr(bx, y - h / 2, tw, h, h / 2); cx.fill(); cx.fillStyle = offCol(m - n); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, y + 0.5);
 }
+// the strip of the glass above the keys: every note in its colour, strong at the top and running out towards its key.
+// It lies below the pane, so matt glass blurs the colours into each other
+function drawGlassTints() {
+  const ya = glassY()[0], yb = KB.top; if (!KB.keys[KB.lo] || yb - ya < 2) return; cx.save();
+  for (let m = KB.lo; m <= KB.hi; m++) {
+    const c = a => PITCH[m % 12].replace(/[\d.]+\)$/, a + ')'), g = cx.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, c(1)); g.addColorStop(1, c(0.25)); cx.fillStyle = g;
+    cx.beginPath(); const l = m === KB.lo ? m - 2 : m - 0.5, e = m === KB.hi ? m + 2 : m + 0.5; cx.moveTo(glassX(l, ya), ya); cx.lineTo(glassX(e, ya), ya); cx.lineTo(glassX(e, yb), yb); cx.lineTo(glassX(l, yb), yb); cx.closePath(); cx.fill();
+  }
+  cx.restore();
+}
 function drawGlass(now) {
   const [ya, yb] = glassY(), k0 = KB.keys[KB.lo]; if (!k0) return;
   const xl = y => W / 2 + (4 - W / 2) * scaleAt(y), xr = y => W / 2 + (W - 4 - W / 2) * scaleAt(y);
   const pane = () => { cx.beginPath(); cx.moveTo(xl(ya), ya); cx.lineTo(xr(ya), ya); cx.lineTo(xr(yb), yb); cx.lineTo(xl(yb), yb); cx.closePath(); };
   cx.save(); pane();
-  const g = cx.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, 'rgba(176,212,255,.30)'); g.addColorStop(0.5, 'rgba(120,165,225,.17)'); g.addColorStop(1, 'rgba(90,130,200,.10)');
+  const g = cx.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, 'rgba(176,212,255,.14)'); g.addColorStop(0.5, 'rgba(120,165,225,.17)'); g.addColorStop(1, 'rgba(90,130,200,.10)');
   cx.fillStyle = g; cx.fill(); cx.save(); cx.clip();
   // light falling across the pane
   [[0.08, 0.1], [0.21, 0.03], [0.68, 0.16]].forEach(([p, w]) => { const x = W * p, bw = W * w, sl = (yb - ya) * 0.7; const lg = cx.createLinearGradient(x, 0, x + bw + sl, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.13)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = lg; cx.beginPath(); cx.moveTo(x + sl, ya); cx.lineTo(x + sl + bw, ya); cx.lineTo(x + bw, yb); cx.lineTo(x, yb); cx.closePath(); cx.fill(); });
@@ -3103,6 +3114,7 @@ function drawGlass(now) {
   // loud at the top, soft at the bottom, written the way musicians do
   if (KB.h > 70) { cx.font = 'italic 700 15px Georgia, serif'; cx.textAlign = 'left'; const sig = (s, y) => { cx.lineWidth = 3; cx.strokeStyle = 'rgba(12,20,36,.75)'; cx.strokeText(s, Math.max(10, xl(y) + 8), y); cx.fillStyle = '#eaf4ff'; cx.fillText(s, Math.max(10, xl(y) + 8), y); }; cx.textBaseline = 'top'; sig('ff', ya + 4); cx.textBaseline = 'bottom'; sig('pp', yb - 18); }
   // the fingers: a drop of light, with the name of the tone and how far it is from the clean note
+  glassTouch.forEach(o => { [o, ...(o.more || [])].forEach(t => { const m = Math.round(t.out); if (m >= KB.lo && m <= KB.hi) keyGlow(m, 1); }); });
   glassTouch.forEach((o, id) => {
     const y = yb - 5 - o.v * (yb - ya - 14), x = glassX(o.out, y), n = Math.round(o.out), c = PITCH[((n % 12) + 12) % 12], r = 9 + 15 * o.v;
     cx.strokeStyle = offCol(o.out - n, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(glassX(o.out, ya), ya); cx.lineTo(glassX(o.out, yb), yb); cx.stroke();
@@ -3413,10 +3425,10 @@ function keyName(root, scale) {
 }
 function keyText() { const k = settings.airKey; if (!k) return 'Tonart'; const s = keyScale(k), n = keyName(k.root, s); return n + (s === 'major' || s === 'minor' ? '-' : ' ') + KEY_SCALES[s][0]; }
 function keyWheel(open) { const el = $('#keyWheel'); if (!open && el.hidden) return; el.hidden = !open; $('#keyBtn').setAttribute('aria-expanded', !!open); if (open) { keyDraw(); for (const k of ['out', 'in']) { keySpin[k].at = -keySlot[k]() * 30; keyShow(k); } keyPlace(); } else keySpin.hold = keySpin.wait = null; }
-// the wheel stands above the keys in the air, so everything it changes stays in sight; in a low window it gets smaller first
+// the wheel stands at the very top, clear of the keys in the air, so everything it changes stays in sight; in a low window it gets smaller first
 function keyPlace() {
-  const el = $('#keyWheel'); if (el.hidden) return; const low = H - airLineY() + 24, room = Math.max(200, H - low - 10), b = Math.min(low, H - 210) + 'px', w = Math.min(340, W - 28, room) + 'px';
-  if (el.style.bottom !== b) el.style.bottom = b; if (el.style.width !== w) el.style.width = w; keyRoll();
+  const el = $('#keyWheel'); if (el.hidden) return; const t = Math.min(16, Math.max(4, H * 0.03)) + 'px', w = Math.min(340, W - 28, Math.max(200, airLineY() - 40)) + 'px';
+  if (el.style.top !== t) el.style.top = t; if (el.style.width !== w) el.style.width = w; keyRoll();
 }
 function keySync() { $('#keyTxt').textContent = keyText(); $('#keyBtn').setAttribute('aria-pressed', !!settings.airKey); }
 // light names on dark fields, dark ones on light fields; `a` is how strongly the field covers the dark disc below it
@@ -3493,7 +3505,7 @@ function keyAir(found, now) {
     keySpin.wait = { x, y, t: now, ring, since: o && o.ring === ring ? o.since : now };
     if (ring && now - keySpin.wait.since > 130) { keySpin.hold = { air: true, ring, x, y, t: now, x0: x, y0: y, a0: keySpin[ring].at }; keySpin.wait = null; }
   }
-  const el = $('#keyWheel .tip'); el.setAttribute('visibility', 'visible'); el.setAttribute('cx', x.toFixed(1)); el.setAttribute('cy', y.toFixed(1)); el.setAttribute('class', keySpin.hold ? 'tip on' : 'tip');
+  const el = $('#keyWheel .tip'); el.setAttribute('visibility', keySpin.hold ? 'visible' : 'hidden'); el.setAttribute('cx', x.toFixed(1)); el.setAttribute('cy', y.toFixed(1)); el.setAttribute('class', keySpin.hold ? 'tip on' : 'tip');
 }
 // a mouse or a finger on the screen turns the rings too; a short tap still chooses
 {
@@ -3601,6 +3613,21 @@ function airBeam(x0, y, m, v, col, now, rings = true) {
   const gap = Math.max(12, 70 - (m - 36) * 0.9), ph = (now * 0.09) % gap; cx.lineWidth = 2; cx.strokeStyle = col;
   for (let i = 0; i < 6; i++) { const rad = 12 + i * gap + ph; cx.globalAlpha = Math.max(0, 1 - rad / (7 * gap)) * v * 0.8; cx.beginPath(); cx.arc(x0, y, rad, 0, Math.PI * 2); cx.stroke(); }
 }
+const handCv = document.createElement('canvas'), handCx = handCv.getContext('2d'); handCv.id = 'handCv'; handCv.hidden = true; handCv.setAttribute('aria-hidden', 'true');
+function drawHands(g, col, y1) {
+  const keysAir = !airGlides() && !!cam.keys, lanes = keysAir ? airLanes() : null;
+  for (const h of cam.hands) {
+    const metal = h.job === 'pitch' && h.count === 'metal', c = h.job === 'loud' ? 'rgba(170,215,255,1)' : metal ? `rgba(255,${Math.round(215 - 135 * (h.drive || 0))},${Math.round(150 - 110 * (h.drive || 0))},1)` : h.count === 'loose' ? 'rgba(80,225,205,1)' : col, lw = Math.max(2, h.palm * 0.05), q = h.show || h.q; cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
+    for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(q[i].x, q[i].y) : cx.moveTo(q[i].x, q[i].y)); cx.stroke(); }); }
+    // over the keys every finger carries the colour of the note below it
+    const own = keysAir && h.air ? [4, 8, 12, 16, 20].map(i => { const l = lanes.find(l => q[i].x >= l.x && q[i].x < l.x + l.w); return l && airTone(l.m); }) : null;
+    if (own) for (const [w, a] of [[3.6, 0.4], [1.15, 1]]) own.forEach((c, j) => { if (!c) return; cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; cx.beginPath(); for (let i = j * 4 + 1; i < j * 4 + 5; i++) i % 4 === 1 ? cx.moveTo(q[i].x, q[i].y) : cx.lineTo(q[i].x, q[i].y); cx.stroke(); });
+    const few = metal || h.job === 'pitch' && h.count > 0 && h.count < 4;   // the fingers that make the chord carry bigger lights
+    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach((i, j) => { const on = h.count === 'loose' ? h.job === 'pitch' && j % 4 === 0 : few && j && h.reach[j - 1] > 1.14; cx.beginPath(); cx.arc(q[i].x, q[i].y, lw * (on ? 1.8 : 0.9), 0, Math.PI * 2); cx.fill(); });
+    if (h.job === 'loud') { // the loudness as a glowing column beside its hand
+      const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
+  }
+}
 function drawCam(now) {
   camSee(now); if (!cam.on) return;
   const free = settings.mode === 'free', y1 = KB.top, B = camBox(), g = glassTouch.get('cam');
@@ -3615,13 +3642,12 @@ function drawCam(now) {
     drawAirWaves();
     for (const h of cam.hands) if (h.air) for (const f of h.air.tips) if (f.m !== null) airBeam(f.x, f.y, f.m, f.vel / 120 * Math.max(0.35, Math.exp((f.t0 - performance.now()) / 900)), PITCH[f.m % 12], now, false);
   }
-  for (const h of cam.hands) {
-    const metal = h.job === 'pitch' && h.count === 'metal', c = h.job === 'loud' ? 'rgba(170,215,255,1)' : metal ? `rgba(255,${Math.round(215 - 135 * (h.drive || 0))},${Math.round(150 - 110 * (h.drive || 0))},1)` : h.count === 'loose' ? 'rgba(80,225,205,1)' : col, lw = Math.max(2, h.palm * 0.05), q = h.show || h.q; cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
-    for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(q[i].x, q[i].y) : cx.moveTo(q[i].x, q[i].y)); cx.stroke(); }); }
-    const few = metal || h.job === 'pitch' && h.count > 0 && h.count < 4;   // the fingers that make the chord carry bigger lights
-    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach((i, j) => { const on = h.count === 'loose' ? h.job === 'pitch' && j % 4 === 0 : few && j && h.reach[j - 1] > 1.14; cx.beginPath(); cx.arc(q[i].x, q[i].y, lw * (on ? 1.8 : 0.9), 0, Math.PI * 2); cx.fill(); });
-    if (h.job === 'loud') { // the loudness as a glowing column beside its hand
-      const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
+  // while the wheel of keys is open the hands go on their own layer above it, so you see your fingers turn it
+  if ($('#keyWheel').hidden) drawHands(g, col, y1);
+  else {
+    if (!handCv.isConnected) stage.append(handCv); const w = Math.round(W * DPR), h = Math.round(H * DPR), keep = cx; if (handCv.width !== w || handCv.height !== h) { handCv.width = w; handCv.height = h; }
+    handCv.hidden = false; cx = handCx; cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H); cx.save(); cx.beginPath(); cx.rect(0, 0, W, y1); cx.clip();
+    try { drawHands(g, col, y1); } finally { cx.restore(); cx = keep; }
   }
   const P = cam.hands.find(h => h.job === 'pitch');
   if (g && P && P.at) {
@@ -4032,9 +4058,10 @@ function render(now) {
   }
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
-  if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn() && !airTint()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); drawAirKey(); }
-  keyPlace();
+  if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn() && !airTint()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); drawAirKey(); drawKeyNames(); }
+  keyPlace(); if (!cam.on || $('#keyWheel').hidden) handCv.hidden = true;
   if (cam.on) drawCam(now);
+  if (glassOn()) drawGlassTints();
   drawGlassTrails(now); drawBand();
   kitLayer(now);
   syncBandVis(); syncGlass();
@@ -4388,6 +4415,25 @@ function roadGeo(h) {
     scale: d => f / (f + d * sn) };
 }
 const keyCv = document.createElement('canvas'), keyCx = keyCv.getContext('2d');
+// the name of a note you play lights up on its key, in the colour of the note, and dies away after you let go
+const nameGlow = new Map();
+function keyGlow(m, a, col = PITCH_GLOW[m % 12]) {
+  const k = KB.keys[m]; if (!k || a <= 0) return; const { top, h } = KB, c = v => col.replace(/[\d.]+\)$/, v + ')'), s = noteName(m), BH = h * 0.62;
+  let fs = Math.min(k.black ? 20 : 30, k.w * (k.black ? 0.8 : 0.62), h * 0.24); cx.save(); cx.globalAlpha = a; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const f = () => { cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }; f(); const w = cx.measureText(s).width; if (w > k.w * 0.86) { fs *= k.w * 0.86 / w; f(); }
+  const x = k.x + k.w / 2, y = k.black ? top + BH - 6 - fs * 0.7 : top + h - 8 - fs * 0.75;
+  // a light needs the dark around it: the end of the key goes dark behind the letters
+  cx.save(); if (k.black) rr(k.x, top, k.w, BH - 1, 3); else rr(k.x + 0.5, top + BH, k.w - 1, h - BH - 1, Math.min(5, k.w * 0.2)); cx.clip();
+  const y0 = Math.max(y - fs * 1.7, k.black ? top : top + BH), g = cx.createLinearGradient(0, y0, 0, y - fs * 0.4); g.addColorStop(0, 'rgba(8,10,18,0)'); g.addColorStop(1, 'rgba(8,10,18,.88)'); cx.fillStyle = g; cx.fillRect(k.x, y0, k.w, top + h - y0);
+  const R = Math.max(k.w * 0.6, fs), l = cx.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, c(0.55)); l.addColorStop(1, c(0)); cx.fillStyle = l; cx.fillRect(k.x, y - R, k.w, 2 * R); cx.restore();
+  cx.fillStyle = c(1); cx.shadowColor = c(1); for (const b of [22, 9]) { cx.shadowBlur = b * DPR; cx.fillText(s, x, y); }
+  cx.restore();
+}
+function drawKeyNames() {
+  const now = performance.now(), wants = keyLights() ? new Set(waitGroup().map(n => n.midi)) : new Set();
+  pressed.forEach((p, m) => nameGlow.set(m, { t: now, c: p.good === false ? p.c : undefined }));
+  nameGlow.forEach((o, m) => { const a = 1 - (now - o.t) / 450; if (a <= 0) nameGlow.delete(m); else if (!wants.has(m)) keyGlow(m, a * a, o.c); });   // a key that waits already shows its name
+}
 function drawKeys3d(now) {
   // the keys continue the road towards you: drawn flat first, then laid down in the same perspective
   const y1 = KB.top, kh = KB.h, G = roadGeo(y1);
@@ -4396,7 +4442,7 @@ function drawKeys3d(now) {
   const M = Math.min(y1, 90), oy = y1 - M, rw = Math.round(W * DPR), rh = Math.round((M + kh + 2) * DPR);
   if (keyCv.width !== rw || keyCv.height !== rh) { keyCv.width = rw; keyCv.height = rh; }
   const keep = cx; cx = keyCx; cx.setTransform(DPR, 0, 0, DPR, 0, -oy * DPR); cx.clearRect(0, oy, W, M + kh + 2);
-  drawKeyboard(now);
+  drawKeyboard(now); drawKeyNames();
   cx = keep;
   // glow above the keys stays flat, it already sits on the road at the hit line
   cx.drawImage(keyCv, 0, 0, rw, Math.round((M - 3) * DPR), 0, oy, W, M - 3);
