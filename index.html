@@ -1836,7 +1836,7 @@ const synth = {
       const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 900; mid.gain.value = 5; mid.Q.value = 0.8;
       tone.frequency.value = 6000; tone.connect(ws).connect(mid).connect(cab).connect(out);
     } else tone.connect(out);
-    out.connect(this.bus[bus] || this.master);
+    const end = outlet(c, out, this.bus[bus] || this.master);
     const att = k.att || 0.02;
     out.gain.setValueAtTime(0.0001, now); out.gain.linearRampToValueAtTime(vv * (k.g || 1) * gainMul, now + att);
     const srcs = [];
@@ -1859,7 +1859,7 @@ const synth = {
     const rel = k.rel || 0.25;
     const glided = this._glide !== null && this._glide !== undefined && bus === 'live';
     if (glided) { out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(vv * (k.g || 1) * gainMul * 0.6, now); out.gain.linearRampToValueAtTime(vv * (k.g || 1) * gainMul, now + 0.08); }
-    return { t0: now, bend(cents) { srcs.forEach(x => { if (x.detune) x.detune.setTargetAtTime(cents, c.currentTime, 0.02); }); }, stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, rel / 3); srcs.forEach(x => { try { x.stop(t0 + rel * 2.5); } catch (e) {} }); } };
+    return { t0: now, bend(cents) { srcs.forEach(x => { if (x.detune) x.detune.setTargetAtTime(cents, c.currentTime, 0.02); }); }, stop(at) { const t0 = fadeOut(c, end, at, rel / 3); srcs.forEach(x => { try { x.stop(t0 + rel * 3); } catch (e) {} }); } };
   },
   // a soft, slightly sour toot for a note outside the scale: hearable, never loud
   toot(m) {
@@ -1896,8 +1896,8 @@ const synth = {
     const src = c.createBufferSource(); src.buffer = this.piano.buf.get(s); src.playbackRate.value = Math.pow(2, (m - s) / 12);
     const tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 1200 + Math.pow(vel / 127, 1.5) * 9000;
     const out = c.createGain(); out.gain.value = Math.pow(vel / 127, 1.6) * 1.15 * gainMul;
-    src.connect(tone).connect(out).connect(this.bus[bus] || this.master); src.start(now);
-    return { stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, 0.18); try { src.stop(t0 + 1.6); } catch (e) {} } };
+    src.connect(tone).connect(out); src.start(now); const end = outlet(c, out, this.bus[bus] || this.master);
+    return { stop(at) { const t0 = fadeOut(c, end, at, 0.18); try { src.stop(t0 + 1.6); } catch (e) {} } };
   },
   // recorded drum machines, loaded on first use; until they are ready the synthesised kit plays
   kits: new Map(),
@@ -1925,10 +1925,10 @@ const synth = {
     g.gain.setValueAtTime(Math.min(1.6, v * 1.25 * (def.g || 1)), t0);
     const len = b.duration / (e[1] * pr) * Math.min(1, dm);
     if (dm < 1) g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
-    src.connect(g).connect(dest); src.start(t0); src.stop(t0 + len + 0.02);
+    src.connect(g); const end = outlet(c, g, dest); src.start(t0); src.stop(t0 + len + 0.02);
     // a closed or pedalled hi-hat cuts the ringing open one, like on a real stand
-    if (note === 46) this._oh = { g, t0 };
-    else if ((note === 42 || note === 44) && this._oh && this._oh.t0 < t0) { try { this._oh.g.gain.cancelScheduledValues(t0); this._oh.g.gain.setTargetAtTime(0, t0, 0.015); } catch (x) {} this._oh = null; }
+    if (note === 46) this._oh = { end, t0 };
+    else if ((note === 42 || note === 44) && this._oh && this._oh.t0 < t0) { fadeOut(c, this._oh.end, t0, 0.015); this._oh = null; }
     return true;
   },
   // hollow wood, for the keys and for the drum kit alike. A log drum: an electronic (FM) stroke, hollow and round;
@@ -2053,7 +2053,7 @@ const synth = {
     if ((SING[sound] || (ORCH[sound] && ORCH[sound].sung)) && sound !== 'theremin') return this.sing(sound, m, vel / 127, { bus, gain: gainMul, from: bus === 'live' ? this._glide : null });
     if (sound === 'concert') { if (this.piano.state === 'ready') return this.sampleVoice(m, vel, gainMul, bus); this.loadPiano(); sound = 'grand'; }
     if (ORCH[sound]) { if (snd) ORCH[sound].layers.forEach(L => this.loadOrch(L.dir)); const v = this.orchVoice(sound, m, vel, gainMul, bus); if (v) return v; sound = ORCH[sound].stand; }
-    const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[bus] || this.master);
+    const out = c.createGain(); out.gain.value = 0; const end = outlet(c, out, this.bus[bus] || this.master);
     const oscs = []; const osc = (type, freq) => { const o = c.createOscillator(); o.type = type; o.frequency.value = freq; oscs.push(o); return o; };
     const gain = (val) => { const g = c.createGain(); g.gain.value = val; return g; };
     const lp = (freq, q = 0.7) => { const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = freq; b.Q.value = q; return b; };
@@ -2103,7 +2103,7 @@ const synth = {
       out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(v, now + 0.004); out.gain.exponentialRampToValueAtTime(v * 0.4, now + 0.4); out.gain.exponentialRampToValueAtTime(0.0001, now + decay);
     } else if (sound === 'vibes' || sound === 'marimba') {
       const vib = sound === 'vibes';
-      decay = vib ? Math.max(1.2, 3.8 - (m - 48) * 0.035) : Math.max(0.35, 1.2 - (m - 48) * 0.015); release = vib ? 0.18 : 0.05;
+      decay = vib ? Math.max(1.4, 4.5 - (m - 48) * 0.038) : Math.max(0.35, 1.2 - (m - 48) * 0.015); release = vib ? 0.5 : 0.05;
       if (vib) {
         // the tremolo scales the tone instead of adding to its level, so it fades away with it; the bright partial goes first
         const trem = gain(1), lfo = osc('sine', 5); lfo.connect(gain(0.32)).connect(trem.gain); trem.connect(out);
@@ -2257,8 +2257,7 @@ const synth = {
       t0: now,
       bend(cents) { if (sound === 'theremin') oscs.forEach(o => { if (o.detune && o.frequency.value > 20) o.detune.setTargetAtTime(cents, c.currentTime, 0.02); }); },
       stop(at) {
-        const t0 = Math.max(at || c.currentTime, c.currentTime);
-        holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, release);
+        const t0 = fadeOut(c, end, at, release);
         oscs.forEach(o => { try { o.stop(t0 + release * 8 + 0.1); } catch (e) {} });
       }
     };
@@ -2280,7 +2279,7 @@ const synth = {
     const G = x => { const g = c.createGain(); g.gain.value = x; return g; };
     const F = (type, fq, q, db) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = Math.min(16000, fq); if (q) b.Q.value = q; if (db) b.gain.value = db; return b; };
     const nodes = [], pitched = [], pre = G(1), out = G(0);   // pitched: [parameter, its value at the written pitch]
-    out.connect(this.bus[n.bus] || this.bus.acc);
+    const tail = outlet(c, out, this.bus[n.bus] || this.bus.acc);
     // the string: a recording, the plucked-string model, or oscillators
     const S = BASS_SND[kind] || BASS_SND.ebass, sharp = S.sharp || 1; let lvl = Math.pow(vv, 1.3);
     if (S.osc) {
@@ -2332,8 +2331,8 @@ const synth = {
     if (H[3]) out.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.05), Math.max(t0 + 0.02, end));
     out.gain.setTargetAtTime(0, Math.max(t0 + 0.02, end), n.sl === 'out' ? 0.04 : S.rel || 0.02);
     nodes.forEach(([s, offset]) => { if (s.buffer) s.start(t0, offset); else s.start(t0); s.stop(t1 + 0.3); });
-    const v = { stop: when => { const q = Math.max(when || 0, c.currentTime); holdAt(out.gain, q); out.gain.setTargetAtTime(0, q, 0.02); nodes.forEach(([s]) => { try { s.stop(q + 0.15); } catch (e) {} }); } };
-    this.auto.add(v); setTimeout(() => { this.auto.delete(v); out.disconnect(); }, (t1 - c.currentTime + 0.6) * 1000);
+    const v = { stop: when => { const q = fadeOut(c, tail, when, 0.02); nodes.forEach(([s]) => { try { s.stop(q + 0.15); } catch (e) {} }); } };
+    this.auto.add(v); setTimeout(() => { this.auto.delete(v); tail.disconnect(); }, (t1 - c.currentTime + 0.6) * 1000);
     return v;
   },
   // a voice without steps: set(pitch, loudness) moves it freely while it sounds. Recorded instruments change to the
@@ -2343,7 +2342,7 @@ const synth = {
     const c = this.ctx, now = Math.max(c.currentTime, this.when || 0), k = ORCH[kind];
     const sets = k ? k.layers.map(L => this.loadOrch(L.dir)) : [], rec = !!k && sets.every(x => x && x.state === 'ready');
     const sp = rec ? null : SING[kind] || (k && SING[k.stand]) || SING[k && k.stand === 'brass' ? '_brass' : '_bow'];
-    const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); out.connect(o.into || this.bus[o.bus || 'live'] || this.master);
+    const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); const end = outlet(c, out, o.into || this.bus[o.bus || 'live'] || this.master);
     const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.4) * (rec ? k.g || 1 : 0.32 * sp.g) * (o.gain ?? 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const bright = (m, v) => Math.min(16000, rec ? 1200 + Math.pow(v, 1.3) * 9500 : hz(m) * (sp.cut[0] + sp.cut[1] * v) + 200);
     const nodes = new Set(), start = o.from ?? m0; let cur = m0, bendC = this.bendCents, stopped = false, set;
@@ -2362,7 +2361,7 @@ const synth = {
       const build = (m, at, first) => {
         const list = pick(m); if (segs && list.length === segs.length && list.every((s, j) => s.i === segs[j].i && s.n === segs[j].n)) return;
         const keep = segs ? segs.filter(s => list.some(l => l.i === s.i && l.n === s.n)) : [];
-        (segs || []).forEach(s => { if (!keep.includes(s)) { holdAt(s.g.gain, at); s.g.gain.setTargetAtTime(0, at, 0.035); s.src.forEach(x => { try { x.stop(at + 0.3); } catch (e) {} }); } });
+        (segs || []).forEach(s => { if (!keep.includes(s)) { s.g.gain.setTargetAtTime(0, at + 0.015, 0.035); s.src.forEach(x => { try { x.stop(at + 0.3); } catch (e) {} }); } });
         segs = list.map(l => { const old = keep.find(s => s.i === l.i); if (old) return old;
           const g = c.createGain(), amp = (l.L.g || 1) / (l.L.double ? 1.6 : 1), buf = sets[l.i].buf.get(l.n), lp = sets[l.i].loop.get(l.n); g.connect(tone);
           g.gain.setValueAtTime(first ? amp : 0, at); if (!first) g.gain.setTargetAtTime(amp, at, 0.035);
@@ -2393,7 +2392,7 @@ const synth = {
       t0: now,
       set(m, v) { if (stopped) return; const at = c.currentTime; cur = m; set(m, at, 0.012); const soft = at - now < att * 2 ? att / 2.5 : 0.025; out.gain.setTargetAtTime(lvl(v), at, soft); tone.frequency.setTargetAtTime(bright(m, v), at, 0.03); },
       bend(cents) { bendC = cents; if (!stopped) set(cur, c.currentTime, 0.02); },
-      stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); stopped = true; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, rel / 3); nodes.forEach(x => { try { x.stop(t0 + rel * 2.5 + 0.05); } catch (e) {} }); }
+      stop(at) { const t0 = fadeOut(c, end, at, rel / 3); stopped = true; nodes.forEach(x => { try { x.stop(t0 + rel * 3 + 0.05); } catch (e) {} }); }
     };
   },
   // the power chord: root, fifth and octave of the chosen instrument go through one amp together. It moves like a sing() voice, and
@@ -3349,8 +3348,16 @@ function grooveOf(style) {
   // b = beat counted from the first bar of the song, so two-bar patterns stay in step
   return (b, n, abs) => patHits(p, abs % p.beats);
 }
-// end an envelope at t0 from wherever it is, without the jump a cancelled ramp would cause (a click)
-function holdAt(p, t0) { if (p.cancelAndHoldAtTime) { try { p.cancelAndHoldAtTime(t0); return; } catch (e) {} } p.cancelScheduledValues(t0); p.setValueAtTime(p.value, t0); }
+// every tone leaves through a gain of its own that does nothing but the fade at the end, so its envelope never has to be cut off halfway
+function outlet(c, out, dest) { const e = c.createGain(); out.connect(e).connect(dest); return e; }
+// the fade starts level and ends level: a pure tone gives away every corner as a click
+const RELEASE_CURVE = new Float32Array(257); for (let i = 0; i < 256; i++) { const x = i / 25.6; RELEASE_CURVE[i] = (1 + x) * Math.exp(-x); }
+// fade out from t0 on. The sound card is always a few milliseconds ahead: a fade that begins "now" would begin in the past and jump
+function fadeOut(c, e, t0, tau) {
+  const t = Math.max(t0 || 0, c.currentTime + 0.015);
+  if (e._end !== undefined) { if (e._end <= t) return e._end; e.gain.cancelScheduledValues(t); }
+  e._end = t; e.gain.setValueCurveAtTime(RELEASE_CURVE, t, tau * 6); return t;
+}
 function grooveHits(b0, b1, speed, at0) {
   // all drum hits of the groove for the beat that starts at b0 (seconds in the song), as audio times
   const style = settings.drums, G = grooveOf(style); if (!G || !song || !synth.ctx) return;
