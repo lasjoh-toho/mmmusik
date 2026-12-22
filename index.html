@@ -2761,7 +2761,9 @@ function drawKitBand(now) {
 
 /* ---------- the glass keyboard: a pane over the keys. Left to right is the pitch without steps, bottom to top the loudness ---------- */
 const glassFits = () => GLIDERS.has(settings.sound) && !theoryOn() && !edit.on;
-const glassOn = () => (settings.glass || cam.on) && glassFits();
+// in the air the Glas button decides: on = gliding, off = the line that strikes the keys. The theremin has no keys, it always glides
+const airGlides = () => glassFits() && (!!settings.glass || settings.sound === 'theremin');
+const glassOn = () => cam.on ? airGlides() : settings.glass && glassFits();
 const glassTouch = new Map();   // pointer id -> the tone under that finger
 let glassTrails = [];
 // size of the picture at a height on the screen, 1 on the flat keyboard
@@ -3007,7 +3009,7 @@ async function camStart() {
       cam.make = make; cam.lm = await make('GPU').catch(() => { cam.tried = true; return make('CPU'); });
     }
     if (off()) return;
-    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [], keys: null, flat: 0 }); camCalm(); document.body.classList.add('cam'); ORCH.slide.layers.forEach(L => synth.loadOrch(L.dir));
+    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [], keys: null, flat: 0, glides: airGlides() }); camCalm(); document.body.classList.add('cam'); ORCH.slide.layers.forEach(L => synth.loadOrch(L.dir));
     camHint(true);
   } catch (e) {
     if (off()) return; camRelease();
@@ -3020,7 +3022,7 @@ async function camStart() {
 }
 function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
 function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); airKeysEnd(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
-function camHint(on) { camMsg(on && !glassFits() ? 'Halte die Hände wie am Klavier.<small>Flach nach vorne, die Finger zur Kamera.</small>' : on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.</small>' : ''); }
+function camHint(on) { camMsg(on && !airGlides() ? 'Halte die Hände wie am Klavier.<small>Flach nach vorne, die Finger zur Kamera.</small>' : on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.</small>' : ''); }
 // where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
 function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2 + cam.pan * h, w, h: hh }; }
 function camSee(now) {
@@ -3071,7 +3073,7 @@ function camSee(now) {
     if (g && g.metal && top && way > 0.2 && way / (now - top.at) * 1000 > 1.1) { cam.path = []; cam.low = P.cy; glassDive(g, g.out, top.v); return; }
     cam.path.push({ at: now, y: P.cy, v: loud });
   }
-  if (!glassFits()) { if (g) glassEnd('cam'); return; }   // the piano and all the others that cannot glide are only played with flat hands
+  if (!airGlides()) { if (g) glassEnd('cam'); return; }   // without glass, raised hands are silent: the keys are only played with flat hands
   if (!g) { glassStart('cam', m, loud, { air: true, metal: count === 'metal', loose: count === 'loose', shake: P.shake, drive: P.drive, minor: P.minor }).count = count; camHint(false); }
   else { cam.gap = cam.gap ? cam.gap + (Math.min(0.2, dt) * 1000 - cam.gap) * 0.25 : dt * 1000; g.count = count; g.drive = P.drive; g.minor = P.minor; g.shake = P.shake; g.way = { t0: performance.now(), ms: Math.max(8, Math.min(70, cam.gap)), m, v: loud, dm: cam.fx.speed / 1000, dv: cam.fv.speed / 1000 }; }
 }
@@ -3117,13 +3119,13 @@ function airMoving(K, now) {
   const v = K.move, x = Math.min(1, (now - v.t0) / AIR_MOVE); cam.pan = v.pan + (v.pan1 - v.pan) * x * x * (3 - 2 * x);
   return now - v.t0 < AIR_MOVE + 60;
 }
-// how long the line waits for flat hands: long, but with a gliding sound a raised hand wants to play that one soon
-const airWait = () => cam.hands.length && glassFits() ? 1500 : 10000;
+const AIR_WAIT = 10000;   // how long the line waits for flat hands
 // takes over the picture and says true while the hands play keys, or are just turning that way
 function airKeys(found, now) {
+  if (airGlides()) return false;
   const K = cam.keys;
   if (!K) {
-    // one hand has to lie flat for a moment and none may be raised: a loudness hand may well be flat while the other one plays the theremin
+    // one hand has to lie flat for a moment and none may be raised
     const flat = found.some(h => h.floor === 2) && found.every(h => h.floor), g = glassTouch.get('cam');
     if (!flat || (g && g.dive)) { cam.flat = 0; return false; }
     if (!cam.flat) cam.flat = now;
@@ -3133,7 +3135,7 @@ function airKeys(found, now) {
     cam.hands = found; return true;
   }
   if (found.some(h => h.floor)) K.flat = now;
-  cam.hands = found; if (now - K.flat > airWait()) { airKeysEnd(); return false; }
+  cam.hands = found; if (now - K.flat > AIR_WAIT) { airKeysEnd(); return false; }
   if (!found.length && now - K.flat > 1500) K.played = false;   // whoever comes back may sit differently
   const moving = airMoving(K, now);
   // each hand is followed by where it was; one that is lost for a moment keeps its keys
@@ -3186,7 +3188,7 @@ function drawAirWaves() {
 }
 // the line is a strip of black and white pieces, each exactly over its key and glowing in the colour of its note; a key that is held flares up
 function drawAirLine(now) {
-  const K = cam.keys, a = Math.max(0, Math.min(1, (now - K.born) / 250, (airWait() - (now - K.flat)) / 500)), y = airLineY(), h = 9, keys = []; cx.save();
+  const K = cam.keys, a = Math.max(0, Math.min(1, (now - K.born) / 250, (AIR_WAIT - (now - K.flat)) / 500)), y = airLineY(), h = 9, keys = []; cx.save();
   for (let m = KB.lo; m <= KB.hi; m++) if (KB.keys[m]) keys.push([KB.keys[m], PITCH[m % 12], airHolds(m)]);
   // first all the light, then the pieces on top of it, so no glow lies over the piece next door
   for (const [k, c, on] of keys) {
@@ -3262,7 +3264,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && cam.on && 
 function syncGlass() {
   // the piano in the air goes with every sound: without a gliding one the camera button stands alone, in free play or while it is on
   const fits = glassFits(), show = (fits || !edit.on && (settings.mode === 'free' || cam.on || cam.busy)) && !rec && !metroOpen() && !drawerOpen(), el = $('#glassChip');
-  if ($('#glassBtn').hidden === fits) { $('#glassBtn').hidden = !fits; $('#camBtn').title = fits ? 'Theremin per Kamera: spiel mit den Händen in der Luft' : 'Klavier in der Luft: spiel mit den Händen vor der Kamera'; syncGlassBtn(); } if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('glass-tools', show); }
+  const glides = airGlides(), look = fits + '|' + glides;
+  if (cam.on && cam.glides !== glides) { cam.glides = glides; airKeysEnd(); glassEnd('cam'); camCalm(); cam.hands = []; camHint(true); }   // the button or another instrument changed how the air is played
+  if (el.dataset.look !== look) { el.dataset.look = look; $('#glassBtn').hidden = !fits; $('#camBtn').title = glides ? 'Theremin per Kamera: spiel mit den Händen in der Luft' : 'Klavier in der Luft: spiel mit den Händen vor der Kamera'; syncGlassBtn(); } if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('glass-tools', show); }
   if (el.classList.contains('away') !== !!glassTouch.size) el.classList.toggle('away', !!glassTouch.size);
   if (!glassOn() && glassTouch.size) [...glassTouch.keys()].forEach(glassEnd);
   if (cam.on && edit.on) camStop();
@@ -5097,7 +5101,7 @@ stage.addEventListener('click', e => { if (grabClick && e.detail) { e.stopPropag
 $('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(); syncGlassBtn(); };
 $('#glassSnap').oninput = e => { settings.snap = +e.target.value; saveSettings(); };
 $('#glassSnap').ondblclick = () => { settings.snap = null; saveSettings(); };
-function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !glassFits() || !settings.glass && !cam.on; }
+function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !glassOn(); }
 syncGlassBtn();
 stage.addEventListener('pointerdown', e => {
   if (e.target !== cv || grabs.has(e.pointerId)) return;
