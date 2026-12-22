@@ -2448,6 +2448,7 @@ const SING = {
   saw: { osc: [['sine', 1, 1], ['sine', 2.003, 0.05], ['sine', 3.01, 0.015]], cut: [4, 3], vib: [6, 28], att: 0.16, rel: 0.9, g: 0.5 },
   glassharp: { osc: [['sine', 1, 0.9], ['sine', 1.0015, 0.3], ['sine', 2.001, 0.12], ['sine', 3.005, 0.04]], cut: [4, 5], trem: [4.3, 0.12], att: 0.3, rel: 1.1, g: 0.5 },
   aah: { osc: [['sawtooth', 1, 0.5], ['sawtooth', 1.004, 0.35], ['sawtooth', 0.9965, 0.35]], cut: [6, 14], vib: [5.2, 24], form: [[800, 7, 1.5], [1200, 9, 1], [2700, 10, 0.4], [3500, 12, 0.18]], att: 0.13, rel: 0.4, g: 1 },
+  hawaii: { osc: [['triangle', 1, 0.8], ['sawtooth', 1.001, 0.14], ['sine', 2, 0.16]], cut: [2, 5], att: 0.02, rel: 0.7, g: 0.55 },
   _bow: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45]], cut: [3, 5], vib: [5.4, 12], att: 0.08, rel: 0.3, g: 0.8 },
   _brass: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45], ['square', 1, 0.12]], cut: [1.5, 7], att: 0.05, rel: 0.2, g: 0.8 }
 };
@@ -2736,7 +2737,12 @@ function glassAt(x, y) {
   const k = KB.keys[KB.lo], [a, b] = glassY(), fx = W / 2 + (x - W / 2) / scaleAt(Math.max(a, Math.min(b, y)));
   return { m: Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, KB.lo + (fx - k.lx) / k.lw - 0.5)), v: Math.max(0, Math.min(1, (b - 5 - y) / (b - a - 14))) };
 }
-const glassVoice = g => g.metal ? synth.riff(settings.sound, g.out, g.v, g.drive) : synth.sing(settings.sound, g.out, g.v, { hand: true });
+// hang loose sounds like a lap steel guitar: a plucked recording at the start, and a soft tone below it that holds on
+function hawaii(m, v) {
+  const all = [synth.sing('hawaii', m, v, { hand: true }), orchState('slide') === 'ready' && synth.sing('slide', m, v, { hand: true, gain: 0.7 })].filter(Boolean);
+  return { set(m, v) { all.forEach(x => x.set(m, v)); }, bend(c) { all.forEach(x => x.bend(c)); }, stop() { all.forEach(x => x.stop()); } };
+}
+const glassVoice = g => g.loose ? hawaii(g.out, g.v) : g.metal ? synth.riff(settings.sound, g.out, g.v, g.drive) : synth.sing(settings.sound, g.out, g.v, { hand: true });
 function glassStart(id, m, v, extra) {
   if (settings.sound === 'theremin') [...glassTouch.keys()].forEach(glassEnd);   // a theremin has one voice
   const g = { raw: m, mid: m, out: m, v, near: null, seen: null, since: 0, trail: { p: [], end: 0 }, ...extra };
@@ -2812,10 +2818,10 @@ function glassMore(g, count, now, dt) {
     glassNear(c, now, fresh); glassInk(c, now);
   });
 }
-// the chosen instrument always stays: the metal hand sends it through an amp as a power chord, hang loose only plays it differently
+// the metal hand sends the chosen instrument through an amp as a power chord, hang loose takes the lap steel
 function glassHand(g) {
-  g.loose = g.count === 'loose'; const metal = g.count === 'metal'; if (!!g.metal === metal) return;
-  if (g.voice) g.voice.stop(); (g.more || []).forEach(moreEnd); g.more = []; g.metal = metal; g.soft = 1; g.voice = glassVoice(g);
+  const metal = g.count === 'metal', loose = g.count === 'loose'; if (!!g.metal === metal && !!g.loose === loose) return;
+  if (g.voice) g.voice.stop(); (g.more || []).forEach(moreEnd); g.more = []; g.metal = metal; g.loose = loose; g.soft = 1; g.voice = glassVoice(g);
 }
 // the dive bomb: as with a tremolo arm pushed all the way down, the chord falls more than two octaves and dies away.
 // It runs by itself, because a hand that rushes down is blurred and often lost for a moment
@@ -2966,7 +2972,7 @@ async function camStart() {
     }
     if (off()) return;
     if (!glassFits()) { const s = $('#soundSel'); s.value = 'theremin'; s.dispatchEvent(new Event('change')); }
-    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [] }); camCalm(); document.body.classList.add('cam');
+    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [] }); camCalm(); document.body.classList.add('cam'); ORCH.slide.layers.forEach(L => synth.loadOrch(L.dir));
     camHint(true);
   } catch (e) {
     if (off()) return; camRelease();
@@ -2979,7 +2985,7 @@ async function camStart() {
 }
 function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
 function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
-function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.<br>Zeigefinger und kleiner Finger 🤘: Powerchord. Hand kippen: Verzerrung. Schnell nach unten reißen: Der Ton stürzt ab.<br>Daumen und kleiner Finger 🤙: weich gleiten. Hand schütteln: Vibrato.</small>' : ''); }
+function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.</small>' : ''); }
 // where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
 function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2, w, h: hh }; }
 function camSee(now) {
