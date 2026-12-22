@@ -4594,7 +4594,7 @@ window.addEventListener('keydown', e => {
   if (!$('#bpVeil').hidden) { bassKey(e); return; }
   if (edit.on && !e.target.closest('input, select, textarea') && editKey(e)) { e.preventDefault(); return; }
   if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!$('#dpVeil').hidden) { if (e.code === 'Escape') dpClose(); else if (e.code === 'Space') { e.preventDefault(); $('#dpPlay').click(); } return; }
+  if (!$('#dpVeil').hidden) { if (e.code === 'Escape') { if ($('#dpFx').hidden) dpClose(); else fxClose(); } else if ((e.code === 'Delete' || e.code === 'Backspace') && fx.m !== null && !e.target.closest('input:not([type=range]), select')) { e.preventDefault(); $('#fxDel').click(); } else if (e.code === 'Space') { e.preventDefault(); $('#dpPlay').click(); } return; }
   if (metroOpen()) {
     if (e.code === 'Escape') { metroCancel(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); metroGoStop(); return; }
@@ -6140,6 +6140,9 @@ function dpResize(bar, bars) {
   dpRows(p).map(m => [m]).forEach(([m]) => { const r = p.steps[m] || []; p.steps[m] = Array.from({ length: beats * 4 }, (_, i) => r[i] ?? (bars === 2 && i >= bar * 4 ? r[i - bar * 4] || 0 : 0)); });
   p.beats = beats; p.bar = bar; dpPut(p); dpRender();
 }
+// in both editors a click selects and plays a sound, a double click or double tap opens its fine settings
+let tapLast = { key: '', at: 0 };
+function tapTwice(key, e) { const now = e.timeStamp, two = tapLast.key === key && now - tapLast.at < 500; tapLast = two ? { key: '', at: 0 } : { key, at: now }; return two; }
 $('#dpGrid').onclick = e => {
   const rm = e.target.closest('[data-rm]');
   if (rm) { const p = dpGet(); p.rows = dpRows(p).filter(m => m !== +rm.dataset.rm); delete p.steps[rm.dataset.rm]; dpPut(p); fxClose(); dpRender(); return; }
@@ -6147,9 +6150,10 @@ $('#dpGrid').onclick = e => {
   const b = e.target.closest('button[data-m]'); if (!b) return;
   if (e.shiftKey && fx.clip) { pasteAt(b.dataset.m, +b.dataset.i); return; }
   const p = dpGet(); const m = b.dataset.m, i = +b.dataset.i, row = p.steps[m] || (p.steps[m] = new Array(p.beats * 4).fill(0));
-  // an empty step gets a hit; a hit opens big in the effect editor
-  if (!hv(row[i])) { row[i] = 100; dpPut(p); b.outerHTML = dpCell(100, m, i, dpBeatsPerBar(p)); if (!dp.timer) { synth.ensure(); synth.drum(+m, 100); } return; }
-  fxOpen(m, i, b);
+  // an empty step gets a hit
+  const two = tapTwice('d' + m + '/' + i, e); if (!hv(row[i])) { fxClose(); row[i] = 100; dpPut(p); b.outerHTML = dpCell(100, m, i, dpBeatsPerBar(p)); if (!dp.timer) { synth.ensure(); synth.drum(+m, 100); } return; }
+  if (two || e.detail === 0) { fxOpen(m, i, b); return; }
+  fxClose(); fx.m = m; fx.i = i; b.classList.add('sel'); if (!dp.timer) fxTry();
 };
 $('#dpAdd').onchange = e => {
   const m = +e.target.value; if (!m) return; const p = dpGet();
@@ -6334,7 +6338,7 @@ $('#bpGrid').onclick = e => {
   if (note) { if (e.detail === 0) bxOpen(+note.dataset.n); return; }   // from the keyboard; the pointer is handled below
   const b = e.target.closest('.bc'); if (!b) return;
   const m = +b.dataset.m, i = +b.dataset.i, how = e.shiftKey && bed.clip ? clone(bed.clip) : { len: 2, v: 100 };
-  bxClose(); bed.sel = i;
+  bxClose(); bed.sel = i; tapTwice('b' + i, e);
   const p = bassChange(q => {
     // a note put into a longer one cuts it off there
     const on = q.notes.find(n => n.i < i && n.i + n.len > i); if (on) on.len = i - on.i;
@@ -6342,7 +6346,7 @@ $('#bpGrid').onclick = e => {
   });
   bassTry(p, bassSel(p));
 };
-// dragging a note moves it in time and pitch, its right edge changes the length; a tap opens it
+// dragging a note moves it in time and pitch, its right edge changes the length; a tap selects it, a double tap opens its settings
 $('#bpGrid').addEventListener('pointerdown', e => {
   const b = e.target.closest('.bn'); if (!b || e.button) return;
   const p = bassGet(), n = p.notes.find(x => x.i === +b.dataset.n); if (!n) return;
@@ -6363,9 +6367,9 @@ $('#bpGrid').addEventListener('pointermove', e => {
   bassFix(p); d.now = p; bed.sel = n.i; bassNotes(p);
   if (!d.size && n.m !== d.m) { d.m = n.m; bassTry(p, n); }
 });
-$('#bpGrid').addEventListener('pointerup', () => { const d = bed.drag; bed.drag = null; if (!d) return; clearTimeout(d.t);
+$('#bpGrid').addEventListener('pointerup', e => { const d = bed.drag; bed.drag = null; if (!d) return; clearTimeout(d.t);
   if (d.dot) { dotEnd(d.dot); const p = bassChange(q => { const n = q.notes.find(x => x.i === d.n0.i); n.v = d.dot.v; if (d.dot.off) n.off = d.dot.off; else delete n.off; }); bassTry(p, p.notes.find(x => x.i === d.n0.i)); return; }
-  if (!d.moved) { bxOpen(d.n0.i); return; } if (d.now) bassPut(d.now); });
+  if (!d.moved) { const i = d.n0.i; if (tapTwice('b' + i, e)) { bxOpen(i); return; } bxClose(); bed.sel = i; const p = bassGet(); bassNotes(p); bassTry(p, bassSel(p)); return; } if (d.now) bassPut(d.now); });
 $('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { clearTimeout(d.t); if (d.dot) dotEnd(d.dot); bed.sel = null; bassRender(); } });
 /* how one note is played */
 $('#bxArt').innerHTML = BASS_ART.map(([k, nm]) => `<button type="button" data-art="${k}">${nm}</button>`).join('');
