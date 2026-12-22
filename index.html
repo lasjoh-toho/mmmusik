@@ -1033,8 +1033,24 @@ table.scores tr.me td { color: var(--gold); }
 .bpm-box button:hover { background: var(--glass-2); }
 .bpm-box b { font: 500 13px var(--f-mono); min-width: 3ch; text-align: center; }
 .bpm-box small { font-size: 9.5px; color: var(--muted); margin-right: 4px; }
-.rhy-panel[data-mode=off] .m-show { display: none; }
-.rhy-panel[data-mode]:not([data-mode=sound]) .m-snd2 { display: none; }
+.rhy-panel[data-mode=visual] .m-snd2 { display: none; }
+/* three switches: metronome, drums and bass. What is on glows; the arrow shows its choices */
+.rhy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rhy-card { position: relative; min-width: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); transition: border-color .2s, box-shadow .2s, background .2s; }
+.rhy-card button { border: 0; background: transparent; cursor: pointer; }
+.rhy-card .rc-on { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 10px 6px 24px; color: var(--muted); border-radius: 14px; }
+.rhy-card .rc-ic { display: block; width: 40px; height: 40px; opacity: .6; transition: opacity .2s, filter .2s; }
+.rhy-card .rc-ic svg { width: 100%; height: 100%; }
+.rhy-card b { font: 600 12.5px Inter, system-ui, sans-serif; }
+.rhy-card small { max-width: 100%; height: 14px; font-size: 10.5px; line-height: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rhy-card .rc-more { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; display: grid; place-items: center; color: var(--muted); border-radius: 0 0 14px 14px; }
+.rhy-card .rc-more svg { width: 15px; height: 15px; transition: transform .2s; }
+.rhy-card .rc-more[aria-expanded=true] svg { transform: rotate(180deg); }
+.rhy-card button:hover { color: var(--fg); }
+.rhy-card.lit { border-color: rgba(220,185,120,.75); background: radial-gradient(90% 80% at 50% 25%, rgba(240,200,121,.24), rgba(220,185,120,.06)); box-shadow: 0 0 18px rgba(240,200,121,.28), inset 0 0 12px rgba(240,200,121,.1); }
+.rhy-card.lit .rc-on, .rhy-card.lit .rc-more { color: #f3dcae; }
+.rhy-card.lit .rc-ic { opacity: 1; filter: drop-shadow(0 0 7px rgba(240,200,121,.75)); }
+.rhy-card.lit small { color: var(--gold); }
 .rhy-panel .m-vol input { width: 140px; height: auto; margin: 0; transform: none; display: inline-block; }
 /* the about tab: sources and licences */
 .about p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
@@ -1074,16 +1090,19 @@ header.bar.hide2 { display: none !important; }
       <button class="pop-btn inst-btn" id="rhyBtn" title="Rhythmus zur Begleitung" aria-label="Rhythmus zur Begleitung" aria-expanded="false"><svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M16.01 46.64 L26.97 6.69 L25.06 6.11 L11.81 45.36Z"/><ellipse cx="26.76" cy="3.98" rx="1.52" ry="2.38" transform="rotate(17.0 26.76 3.98)"/><path d="M36.19 45.36 L22.94 6.11 L21.03 6.69 L31.99 46.64Z"/><ellipse cx="21.24" cy="3.98" rx="1.52" ry="2.38" transform="rotate(-17.0 21.24 3.98)"/></svg></button>
       <span class="k-lbl" id="rhyLbl">Rhythmus</span>
       <div class="pop-panel down inst-panel rhy-panel">
-        <div class="rhy-top"><div class="rf"><h4>Takt</h4><span class="seg" id="rSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
-          <div class="rf"><h4>Tempo</h4><span class="bpm-box"><button type="button" id="rBpmDown" aria-label="Langsamer">−</button><b id="rBpm">90</b><small>BPM</small><button type="button" id="rBpmUp" aria-label="Schneller">+</button></span></div></div>
-        <div class="rhy-top"><div class="rf"><h4>Metronom</h4><span class="seg" id="rModeSeg"><button data-metro-mode="sound" title="Holzklick wie ein echtes Pendel-Metronom, dazu das kleine Metronom unten rechts">Klang</button><button data-metro-mode="visual" title="Kein Ton, nur das kleine Metronom unten rechts zeigt den Schlag">Lautlos</button><button data-metro-mode="off" title="Kein Metronom">Aus</button></span></div>
+        <div class="rhy-top rhy-all" title="Tempo und Takt gelten für Metronom, Schlagzeug und Bass zusammen, beim freien Spielen und für neue Stücke"><div class="rf"><h4>Tempo</h4><span class="bpm-box"><button type="button" id="rBpmDown" aria-label="Langsamer">−</button><b id="rBpm">90</b><small>BPM</small><button type="button" id="rBpmUp" aria-label="Schneller">+</button></span></div>
+          <div class="rf"><h4>Takt</h4><span class="seg" id="rSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div></div>
+        <div class="rhy-cards" id="rhyCards">
+          <div class="rhy-card" data-rc="metro"><button type="button" class="rc-on" data-ron="metro" aria-pressed="false"><i class="rc-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h8l5 24H7z"/><path d="M8.500 21h15"/><path d="M16 21l7-14"/><circle cx="20.500" cy="12" r="1.600" fill="currentColor"/></svg></i><b>Metronom</b><small></small></button><button type="button" class="rc-more" data-rmore="metro" aria-expanded="false" aria-label="Metronom: Auswahl zeigen" title="Auswahl zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="rhy-card" data-rc="drums"><button type="button" class="rc-on" data-ron="drums" aria-pressed="false"><i class="rc-ic"></i><b>Schlagzeug</b><small></small></button><button type="button" class="rc-more" data-rmore="drums" aria-expanded="false" aria-label="Schlagzeug: Auswahl zeigen" title="Auswahl zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="rhy-card" data-rc="bass"><button type="button" class="rc-on" data-ron="bass" aria-pressed="false"><i class="rc-ic"></i><b>Bass</b><small></small></button><button type="button" class="rc-more" data-rmore="bass" aria-expanded="false" aria-label="Bass: Auswahl zeigen" title="Auswahl zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+        </div>
+        <div data-rtab="metro" hidden><div class="rhy-top"><div class="rf"><h4>Ton</h4><span class="seg" id="rModeSeg"><button data-metro-mode="sound" title="Klick, dazu das kleine Metronom unten rechts">An</button><button data-metro-mode="visual" title="Kein Ton, nur das kleine Metronom unten rechts zeigt den Schlag">Lautlos</button></span></div>
           <div class="rf m-snd2"><h4>Klang</h4><span class="seg" id="rSoundSeg"><button data-metro-sound="wood" title="Wie ein echtes Pendel-Metronom: Holzklick, auf der Eins die Glocke">Holz</button><button data-metro-sound="beep" title="Ein heller, elektronischer Klick">Elektronisch</button><button data-metro-sound="drums" title="Ein einfacher Schlagzeug-Beat">Schlagzeug</button></span></div>
           <div class="rf m-snd2"><h4>Lautstärke</h4><span class="m-vol"><input type="range" id="mVol" min="0" max="100" step="1" aria-label="Lautstärke des Metronoms"><b id="mVolPct">70</b></span></div>
-          <div class="rf m-show"><h4>Anzeige</h4><span class="seg" id="rShowSeg"><button data-metro-show="swing" title="Das Pendel schwingt im Takt">Pendel</button><button data-metro-show="light" title="Bei jedem Schlag leuchtet das Metronom kurz auf">Lichtimpuls</button></span></div></div>
-        <p class="note">Das Metronom läuft beim Aufnehmen und beim freien Spielen mit ▶. Takt und Tempo gelten fürs freie Spielen und für neue Stücke.</p>
-        <div class="rhy-top"><h4>Begleitung</h4><span class="seg" id="rhyTab"><button type="button" data-rt="drums" aria-pressed="true">Schlagzeug</button><button type="button" data-rt="bass" aria-pressed="false">Bass</button></span></div>
-        <div data-rtab="drums"><div class="drum-chips" id="drumChips"></div><p class="note">Der Rhythmus folgt Takt und Tempo des Liedes. Den Schlagzeug-Klang wählst du bei den Instrumenten. Nochmal auf einen gewählten Rhythmus klicken öffnet ihn im Editor, einen fertigen als Kopie.</p></div>
-        <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Der Bass spielt mit dem Schlagzeug zusammen und folgt Takt und Tempo. Nochmal auf eine gewählte Basslinie klicken öffnet sie im Editor.</p></div></div>
+          <div class="rf m-show"><h4>Anzeige</h4><span class="seg" id="rShowSeg"><button data-metro-show="swing" title="Das Pendel schwingt im Takt">Pendel</button><button data-metro-show="light" title="Bei jedem Schlag leuchtet das Metronom kurz auf">Lichtimpuls</button></span></div></div></div>
+        <div data-rtab="drums" hidden><div class="drum-chips" id="drumChips"></div><p class="note">Nochmal auf den gewählten Rhythmus klicken öffnet ihn im Editor.</p></div>
+        <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Nochmal auf die gewählte Basslinie klicken öffnet sie im Editor.</p></div></div>
     </div>
     <div class="tempo-ctl" title="Tempo des Liedes (↑ ↓)"><span class="k-lbl">Tempo</span><button class="t-step" id="speedDown" aria-label="Langsamer">−</button><span class="t-track"><input type="range" id="speed" min="25" max="110" step="5" value="100" aria-label="Tempo des Liedes in Prozent"><span class="t-thumb" id="speedPct" aria-hidden="true">100</span></span><button class="t-step" id="speedUp" aria-label="Schneller">+</button></div>
     <div class="knobs" aria-label="Lautstärke">
@@ -6238,7 +6257,7 @@ function syncMetroSegs() {
   document.querySelectorAll('[data-metro-show]').forEach(b => b.setAttribute('aria-pressed', settings['metro' + (b.dataset.metroShow === 'swing' ? 'Swing' : 'Light')] !== false));
   if ($('#rShowSel')) $('#rShowSel').value = (settings.metroSwing !== false ? '1' : '0') + (settings.metroLight !== false ? '1' : '0');
   if ($('#mSigBig')) $('#mSigBig').value = settings.metroSig;
-  $('#rBpm').textContent = settings.metroBpm; $('#metro').dataset.mode = $('.rhy-panel').dataset.mode = settings.metroMode || 'sound';
+  $('#rBpm').textContent = settings.metroBpm; $('#metro').dataset.mode = $('.rhy-panel').dataset.mode = settings.metroMode || 'sound'; if (window.__rhyReady) syncRhyCards();
 }
 // the pendulum and the flash of light can be switched on and off on their own
 $('#rShowSeg').addEventListener('click', e => { const b = e.target.closest('[data-metro-show]'); if (!b) return; const k = b.dataset.metroShow === 'swing' ? 'metroSwing' : 'metroLight'; settings[k] = settings[k] === false; saveSettings(); syncMetroSegs(); });
@@ -6943,7 +6962,7 @@ $('#bpDel').onclick = () => {
 /* the bass lines in the rhythm menu */
 function renderBassList() {
   const own = bassPats(), row = (v, p, ti) => `<button type="button" data-bass="${v}" aria-pressed="${settings.bass === v}"${ti ? ` class="own" title="${ti}"` : ''}><span>${esc(p.name)}</span><i>${p.bar ? p.bar + '/4' : ''}</i></button>`;
-  $('#bassChips').innerHTML = row('off', { name: 'Aus' }) + '<h5>Basslinien</h5>' + Object.entries(BASSLINES).map(([k, p]) => row(k, p)).join('')
+  $('#bassChips').innerHTML = '<h5>Basslinien</h5>' + Object.entries(BASSLINES).map(([k, p]) => row(k, p)).join('')
     + (own.length ? '<h5>Eigene Basslinien</h5>' + own.map(p => row('b:' + p.id, p, 'Eigene Basslinie (nochmal klicken zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-bpnew="1" title="Eine eigene Basslinie bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h28M2 10h28M2 15h28M2 20h28" opacity=".45"/><rect x="4" y="17.5" width="8" height="5" rx="2" fill="currentColor"/><rect x="14" y="12.5" width="5" height="5" rx="2" fill="currentColor"/><rect x="21" y="7.5" width="8" height="5" rx="2" fill="currentColor"/></svg><span>Eigene Basslinie</span></button>';
 }
@@ -6952,14 +6971,46 @@ $('#bassChips').onclick = e => {
   if (b.dataset.bpnew) { bassOpen(null); return; }
   const v = b.dataset.bass;
   if (v !== 'off' && settings.bass === v) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else bassCopyOf(BASSLINES[v], patName(BASSLINES[v].name, 'bass')); return; }
-  settings.bass = v; saveSettings(); syncInst(); synth.stopAuto();
-  const p = bassOf(v); if (p) synth.loadBass(p.sound);
-  if (song && song.jam && settings.mode === 'free') { const go = !!p || !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
+  pickBass(v); rhyRun(v !== 'off');
 };
-$('#rhyTab').onclick = e => {
+function pickBass(v) { settings.bass = v; saveSettings(); syncInst(); synth.stopAuto(); const p = bassOf(v); if (p) synth.loadBass(p.sound); }
+// metronome, drums and bass: each is a switch of its own, and only one list is open at a time
+const songDrums = () => !!song && !song.jam && song.parts.some(p => p.drum);
+const rhyLit = { metro: () => (settings.metroMode || 'sound') !== 'off', drums: () => settings.drums !== 'off' && (settings.drums !== 'file' || songDrums()), bass: () => !!bassOf(settings.bass) };
+let rhyShown = '';
+function rhyShow(k) {
+  rhyShown = k; document.querySelectorAll('.rhy-panel [data-rtab]').forEach(x => { x.hidden = x.dataset.rtab !== k; });
+  document.querySelectorAll('#rhyCards [data-rmore]').forEach(x => x.setAttribute('aria-expanded', x.dataset.rmore === k));
+  // it never reaches below the window: a long list scrolls inside
+  const p = $('.rhy-panel'); p.style.maxHeight = Math.max(200, innerHeight - p.getBoundingClientRect().top - 10) + 'px';
+}
+function syncRhyCards() {
+  if (!$('#rhyCards')) return; const plain = n => n.replace('&amp;', '&'), own = patOf(settings.drums), d = DRUMS.find(x => x[0] === settings.drums), b = bassOf(settings.bass);
+  const say = { metro: settings.metroMode === 'visual' ? 'lautlos' : { wood: 'Holz', beep: 'Elektronisch', drums: 'Schlagzeug' }[settings.metroSound || 'wood'], drums: own ? own.name : d ? plain(d[1]) : '', bass: b ? b.name : '' };
+  document.querySelectorAll('#rhyCards .rhy-card').forEach(c => { const k = c.dataset.rc, on = rhyLit[k](), btn = c.querySelector('.rc-on');
+    c.classList.toggle('lit', on); btn.setAttribute('aria-pressed', on); btn.title = c.querySelector('b').textContent + (on ? ' ausschalten' : ' einschalten'); c.querySelector('small').textContent = on ? say[k] : 'aus'; });
+  const f = document.querySelector('#drumChips [data-drum=file]'); if (f) f.hidden = !songDrums();
+}
+// free play runs as long as one of the three is on: switching one on starts it, switching the last one off stops it
+function rhyRun(on) {
+  if (!(song && song.jam && settings.mode === 'free') || rec) return;
+  if (on ? !playing : playing && !Object.values(rhyLit).some(f => f())) togglePlay();
+}
+function rhySwitch(k) {
+  const on = !rhyLit[k]();
+  if (k === 'metro') { if (!on) settings.metroLast = settings.metroMode || 'sound'; settings.metroMode = on ? settings.metroLast || 'sound' : 'off'; saveSettings(); syncMetroSegs(); }
+  else if (k === 'bass') { if (!on) settings.bassLast = settings.bass; pickBass(on ? (bassOf(settings.bassLast) ? settings.bassLast : Object.keys(BASSLINES)[0]) : 'off'); }
+  else {
+    if (!on && settings.drums !== 'file') settings.drumsLast = settings.drums;
+    const last = settings.drumsLast, known = last && (GROOVES[last] || patOf(last));
+    // off means "only what the file brings" as long as there is nothing in it, so the drums of the next song are not silenced
+    pickDrums(on ? songDrums() && !known ? 'file' : known ? last : settings.metroSig === '3/4' ? 'waltz' : 'pop' : songDrums() ? 'off' : 'file', true);
+  }
+  rhyShow(on ? k : rhyShown === k ? '' : rhyShown); syncRhyCards(); rhyRun(on);
+}
+$('#rhyCards').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  document.querySelectorAll('#rhyTab button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  document.querySelectorAll('.rhy-panel [data-rtab]').forEach(x => { x.hidden = x.dataset.rtab !== b.dataset.rt; });
+  if (b.dataset.rmore) rhyShow(rhyShown === b.dataset.rmore ? '' : b.dataset.rmore); else rhySwitch(b.dataset.ron);
 };
 // the built-in grooves are in 4/4 except those in GROOVE3; own patterns have the bar they were built in
 const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (GROOVE3.has(v)) return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
@@ -6968,7 +7019,7 @@ function renderDrumLists() {
   // a list in rows, each rhythm with its time signature, grouped like a menu
   const row = (v, n, sig, cls = '', ti = '') => `<button type="button" data-drum="${v}" aria-pressed="false"${cls ? ` class="${cls}"` : ''}${ti ? ` title="${ti}"` : ''}><span>${n}</span><i>${sig}</i></button>`;
   const grp = (h, keys) => `<h5>${h}</h5>` + keys.map(k => { const d = DRUMS.find(x => x[0] === k); return row(k, d[1], rhySig(k)); }).join('');
-  $('#drumChips').innerHTML = row('off', 'Aus', '') + row('file', 'Aus der Datei', '', '', 'Nur das Schlagzeug, das im Lied steht')
+  $('#drumChips').innerHTML = row('file', 'Aus der Datei', '', '', 'Nur das Schlagzeug, das im Lied steht')
     + grp('Modern', ['pop', 'rock', 'hiphop', 'trap', 'dubstep', 'house', 'techno', 'dnb', 'funk', 'disco', 'reggae'])
     + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'clave', 'waltz'])
     + grp('Indien', ['keherwa', 'dadra', 'tintal'])
@@ -7294,12 +7345,15 @@ $('#drumChips').onclick = e => {
   if (b.dataset.dpnew) { dpOpen(null); return; }
   if (b.dataset.drum.startsWith('p:') && settings.drums === b.dataset.drum) { dpOpen(b.dataset.drum.slice(2)); return; }
   if (GROOVES[b.dataset.drum] && settings.drums === b.dataset.drum) { const p = dpFromGroove(b.dataset.drum); dpPut(p); dpOpen(p.id); return; }
-  const s = $('#drumSel'); s.value = b.dataset.drum; s.dispatchEvent(new Event('change')); syncInst();
-  // free play follows the rhythm's time signature (a waltz is in 3/4)
-  const sig = rhySig(b.dataset.drum);
-  if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
-  if (song && song.jam && settings.mode === 'free') { const go = !['off', 'file'].includes(settings.drums) || !!bassOf(settings.bass); if (go !== playing) togglePlay(); }
+  pickDrums(b.dataset.drum); rhyRun(b.dataset.drum !== 'file');
 };
+// keepSig: switched on again, the drums keep the time signature that was set for all three
+function pickDrums(v, keepSig) {
+  const s = $('#drumSel'); s.value = v; s.dispatchEvent(new Event('change')); syncInst(); if (keepSig) return;
+  // free play follows the rhythm's time signature (a waltz is in 3/4)
+  const sig = rhySig(v);
+  if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
+}
 // the instrument button shows the whole orchestra on the stage; a click on an instrument picks it
 function bandPick(on) {
   document.body.classList.toggle('pick', on); $('#instCtl').classList.toggle('on', on); $('#instBtn').setAttribute('aria-expanded', on);
@@ -7308,7 +7362,8 @@ function bandPick(on) {
 }
 $('#instBtn').onclick = () => bandPick(!document.body.classList.contains('pick'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pick')) bandPick(false); });
-popToggle('#rhyCtl', '#rhyBtn');
+popToggle('#rhyCtl', '#rhyBtn', () => { rhyShow(''); syncRhyCards(); });
+['drums', 'bass'].forEach(k => { $(`#rhyCards [data-rc=${k}] .rc-ic`).innerHTML = INSTS.find(x => x[0] === (k === 'bass' ? 'ebass' : 'drumkit'))[2]; }); window.__rhyReady = true; syncRhyCards();
 // Safari on a tablet only allows sound when the finger is lifted, not when it comes down
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => synth.wake(), { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) synth.wake(); });
@@ -7328,7 +7383,7 @@ if (/[?&]test\b/.test(location.search)) {
 }
 function syncRhythm() {
   const v = settings.drums, d = DRUMS.find(x => x[0] === v), own = patOf(v), on = v !== 'off' && v !== 'file', bass = bassOf(settings.bass);
-  $('#rhyCtl').classList.toggle('on', on || !!bass);
+  syncRhyCards(); $('#rhyCtl').classList.toggle('on', on || !!bass);
   $('#rhyLbl').innerHTML = on ? (own ? esc(own.name) : d ? d[1] : 'Rhythmus') : bass ? esc(bass.name) : 'Rhythmus';
   $('#rhyBtn').title = 'Rhythmus zur Begleitung: ' + (own ? own.name : d ? d[1].replace('&amp;', '&') : v) + (bass ? ' · Bass: ' + bass.name : '');
 }
@@ -7345,7 +7400,7 @@ if (!(document.documentElement.requestFullscreen || document.documentElement.web
 syncInst();
 function popToggle(ctl, btn, onOpen) { $(btn).onclick = () => { const c = $(ctl); const o = !c.classList.contains('open'); c.classList.toggle('open', o); $(btn).setAttribute('aria-expanded', o); if (o && onOpen) onOpen(); }; }
 popToggle('#guideCtl', '#guideBtn', () => { if (+$('#guide').value === 0) setGuide(guideIsPre() ? 50 : 60); });
-document.addEventListener('pointerdown', e => { document.querySelectorAll('.pop-ctl.open').forEach(c => { if (!c.contains(e.target)) { c.classList.remove('open'); c.querySelector('.pop-btn').setAttribute('aria-expanded', 'false'); } }); });
+document.addEventListener('pointerdown', e => { document.querySelectorAll('.pop-ctl.open').forEach(c => { if (!c.contains(e.target)) { c.classList.remove('open'); c.querySelector('.pop-btn').setAttribute('aria-expanded', 'false'); if (playing) requestAnimationFrame(headRows); } }); });
 $('#guide').oninput = e => setGuide(+e.target.value); syncGuide();
 function syncRoad() {
   $('#road').value = 100 - settings.road;
@@ -7813,7 +7868,9 @@ folderStartup();
 // the header can wrap into two rows on small screens; while a song plays it is hidden
 function headRows() {
   const hb = document.querySelector('header.bar'); if (!hb) return;
-  hb.classList.remove('hide2'); const kids = [...hb.children]; if (!playing) return;
+  hb.classList.remove('hide2'); const kids = [...hb.children];
+  // but never in free play, where instruments and rhythm are picked while it runs, and never under an open menu
+  if (!playing || settings.mode === 'free' || hb.querySelector('.pop-ctl.open')) return;
   const vis = kids.filter(k => k.offsetParent), bot0 = Math.min(...vis.map(k => k.offsetTop + k.offsetHeight));
   // on a small screen (the header wraps) the whole header steps aside while playing, so more of the music ahead fits
   if (vis.some(k => k.offsetTop >= bot0)) hb.classList.add('hide2');
