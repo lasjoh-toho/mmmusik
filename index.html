@@ -2318,6 +2318,30 @@ const synth = {
       stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); stopped = true; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, rel / 3); nodes.forEach(x => { try { x.stop(t0 + rel * 2.5 + 0.05); } catch (e) {} }); }
     };
   },
+  // the power chord: root, fifth and octave go through one amp together. It moves like a sing() voice, and drive (0 to 1)
+  // turns the amp up without steps, from clean to a full growl
+  riff(m0, v0, d0 = 0) {
+    if (!this.ensure()) return null;
+    const c = this.ctx, now = c.currentTime, nodes = [], G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (type, f, q, gain) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (gain) b.gain.value = gain; return b; };
+    if (!this._riffCurve) { const n = 4097, a = this._riffCurve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(9 * x + 0.35) - Math.tanh(0.35); } }
+    const pitch = c.createConstantSource(); pitch.offset.value = (m0 - 60) * 100; nodes.push(pitch);
+    const mix = G(1), ws = c.createWaveShaper(), out = G(0), pre = G(1), post = G(1), cab = F('lowpass', 4200, 0.8); ws.curve = this._riffCurve; ws.oversample = '4x';
+    [[0, 0.3], [7, 0.3], [702, 0.24], [708, 0.12], [1200, 0.16]].forEach(([cents, a]) => { const x = c.createOscillator(), g = G(a); x.type = 'sawtooth'; x.frequency.value = 261.6256; x.detune.value = cents; pitch.connect(x.detune); x.connect(g).connect(mix); nodes.push(x); });
+    // in front of the amp the mud goes away, behind it the speaker takes the fizz
+    [F('highpass', 70, 0.7), pre, ws, post, F('highpass', 60, 0.7), F('peaking', 1500, 0.8, 4), cab, F('lowpass', 5200, 0.7), out].reduce((a, b) => a.connect(b), mix);
+    out.connect(this.bus.live || this.master); nodes.forEach(x => x.start(now));
+    const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.2) * RIFF_GAIN; let cur = m0, bendC = this.bendCents || 0, stopped = false;
+    const tune = tc => pitch.offset.setTargetAtTime((cur - 60) * 100 + bendC, c.currentTime, tc);
+    // so little signal that the amp stays straight, up to full saturation; what is lost in front comes back behind
+    const amp = (d, set) => { d = Math.max(0, Math.min(1, d)); const g = 0.02 * Math.pow(50, d); set(pre.gain, g); set(post.gain, 1 / Math.tanh(RIFF_EVEN * g)); set(cab.frequency, 1900 + 2300 * Math.min(1, d * 2)); };
+    amp(d0, (p, x) => p.setValueAtTime(x, now)); out.gain.setTargetAtTime(lvl(v0), now, 0.006);
+    return {
+      t0: now,
+      set(m, v, d) { if (stopped) return; cur = m; tune(0.012); if (d !== undefined) amp(d, (p, x) => p.setTargetAtTime(x, c.currentTime, 0.04)); out.gain.setTargetAtTime(lvl(v), c.currentTime, 0.02); },
+      bend(cents) { bendC = cents; if (!stopped) tune(0.02); },
+      stop() { if (stopped) return; stopped = true; const t0 = c.currentTime; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, 0.03); nodes.forEach(x => x.stop(t0 + 0.3)); setTimeout(() => out.disconnect(), 500); }
+    };
+  },
   // glissando: on strings and trombone a key pressed while another is still held slides there from the held note (chords pressed together do not)
   noteOn(m, vel) {
     if (this.hush) return;   // the glass makes the sound itself
@@ -2403,6 +2427,7 @@ const SING = {
   _bow: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45]], cut: [3, 5], vib: [5.4, 12], att: 0.08, rel: 0.3, g: 0.8 },
   _brass: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45], ['square', 1, 0.12]], cut: [1.5, 7], att: 0.05, rel: 0.2, g: 0.8 }
 };
+const RIFF_GAIN = 0.2, RIFF_EVEN = 3;
 // the instruments whose pitch has no steps: strings, brass, theremin and the other gliding sounds. The glass can lie over the keys for them
 const GLIDERS = new Set(['strings', 'violin', 'cello', 'contrabass', 'brasssec', 'trumpet', 'trombone', 'horn', 'tuba', 'brass', 'theremin', 'ondes', 'saw', 'glassharp', 'aah', 'slide']);
 // "Cs4" -> 61
@@ -2681,10 +2706,11 @@ function glassAt(x, y) {
   const k = KB.keys[KB.lo], [a, b] = glassY(), fx = W / 2 + (x - W / 2) / scaleAt(Math.max(a, Math.min(b, y)));
   return { m: Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, KB.lo + (fx - k.lx) / k.lw - 0.5)), v: Math.max(0, Math.min(1, (b - 5 - y) / (b - a - 14))) };
 }
+const glassVoice = g => g.metal ? synth.riff(g.out, g.v, g.drive) : synth.sing(settings.sound, g.out, g.v, { hand: true });
 function glassStart(id, m, v, extra) {
   if (settings.sound === 'theremin') [...glassTouch.keys()].forEach(glassEnd);   // a theremin has one voice
   const g = { raw: m, mid: m, out: m, v, near: null, seen: null, since: 0, trail: { p: [], end: 0 }, ...extra };
-  glassPitch(g, 0); g.voice = synth.sing(settings.sound, g.out, v, { hand: true });
+  glassPitch(g, 0); g.voice = glassVoice(g);
   glassTouch.set(id, g); glassTrails.push(g.trail); if (glassTrails.length > 60) glassTrails.shift();
   glassNear(g, performance.now(), true); return g;
 }
@@ -2705,13 +2731,61 @@ function glassNear(g, now, first) {
 }
 function glassEnd(id) {
   const g = glassTouch.get(id); if (!g) return; glassTouch.delete(id); if (g.voice) g.voice.stop(); g.trail.end = performance.now();
-  if (g.near !== null && ![...glassTouch.values()].some(o => o.near === g.near)) { synth.hush = true; try { noteOff(g.near - (settings.transp | 0)); } finally { synth.hush = false; } }
+  glassLet(g); (g.more || []).forEach(moreEnd);
 }
+// lets go of the key a tone was standing for, unless another finger still holds it
+function glassLet(g) {
+  if (g.near === null) return; const n = g.near; g.near = null;
+  if ([...glassTouch.values()].some(o => o.near === n || (o.more || []).some(c => c.near === n))) return;
+  synth.hush = true; try { noteOff(n - (settings.transp | 0)); } finally { synth.hush = false; }
+}
+/* chords in the air: further tones hang above the lowest one and glide along with it. Two fingers add the fifth, three the whole triad;
+   the third is major or minor, whichever belongs to the key of the piece (free play: C major) */
+function chordThird(root) {
+  const key = ((((song && song.keySf) | 0) * 7) % 12 + 12) % 12, has = k => [0, 2, 4, 5, 7, 9, 11].includes(((root + k - key) % 12 + 12) % 12);
+  return has(0) && has(3) && !has(4) ? 3 : 4;
+}
+function moreEnd(c) { if (c.voice) c.voice.stop(); c.trail.end = performance.now(); glassLet(c); }
+function glassMore(g, count, now, dt) {
+  // the third changes only when the hand really stands over another key, so a vibrato never flips major and minor
+  if (g.root == null || Math.abs(g.out - g.root) > 0.6) g.root = Math.round(g.out);
+  const want = g.metal ? [7, 12] : count === 2 ? [7] : count === 3 ? [chordThird(g.root), 7] : [], list = g.more || (g.more = []);
+  while (list.length > want.length) moreEnd(list.pop());
+  const soft = g.metal ? 1 : 1 / Math.sqrt(want.length + 1);   // the power chord is one voice, its further tones only light up their keys
+  g.soft = (g.soft || 1) + (soft - (g.soft || 1)) * (1 - Math.exp(-dt / 0.04));
+  want.forEach((iv, i) => {
+    let c = list[i]; const fresh = !c;
+    if (fresh) { c = list[i] = { iv, near: null, seen: null, since: 0, trail: { p: [], end: 0 } }; glassTrails.push(c.trail); }
+    c.iv += (iv - c.iv) * (1 - Math.exp(-dt / 0.05)); c.out = g.out + c.iv; c.v = g.v;
+    if (g.metal) c.voice = null; else if (fresh) c.voice = synth.sing(settings.sound, c.out, c.v * soft, { hand: true }); else if (c.voice) c.voice.set(c.out, c.v * g.soft);
+    glassNear(c, now, fresh); glassInk(c, now);
+  });
+}
+// the metal hand plugs in the electric guitar, any other shape goes back to the chosen instrument
+function glassMetal(g, on) {
+  if (!!g.metal === on) return; if (g.voice) g.voice.stop(); (g.more || []).forEach(moreEnd); g.more = []; g.metal = on; g.soft = 1; g.voice = glassVoice(g);
+}
+// the dive bomb: as with a tremolo arm pushed all the way down, the chord falls more than two octaves and dies away.
+// It runs by itself, because a hand that rushes down is blurred and often lost for a moment
+const DIVE = { ms: 1150, deep: 28 };
+function glassDive(g, m, v) { g.dive = { t0: performance.now(), m, v: Math.max(0.35, v) }; glassLet(g); (g.more || []).forEach(glassLet); }
+function glassFall(g, now) {
+  const D = g.dive, k = (now - D.t0) / DIVE.ms; if (k >= 1) { camDived(); return; }
+  g.out = D.m - DIVE.deep * Math.pow(k, 0.85); g.v = D.v * Math.min(1, (1 - k) / 0.35);
+  if (g.voice) g.voice.set(g.out, g.v); glassInk(g, now); (g.more || []).forEach(c => { c.out = g.out + c.iv; c.v = g.v; glassInk(c, now); });
+}
+function glassInk(g, now) { const p = g.trail.p, l = p[p.length - 1]; if (!l || now - l.at > 24) { p.push({ at: now, st: playing ? t : null, m: g.out, v: g.v }); if (p.length > 1500) p.shift(); } }
 function glassTick(dt) {
   if (!glassTouch.size) return; const now = performance.now();
   glassTouch.forEach(g => {
-    glassPitch(g, dt); if (g.voice) g.voice.set(g.out, g.v); glassNear(g, now);
-    const p = g.trail.p, l = p[p.length - 1]; if (!l || now - l.at > 24) { p.push({ at: now, st: playing ? t : null, m: g.out, v: g.v }); if (p.length > 1500) p.shift(); }
+    if (g.dive) { glassFall(g, now); return; }
+    // the camera only sees a new picture now and then, and always a little late: until the next one the tone travels on at the speed
+    // of the hand instead of waiting. A hand that rests or trembles has no speed worth following
+    if (g.way) {
+      const w = g.way, ms = Math.min(w.ms, now - w.t0) + 12, go = Math.max(0, Math.min(1, (Math.abs(w.dm) * 1000 - 1.5) / 3)), k = 1 - Math.exp(-dt / 0.014);
+      g.raw += (w.m + w.dm * ms * go - g.raw) * k; g.v += (Math.max(0, Math.min(1, w.v + w.dv * ms * go)) - g.v) * k;
+    }
+    glassPitch(g, dt); if (g.count) glassMetal(g, g.count === 'metal'); if (g.count) glassMore(g, g.count, now, dt); if (g.voice) g.voice.set(g.out, g.v * (g.soft || 1), g.drive); glassNear(g, now); glassInk(g, now);
   });
 }
 // how far beside the note: green on it, gold near it, red between the notes
@@ -2722,8 +2796,8 @@ function glassWants() {
   const out = []; for (let i = lb(song.all, t - song.maxDur, 'start'); i < song.all.length; i++) { const n = song.all[i]; if (n.start > t + 0.02) break; if (n.end > t && youRole(rn(n))) out.push(n.midi); } return out;
 }
 // the name of a tone and how many cents it is beside the clean note
-function toneLabel(m, x, y, fs) {
-  const n = Math.round(m), ct = Math.round((m - n) * 100), txt = noteName(Math.max(0, n), true) + (ct ? '  ' + (ct > 0 ? '+' : '−') + Math.abs(ct) : '');
+function toneLabel(m, x, y, fs, name) {
+  const n = Math.round(m), ct = Math.round((m - n) * 100), txt = (name || noteName(Math.max(0, n), true)) + (ct ? '  ' + (ct > 0 ? '+' : '−') + Math.abs(ct) : '');
   cx.font = `700 ${fs}px Inter, system-ui, sans-serif`; const h = fs * 1.85, tw = cx.measureText(txt).width + fs * 1.4, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2));
   cx.fillStyle = 'rgba(12,16,28,.92)'; rr(bx, y - h / 2, tw, h, h / 2); cx.fill(); cx.fillStyle = offCol(m - n); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, y + 0.5);
 }
@@ -2752,6 +2826,7 @@ function drawGlass(now) {
     cx.strokeStyle = offCol(o.out - n, 0.85); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(glassX(o.out, ya), ya); cx.lineTo(glassX(o.out, yb), yb); cx.stroke();
     const rg = cx.createRadialGradient(x, y, 0, x, y, r * 2); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.3, c); rg.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); cx.fillStyle = rg; cx.beginPath(); cx.arc(x, y, r * 2, 0, Math.PI * 2); cx.fill();
     cx.lineWidth = 2; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.stroke();
+    (o.more || []).forEach(m => { const mx = glassX(m.out, y), pc = ((Math.round(m.out) % 12) + 12) % 12; cx.fillStyle = PITCH[pc]; cx.beginPath(); cx.arc(mx, y, r * 0.8, 0, Math.PI * 2); cx.fill(); cx.stroke(); });
     if (id !== 'cam') toneLabel(o.out, x, ya - 18, 13);   // in the air the name floats at the hand
   });
   cx.restore();
@@ -2806,12 +2881,18 @@ function drawBand() {
 }
 /* ---------- playing in the air: the camera watches your hands. One hand is the pitch (it hangs exactly above its key), the other the
    loudness, high is loud. A single hand does both, a fist is silence. The picture is only looked at here in the browser ---------- */
-const cam = { on: false, busy: false, stream: null, video: null, lm: null, hands: [], seen: 0, last: -1, cost: 20, next: 0, lone: 0, fx: null, fv: null, run: 0 };
+const cam = { on: false, busy: false, stream: null, video: null, lm: null, hands: [], seen: 0, last: -1, cost: 20, next: 0, lone: 0, fx: null, fv: null, run: 0, low: null, path: [] };
 const CAM_DIR = /^https?:$/.test(location.protocol) ? new URL('vendor/mediapipe/', location.href).href : 'https://lasjoh-toho.github.io/mmmusik/vendor/mediapipe/';
 const HAND_LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
 function camMsg(html) { const el = $('#camMsg'); el.hidden = !html; if (html && el.innerHTML !== html) el.innerHTML = html; }
 // smooths a hand that rests and follows a hand that moves (one euro filter), so the tone neither trembles nor lags
-function euro(min, beta) { let x = null, dx = 0; const al = (fc, dt) => 1 / (1 + 1 / (2 * Math.PI * fc * dt)); return (v, dt) => { if (x === null || dt > 0.4) { x = v; dx = 0; return v; } dx += ((v - x) / dt - dx) * al(1, dt); x += (v - x) * al(min + beta * Math.abs(dx), dt); return x; }; }
+function euro(min, beta) {
+  let x = null, dx = 0; const al = (fc, dt) => 1 / (1 + 1 / (2 * Math.PI * fc * dt));
+  const f = (v, dt) => { if (x === null || dt > 0.4) { x = v; dx = 0; f.speed = 0; return v; } dx += ((v - x) / dt - dx) * al(4, dt); const p = x; x += (v - x) * al(min + beta * Math.abs(dx), dt); f.speed += ((x - p) / dt - f.speed) * 0.7; return x; };
+  f.speed = 0; return f;
+}
+// a fresh pair for the pitch and the loudness
+function camCalm() { cam.gap = 0; cam.fx = euro(1.6, 0.9); cam.fv = euro(1.5, 5); }
 async function camStart() {
   if (cam.on || cam.busy) return; cam.busy = true; const run = ++cam.run; synth.ensure(); syncGlassBtn();
   const off = () => run !== cam.run;
@@ -2831,7 +2912,7 @@ async function camStart() {
     }
     if (off()) return;
     if (!glassFits()) { const s = $('#soundSel'); s.value = 'theremin'; s.dispatchEvent(new Event('change')); }
-    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, fx: euro(1.6, 0.35), fv: euro(1.5, 1.2) }); document.body.classList.add('cam');
+    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [] }); camCalm(); document.body.classList.add('cam');
     camHint(true);
   } catch (e) {
     if (off()) return; camRelease();
@@ -2844,18 +2925,20 @@ async function camStart() {
 }
 function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
 function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
-function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides. Faust: Pause.</small>' : ''); }
+function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei oder drei Finger: Akkord. Faust: Pause.<br>Zeigefinger und kleiner Finger 🤘: Powerchord. Hand kippen: Verzerrung. Schnell nach unten reißen: Der Ton stürzt ab.</small>' : ''); }
 // where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
 function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2, w, h: hh }; }
 function camSee(now) {
   const v = cam.video; if (!v || v.readyState < 2 || v.currentTime === cam.last || now < cam.next) return; cam.last = v.currentTime;
   const t0 = performance.now(); let res; try { res = cam.lm.detectForVideo(v, t0); } catch (e) { return; }
   // on a slow computer it looks less often, so that the sound always has room
-  cam.cost += (performance.now() - t0 - cam.cost) * 0.2; camFaster(); cam.next = now + (cam.cost > 14 ? cam.cost * 0.9 : 0);
+  cam.cost += (performance.now() - t0 - cam.cost) * 0.2; camFaster(); cam.next = now + (cam.cost > 24 ? cam.cost * 0.5 : 0);
   const B = camBox(), dt = cam.seen ? (now - cam.seen) / 1000 : 0.03; cam.seen = now;
-  let found = (res.landmarks || []).map(p => { const q = p.map(o => ({ x: B.x + (1 - o.x) * B.w, y: B.y + o.y * B.h })), d = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y), palm = Math.max(1, d(0, 9));
-    // the fingertips curled in to the palm: a fist
-    return { q, palm, cx: (q[0].x + q[5].x + q[17].x) / 3, cy: (q[0].y + q[5].y + q[17].y) / 3, fist: [8, 12, 16, 20].filter(i => d(i, 0) < palm * 1.15).length >= 3 }; });
+  let found = (res.landmarks || []).map((p, hi) => { const q = p.map(o => ({ x: B.x + (1 - o.x) * B.w, y: B.y + o.y * B.h })), d = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y), palm = Math.max(1, d(0, 9));
+    // a finger is stretched when its tip is clearly further from the wrist than its middle joint; measured in space, so it also holds when the hand is tilted
+    const w = (res.worldLandmarks || [])[hi] || q, dw = (a, b) => Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y, (w[a].z || 0) - (w[b].z || 0));
+    const reach = [8, 12, 16, 20].map(i => dw(i, 0) / Math.max(1e-6, dw(i - 2, 0)));
+    return { q, palm, cx: (q[0].x + q[5].x + q[17].x) / 3, cy: (q[0].y + q[5].y + q[17].y) / 3, reach, lean: Math.atan2(q[9].x - q[0].x, q[0].y - q[9].y) * 180 / Math.PI }; });
   // the same hand seen twice counts once
   if (found.length === 2 && Math.hypot(found[0].cx - found[1].cx, found[0].cy - found[1].cy) < found[0].palm * 0.5) found.length = 1;
   // a hand keeps its job while it moves, also when the two cross; a new pair is told apart by its side
@@ -2871,13 +2954,45 @@ function camSee(now) {
     else { cam.was = null; found[0].job = 'pitch'; }
   } else if (old.length && now - (cam.gone || (cam.gone = now)) < 180) return;   // a single missed picture does not break the tone
   if (found.length) cam.gone = 0;
+  found.forEach(h => { if (h.reach) handShape(h, old.find(o => o.job === h.job), now, dt); });
   cam.hands = found;
   const P = found.find(h => h.job === 'pitch'), V = found.find(h => h.job === 'loud'), g = glassTouch.get('cam');
-  if (!P || P.fist) { if (g) glassEnd('cam'); cam.fx = euro(1.6, 0.35); cam.fv = euro(1.5, 1.2); return; }
-  const k = KB.keys[KB.lo], tip = P.q[8], raw = KB.lo + (tip.x - k.lx) / k.lw - 0.5, hgt = V ? V.cy : tip.y;
+  if (g && g.dive) { if (P) { P.at = { x: P.q[8].x, y: P.q[8].y }; cam.low = Math.max(cam.low, P.cy); } return; }
+  // after a dive the next chord comes when the hand goes up again
+  if (P && cam.low !== null) { cam.low = Math.max(cam.low, P.cy); if (P.count === 'metal' && P.cy > cam.low - KB.top * 0.1) return; cam.low = null; }
+  if (!P || P.fist) { if (g) glassEnd('cam'); camCalm(); return; }
+  const k = KB.keys[KB.lo], tip = P.q[8], tx = P.count === 'metal' ? upright(P) : tip.x, raw = KB.lo + (tx - k.lx) / k.lw - 0.5, hgt = V ? V.cy : tip.y;
   const m = Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, cam.fx(raw, dt))), loud = V && V.fist ? 0 : cam.fv(Math.max(0, Math.min(1, (KB.top * 0.86 - hgt) / (KB.top * 0.68))), dt);
   P.at = { x: tip.x, y: tip.y };
-  if (!g) { glassStart('cam', m, loud); camHint(false); } else { g.raw = m; g.v = loud; }
+  const was = old.find(h => h.job === 'pitch'), want = Math.max(0, Math.min(1, (Math.abs(P.lean) - TILT[0]) / (TILT[1] - TILT[0])));
+  P.drive = was && was.drive !== undefined ? was.drive + (want - was.drive) * (1 - Math.exp(-dt / 0.06)) : want;
+  const count = P.count === 4 ? 1 : P.count;
+  if (P.count !== 'metal') cam.path = [];
+  else {
+    // torn down: a fifth of the stage within a quarter of a second. The chord falls from where the hand was before
+    const past = cam.path, last = past[past.length - 1]; cam.path = past.filter(o => now - o.at < 250); if (!cam.path.length && last && now - last.at < 500) cam.path = [last];
+    const top = cam.path.reduce((a, o) => !a || o.y < a.y ? o : a, null), way = top ? (P.cy - top.y) / KB.top : 0;
+    if (g && g.metal && top && way > 0.2 && way / (now - top.at) * 1000 > 1.1) { cam.path = []; cam.low = P.cy; glassDive(g, g.out, top.v); return; }
+    cam.path.push({ at: now, y: P.cy, v: loud });
+  }
+  if (!g) { glassStart('cam', m, loud, { metal: count === 'metal', drive: P.drive }).count = count; camHint(false); }
+  else { cam.gap = cam.gap ? cam.gap + (Math.min(0.2, dt) * 1000 - cam.gap) * 0.25 : dt * 1000; g.count = count; g.drive = P.drive; g.way = { t0: performance.now(), ms: Math.max(8, Math.min(70, cam.gap)), m, v: loud, dm: cam.fx.speed / 1000, dv: cam.fv.speed / 1000 }; }
+}
+// the metal hand leaned to either side turns up the distortion: up to 12 degrees it stays clean, from 50 on it is all there.
+// The tone stays where the finger would be if the hand stood upright, so leaning it does not change the pitch
+const TILT = [12, 50];
+function upright(h) { const a = h.lean * Math.PI / 180, x = h.q[8].x - h.q[0].x, y = h.q[8].y - h.q[0].y; return h.q[0].x + x * Math.cos(a) + y * Math.sin(a); }
+function camDived() { glassEnd('cam'); camCalm(); }
+// how many fingers a hand shows: none is a fist, one to three are the tones of a chord, four an open hand.
+// Index and little finger up with the two between them folded is the metal hand, not a chord of two.
+// Half bent fingers say nothing, then the last clear shape stays; a new shape has to hold for a moment before it counts
+function handShape(h, o, now, dt) {
+  const up = h.reach.filter(x => x > 1.2).length, in_ = h.reach.filter(x => x < 1.08).length, before = o && o.count !== undefined ? o.count : null;
+  const [a, b, c, d] = h.reach, horns = a > 1.2 && d > 1.2 && Math.max(b, c) < 1.12;
+  const see = horns ? 'metal' : up + in_ === 4 ? up : before === null ? (up ? 4 : 0) : before;
+  h.count = before === null ? see : before; h.see = see; h.since = o && o.see === see ? o.since : now;
+  if (see !== h.count && (now - h.since >= 60 || dt > 0.06)) h.count = see;
+  h.fist = h.count === 0;
 }
 // without a real graphics chip the plain processor can be quicker: try it once and keep the faster one
 function camFaster() {
@@ -2885,6 +3000,10 @@ function camFaster() {
   if (cam.other) { if (cam.cost > cam.before) { const x = cam.lm; cam.lm = cam.other; cam.cost = cam.before; x.close(); } else cam.other.close(); cam.other = null; return; }
   if (cam.tried || cam.cost < 40) return; cam.tried = true;
   cam.make('CPU').then(lm => { cam.other = cam.lm; cam.before = cam.cost; cam.lm = lm; cam.cost = 20; cam.n = 0; }).catch(() => {});
+}
+function chordName(g) {
+  const more = g.more || [], n = Math.max(0, Math.round(g.out)); if (!more.length) return '';
+  return g.metal || more.length === 1 ? noteName(n) + '5' : noteName(n) + (chordThird(g.root) === 3 ? 'm' : '');
 }
 function drawCam(now) {
   camSee(now); if (!cam.on) return;
@@ -2895,9 +3014,10 @@ function drawCam(now) {
     const sh = cx.createLinearGradient(0, 0, 0, y1); sh.addColorStop(0, 'rgba(8,10,24,.35)'); sh.addColorStop(1, 'rgba(6,8,18,.75)'); cx.fillStyle = sh; cx.fillRect(0, 0, W, y1); }
   const n = g ? ((Math.round(g.out) % 12) + 12) % 12 : 0, col = g ? PITCH[n] : 'rgba(200,215,240,1)';
   for (const h of cam.hands) {
-    const c = h.job === 'loud' ? 'rgba(170,215,255,1)' : col, lw = Math.max(2, h.palm * 0.05); cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
+    const metal = h.job === 'pitch' && h.count === 'metal', c = h.job === 'loud' ? 'rgba(170,215,255,1)' : metal ? `rgba(255,${Math.round(215 - 135 * (h.drive || 0))},${Math.round(150 - 110 * (h.drive || 0))},1)` : col, lw = Math.max(2, h.palm * 0.05); cx.lineCap = cx.lineJoin = 'round'; cx.globalAlpha = h.fist ? 0.4 : 0.95;
     for (const [w, a] of [[3.4, 0.22], [1, 1]]) { cx.strokeStyle = c.replace(/[\d.]+\)$/, a + ')'); cx.lineWidth = lw * w; HAND_LINES.forEach(l => { cx.beginPath(); l.forEach((i, j) => j ? cx.lineTo(h.q[i].x, h.q[i].y) : cx.moveTo(h.q[i].x, h.q[i].y)); cx.stroke(); }); }
-    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach(i => { cx.beginPath(); cx.arc(h.q[i].x, h.q[i].y, lw * 0.9, 0, Math.PI * 2); cx.fill(); });
+    const few = metal || h.job === 'pitch' && h.count > 0 && h.count < 4;   // the fingers that make the chord carry bigger lights
+    cx.fillStyle = '#fff'; [4, 8, 12, 16, 20].forEach((i, j) => { const on = few && j && h.reach[j - 1] > 1.14; cx.beginPath(); cx.arc(h.q[i].x, h.q[i].y, lw * (on ? 1.8 : 0.9), 0, Math.PI * 2); cx.fill(); });
     if (h.job === 'loud') { // the loudness as a glowing column beside its hand
       const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
   }
@@ -2908,7 +3028,7 @@ function drawCam(now) {
     const bm = cx.createLinearGradient(0, y, 0, y1); bm.addColorStop(0, col); bm.addColorStop(1, col.replace(/[\d.]+\)$/, '.25)')); cx.globalAlpha = 0.35 + 0.65 * g.v; cx.strokeStyle = bm; cx.lineWidth = 2 + 5 * g.v; cx.beginPath(); cx.moveTo(P.at.x, y); cx.lineTo(x, y1); cx.stroke();
     const gap = Math.max(12, 70 - (g.out - 36) * 0.9), ph = (now * 0.09) % gap; cx.lineWidth = 2; cx.strokeStyle = col;
     for (let i = 0; i < 6; i++) { const rad = 12 + i * gap + ph; cx.globalAlpha = Math.max(0, 1 - rad / (7 * gap)) * g.v * 0.8; cx.beginPath(); cx.arc(P.at.x, y, rad, 0, Math.PI * 2); cx.stroke(); }
-    cx.globalAlpha = 1; toneLabel(g.out, P.at.x, Math.max(28, Math.min(y1 - 60, y - 44)), 20);
+    cx.globalAlpha = 1; toneLabel(g.out, P.at.x, Math.max(28, Math.min(y1 - 60, y - 44)), 20, chordName(g));
   }
   cx.restore();
 }
