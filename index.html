@@ -3079,18 +3079,21 @@ function palmFloor(q, wide, reach) {
   return knuckles > -0.55 && tips > -0.72 && (knuckles > -0.1 || reach.filter(x => x > 0.95).length > 2) ? 2 : 1;
 }
 const AIR_TIPS = [4, 8, 12, 16, 20];
-// where the line belongs: a little below the lowest fingertip. A wide stage shows only the middle of the camera picture, and hands lying flat
-// are mostly far down in it; then the picture slides until they and the line are well in sight. It takes a moment, and nothing sounds meanwhile
+// the line stands still, about 2 cm above the keys on a usual screen. What moves is the camera picture: when the hands come in, it slides until
+// the resting fingertips hang just above the line, a little beyond its own edge if need be. Nothing sounds in that moment
+const airLineY = () => KB.top - Math.min(90, KB.top * 0.3);
 const AIR_MOVE = 250;
 function airPlace(K, found, now) {
   const h = KB.top, B = camBox(), mid = (h - B.h) / 2, low = Math.max(...found.map(o => Math.max(...AIR_TIPS.map(i => o.q[i].y)) + o.wide * 0.22)) - B.y;
-  const y = Math.max(h - B.h, Math.min(0, Math.max(h * 0.45 - low, Math.min(h * 0.8 - low, mid))));
-  K.move = { t0: now, pan: cam.pan, line: K.line, pan1: (y - mid) / h, line1: Math.max(0.3, Math.min(0.92, (y + low) / h)) }; K.off = 0;
+  const y = Math.max(h * 0.7 - B.h, Math.min(h * 0.15, airLineY() - low));
+  K.move = { t0: now, pan: cam.pan, pan1: (y - mid) / h }; K.off = 0;
 }
 function airMoving(K, now) {
-  const v = K.move, x = Math.min(1, (now - v.t0) / AIR_MOVE), e = x * x * (3 - 2 * x); cam.pan = v.pan + (v.pan1 - v.pan) * e; K.line = v.line + (v.line1 - v.line) * e;
+  const v = K.move, x = Math.min(1, (now - v.t0) / AIR_MOVE); cam.pan = v.pan + (v.pan1 - v.pan) * x * x * (3 - 2 * x);
   return now - v.t0 < AIR_MOVE + 60;
 }
+// how long the line waits for flat hands: long, but with a gliding sound a raised hand wants to play that one soon
+const airWait = () => cam.hands.length && glassFits() ? 1500 : 10000;
 // takes over the picture and says true while the hands play keys, or are just turning that way
 function airKeys(found, now) {
   const K = cam.keys;
@@ -3101,12 +3104,12 @@ function airKeys(found, now) {
     if (!cam.flat) cam.flat = now;
     if (now - cam.flat < 180) { if (g) return false; cam.hands = found; return true; }   // no tone slips out while the hands come in flat
     glassEnd('cam'); camCalm(); camHint(false); cam.lone = cam.gone = 0; cam.was = null; cam.low = null;
-    const N = cam.keys = { line: 0.92, hands: [], born: now, flat: now, off: 0 }; airPlace(N, found, now); N.move.line = N.line = N.move.line1;
+    airPlace(cam.keys = { hands: [], born: now, flat: now, off: 0, played: false }, found, now);
     cam.hands = found; return true;
   }
   if (found.some(h => h.floor)) K.flat = now;
-  // fingers pointing straight at the camera are sometimes lost from sight: then the line waits a little longer than for a hand that was raised
-  if (now - K.flat > (found.length ? 450 : 1500)) { airKeysEnd(); return false; }
+  cam.hands = found; if (now - K.flat > airWait()) { airKeysEnd(); return false; }
+  if (!found.length && now - K.flat > 1500) K.played = false;   // whoever comes back may sit differently
   const moving = airMoving(K, now);
   // each hand is followed by where it was; one that is lost for a moment keeps its keys
   const left = [...K.hands], pairs = [];
@@ -3121,16 +3124,16 @@ function airKeys(found, now) {
     const p = h.q[AIR_TIPS[j]], gone = f.at !== undefined && now > f.at ? (now - f.at) / 1000 : 0, sp = gone && gone < 0.3 ? (p.y - f.y) / h.wide / gone : 0;   // in widths of the hand per second
     f.x = p.x; f.y = p.y; f.at = now;
     // the picture is always a little late, so a finger that is rushing down strikes just before it is seen on the line
-    const deep = (p.y - K.line * KB.top) / h.wide + (sp > 2 ? Math.min(sp, 12) * 0.02 : 0);
+    const deep = (p.y - airLineY()) / h.wide + (sp > 2 ? Math.min(sp, 12) * 0.02 : 0);
     if (moving) { f.ready = deep < -0.09; return; }
     if (f.m !== null) { if (deep < -0.09) airLift(f); }
     else if (deep < -0.09) f.ready = true;
     // a finger takes its neighbours along a little: right after one has struck, the next one has to go clearly deeper
     else if (deep >= (h.air.tips.some((o, i) => Math.abs(i - j) === 1 && o.m !== null && performance.now() - o.t0 < 250) ? 0.12 : 0) && f.ready && h.floor) airStrike(f, sp);
   });
-  // the line stays where it is while you play. Only when the hands rest clearly higher than it, or came to lie below it without playing, it comes after them
-  const seen = found.filter(h => !h.blur), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => (y - K.line * KB.top);
-  const high = rest && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -0.72 * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
+  // the picture stays where it is while you play. It only slides again when the hands came to lie below the line without playing, or, before the first note, rest far above it
+  const seen = found.filter(h => !h.blur), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => y - airLineY();
+  const high = rest && !K.played && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -0.72 * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
   if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > 300) airPlace(K, seen, now);
   cam.hands = found; return true;
 }
@@ -3139,7 +3142,7 @@ const airHolds = m => !!cam.keys && cam.keys.hands.some(h => h.tips.some(f => f.
 function airStrike(f, speed) {
   f.ready = false; const k = KB.keys[KB.lo], m = KB.lo + Math.floor((f.x - k.lx) / k.lw); if (m < KB.lo || m > KB.hi) return;
   f.vel = Math.round(24 + 100 * Math.max(0, Math.min(1, Math.log(Math.max(0.7, speed) / 0.7) / Math.log(18)))); f.t0 = performance.now();
-  const tr = settings.transp | 0; if (airHolds(m)) noteOff(m - tr); f.m = m; synth.ensure(); noteOn(m - tr, f.vel);
+  const tr = settings.transp | 0; if (airHolds(m)) noteOff(m - tr); f.m = m; cam.keys.played = true; synth.ensure(); noteOn(m - tr, f.vel);
   airWaves.push({ x: f.x, c: PITCH[m % 12], v: f.vel / 124, t0: f.t0 }); if (airWaves.length > 24) airWaves.shift();
 }
 function airLift(f) { if (f.m === null) return; const m = f.m; f.m = null; if (!airHolds(m)) noteOff(m - (settings.transp | 0)); }
@@ -3148,7 +3151,7 @@ function airKeysEnd() { const K = cam.keys; if (K) K.hands.forEach(h => h.tips.f
 // in the colour of the note, wider and brighter for a harder touch
 let airWaves = [];
 function drawAirWaves() {
-  const now = performance.now(), y = cam.keys.line * KB.top + 4.5, ms = 1000; airWaves = airWaves.filter(w => now - w.t0 < ms); cx.save();
+  const now = performance.now(), y = airLineY() + 4.5, ms = 1000; airWaves = airWaves.filter(w => now - w.t0 < ms); cx.save();
   for (const w of airWaves) for (let i = 0; i < 4; i++) {
     const x = (now - w.t0 - i * 110) / (ms - 330); if (x <= 0 || x >= 1) continue;
     const r = 6 + (34 + 56 * w.v) * (1 - (1 - x) * (1 - x)); cx.strokeStyle = w.c; cx.globalAlpha = (1 - x) * (0.4 + 0.6 * w.v); cx.lineWidth = 1 + 2 * (1 - x) * (0.5 + w.v);
@@ -3158,7 +3161,7 @@ function drawAirWaves() {
 }
 // the line is a strip of black and white pieces, each exactly over its key and glowing in the colour of its note; a key that is held flares up
 function drawAirLine(now) {
-  const K = cam.keys, a = Math.min(1, (now - K.born) / 250), y = K.line * KB.top, h = 9, keys = []; cx.save();
+  const K = cam.keys, a = Math.max(0, Math.min(1, (now - K.born) / 250, (airWait() - (now - K.flat)) / 500)), y = airLineY(), h = 9, keys = []; cx.save();
   for (let m = KB.lo; m <= KB.hi; m++) if (KB.keys[m]) keys.push([KB.keys[m], PITCH[m % 12], airHolds(m)]);
   // first all the light, then the pieces on top of it, so no glow lies over the piece next door
   for (const [k, c, on] of keys) {
@@ -3166,7 +3169,7 @@ function drawAirLine(now) {
     g.addColorStop(0, col(0)); g.addColorStop(e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(e, col(on ? 1 : 0.75)); g.addColorStop(1 - e, col(on ? 1 : 0.75)); g.addColorStop(1 - e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(1, col(0));
     cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(k.lx, y - r, k.lw, h + 2 * r);
   }
-  for (const [k, c, on] of keys) { cx.fillStyle = c; cx.fillRect(k.lx, y - 1.5, k.lw, h + 3); cx.fillStyle = on ? c : k.black ? '#0b0d14' : '#f7f7f4'; cx.fillRect(k.lx + 1, y, k.lw - 2, h); }
+  for (const [k, c, on] of keys) { cx.globalAlpha = a; cx.fillStyle = c; cx.fillRect(k.lx, y - 1.5, k.lw, h + 3); cx.fillStyle = on ? c : k.black ? '#0b0d14' : '#f7f7f4'; cx.fillRect(k.lx + 1, y, k.lw - 2, h); }
   cx.restore();
 }
 function camDived() { glassEnd('cam'); camCalm(); }
