@@ -1766,9 +1766,10 @@ const synth = {
       this.master.connect(comp); this.master.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(comp);
       comp.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    return true;
+    this.wake(); return true;
   },
+  // an iPad also knows "interrupted": after the camera, a call or another app the sound stays off until somebody asks for it again
+  wake() { const c = this.ctx; if (c && c.state !== 'running' && c.state !== 'closed') { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } },
   setVol(v) { if (this.master) this.master.gain.value = v / 100 * 0.6; },
   setBus(k, v) { if (this.bus) this.bus[k].gain.value = v / 100; },
   // recorded grand piano (Salamander Grand Piano by Alexander Holm, CC BY 3.0), one sample every minor third
@@ -5121,7 +5122,8 @@ $('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(
 $('#glassSnap').oninput = e => { settings.snap = +e.target.value; saveSettings(); };
 $('#glassSnap').ondblclick = () => { settings.snap = null; saveSettings(); };
 function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !glassOn(); }
-syncGlassBtn();
+// not right away: it asks for the note editor, which is only made further down. With a gliding instrument from last time the whole app stopped here
+requestAnimationFrame(syncGlassBtn);
 stage.addEventListener('pointerdown', e => {
   if (e.target !== cv || grabs.has(e.pointerId)) return;
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -7360,6 +7362,23 @@ $('#instBtn').onclick = () => bandPick(!document.body.classList.contains('pick')
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pick')) bandPick(false); });
 popToggle('#rhyCtl', '#rhyBtn', () => { rhyShow(''); syncRhyCards(); });
 ['drums', 'bass'].forEach(k => { $(`#rhyCards [data-rc=${k}] .rc-ic`).innerHTML = INSTS.find(x => x[0] === (k === 'bass' ? 'ebass' : 'drumkit'))[2]; }); window.__rhyReady = true; syncRhyCards();
+// Safari on a tablet only allows sound when the finger is lifted, not when it comes down
+['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => synth.wake(), { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) synth.wake(); });
+// self-check for a device that cannot be tried elsewhere: ?test at the end of the address shows on the screen what happens
+if (/[?&]test\b/.test(location.search)) {
+  const box = document.createElement('pre'), log = [], t0 = performance.now(); let last = t0, slow = 0;
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:200;margin:0;padding:10px 12px;width:min(430px,calc(100vw - 16px));box-sizing:border-box;white-space:pre-wrap;pointer-events:none;border-radius:10px;background:rgba(0,0,0,.86);color:#9fe6a0;font:12px/1.45 ui-monospace,monospace';
+  document.body.appendChild(box);
+  const say = m => { log.push(((performance.now() - t0) / 1000).toFixed(1) + ' ' + m); if (log.length > 9) log.shift(); };
+  const name = e => { const b = e.target.closest && e.target.closest('button'); return b ? b.id || b.dataset.inst || b.textContent.trim().slice(0, 16) : e.target.id || e.target.tagName; };
+  addEventListener('error', e => say('FEHLER ' + (e.message || (e.target && (e.target.src || e.target.href)) || '?') + (e.lineno ? ' Zeile ' + e.lineno : '')), true);
+  addEventListener('unhandledrejection', e => say('FEHLER ' + (e.reason && e.reason.message || e.reason)));
+  document.addEventListener('pointerdown', e => say('Finger ' + name(e)), true); document.addEventListener('click', e => say('Klick ' + name(e)), true);
+  const beat = now => { slow = Math.max(slow * 0.98, now - last); last = now; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
+  setInterval(() => { const n = document.querySelectorAll('#band button[data-inst]').length, bd = $('#band').getBoundingClientRect(), c = synth.ctx;
+    box.textContent = 'mmmusik Selbsttest\n' + navigator.userAgent.replace(/^Mozilla\/5.0 /, '') + `\nBild ${innerWidth}x${innerHeight} x${devicePixelRatio}, langsamstes Bild ${Math.round(slow)} ms\nTon ${c ? c.state + ' ' + c.currentTime.toFixed(1) + ' s' : 'noch keiner'}\nOrchester ${n} Instrumente, ${Math.round(bd.width)}x${Math.round(bd.height)}, ${document.body.className}\nInstrument ${settings.sound}, Aufnahmen ${[...synth.orch].map(([k, v]) => k + ' ' + v.state).join(', ') || 'keine'}, Flügel ${synth.piano.state}\n` + log.join('\n'); }, 300);
+}
 function syncRhythm() {
   const v = settings.drums, d = DRUMS.find(x => x[0] === v), own = patOf(v), on = v !== 'off' && v !== 'file', bass = bassOf(settings.bass);
   syncRhyCards(); $('#rhyCtl').classList.toggle('on', on || !!bass);
@@ -7881,7 +7900,7 @@ function frame() {
 /* ---------- start screen: what do you want to do? The band plays in the background ---------- */
 const songCat = def => def.cat || (/Volk/.test(def.source) ? 'kids' : 'classic');
 function setModeTo(m) {
-  if (m === 'free') bandHide = false;
+  if (m === 'free') { bandHide = false; if (settings.view === 'tracks') setView('road'); if (!rec) setDrawer(false); }   // the orchestra is what you see first
   drill.on = false; settings.mode = m; saveSettings();
   document.querySelectorAll('#modeSeg button[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
   syncFree(); syncPractice(); if (song) { seek(t); updateHud(); } fitFooter();
