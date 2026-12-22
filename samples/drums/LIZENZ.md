@@ -11,3 +11,5 @@ Quelle: https://github.com/smpldsnds/drum-machines, dort als gemeinfrei (public 
 
 Für mmmusik in Mono, höchstens 3 Sekunden und mit 96 kbit/s als MP3 neu kodiert.
 Die Gerätenamen sind Marken ihrer Hersteller und dienen hier nur zur Beschreibung, welches Gerät aufgenommen wurde.
+
+Ergänzt: `gong`, die Aufnahme eines echten Gongs („Gong 1“, mittlere Lautstärke), aus der Versilian Community Sample Library von Versilian Studios, https://github.com/sgossner/VCSL. Lizenz: CC0 1.0 (gemeinfrei). Für mmmusik auf 13 Sekunden gekürzt, weich ausgeblendet, in der Lautstärke angeglichen und als MP3 kodiert (Stereo, 112 kbit/s).
