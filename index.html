@@ -1550,7 +1550,8 @@ header.bar.hide2 { display: none !important; }
         <optgroup label="Bläser (echte Aufnahmen)"><option value="brasssec">Blechbläser-Satz</option><option value="trumpet">Trompete</option><option value="trombone">Posaune</option><option value="horn">Waldhorn</option><option value="tuba">Tuba</option><option value="flute">Querflöte</option><option value="clarinet">Klarinette</option><option value="sax">Saxophon</option></optgroup>
         <optgroup label="Gitarre (echte Aufnahmen)"><option value="guitar">Konzertgitarre</option><option value="eguitar">E-Gitarre (clean)</option><option value="eguitardrive">E-Gitarre (verzerrt)</option><option value="slide">Slide-Gitarre</option></optgroup>
         <optgroup label="Bass"><option value="upright">Kontrabass gezupft (Upright)</option><option value="ebass">E-Bass (echte Aufnahmen)</option></optgroup>
-        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option><option value="aah">Gesang („Aah“)</option></optgroup>
+        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option></optgroup>
+        <optgroup label="Gesang (echte Aufnahmen)"><option value="aah">Chor „Aah“</option><option value="ooh">Chor „Ooh“</option><option value="soprano">Sopran</option><option value="alto">Alt</option><option value="tenor">Tenor</option><option value="bassvoice">Bass</option></optgroup>
         <optgroup label="Aus aller Welt"><option value="kalimba">Kalimba (Daumenklavier)</option><option value="koto">Koto (Japan)</option><option value="sitar">Sitar (Indien)</option><option value="veena">Veena (Südindien)</option><option value="tabla">Tabla (Indien)</option><option value="nadaswaram">Nadaswaram (Südindien)</option><option value="steelpan">Steeldrum (Karibik)</option><option value="gamelan">Gamelan-Glocken (Indonesien)</option><option value="panflute">Panflöte (Anden)</option></optgroup>
         <optgroup label="Schlagzeug"><option value="drumkit">Schlagzeug (und Percussion auf den Tasten)</option></optgroup>
       </select>
@@ -1755,21 +1756,21 @@ const synth = {
     }
     Promise.all(jobs).then(() => { this.piano.state = 'ready'; soundNote(); }).catch(() => { this.piano.state = 'failed'; soundNote(); });
   },
-  // orchestra instruments from recordings (CC BY 3.0, see samples/orchester/LIZENZ.md), loaded on first use
+  // orchestra instruments (CC BY 3.0, see samples/orchester/LIZENZ.md) and voices (CC BY 4.0, see samples/stimmen/LIZENZ.md) from recordings, loaded on first use
   orch: new Map(),
   loadOrch(dir) {
     if (this.orch.has(dir) || !this.ensure()) return this.orch.get(dir);
     const set = { state: 'loading', buf: new Map(), loop: new Map() }; this.orch.set(dir, set); soundNote();
-    const def = ORCH_DIRS[dir], dirP = sampleDir(['orchester', dir]);
+    const def = ORCH_DIRS[dir], home = def.sung ? 'stimmen' : 'orchester', dirP = sampleDir([home, dir]);
     const get = async name => {
-      if (/^https?:$/.test(location.protocol)) { try { const r = await fetch('samples/orchester/' + dir + '/' + name); if (r.ok) return await r.arrayBuffer(); } catch (e) {} }
+      if (/^https?:$/.test(location.protocol)) { try { const r = await fetch('samples/' + home + '/' + dir + '/' + name); if (r.ok) return await r.arrayBuffer(); } catch (e) {} }
       const d = await dirP; if (d) { try { return await (await (await d.getFileHandle(name)).getFile()).arrayBuffer(); } catch (e) {} }
-      const r = await fetch('https://nbrosowsky.github.io/tonejs-instruments/samples/' + dir + '/' + name); if (!r.ok) throw new Error(r.status);
+      const r = await fetch((def.sung ? 'https://raw.githubusercontent.com/lasjoh-toho/mmmusik/main/samples/stimmen/' : 'https://nbrosowsky.github.io/tonejs-instruments/samples/') + dir + '/' + name); if (!r.ok) throw new Error(r.status);
       return await r.arrayBuffer();
     };
     Promise.all(def.notes.map(nm => get(nm + '.mp3').then(b => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej))).then(ab => {
       const m = noteMidi(nm); set.buf.set(m, ab);
-      if (def.loop) set.loop.set(m, bakeLoop(ab));
+      if (def.loop) set.loop.set(m, bakeLoop(ab, def.loop));
     }))).then(() => { set.state = 'ready'; soundNote(); }).catch(() => { set.state = 'failed'; soundNote(); });
     return set;
   },
@@ -1983,7 +1984,7 @@ const synth = {
     let sound = snd || settings.sound;
     // the drum kit on the keys: every key has its own drum or percussion sound (see KIT)
     if (sound === 'drumkit') { const g = KIT[m]; if (g) this.drum(g[0], vel, this.when || 0, { bus }); return null; }
-    if (SING[sound] && sound !== 'theremin') return this.sing(sound, m, vel / 127, { bus, gain: gainMul, from: bus === 'live' ? this._glide : null });
+    if ((SING[sound] || (ORCH[sound] && ORCH[sound].sung)) && sound !== 'theremin') return this.sing(sound, m, vel / 127, { bus, gain: gainMul, from: bus === 'live' ? this._glide : null });
     if (sound === 'concert') { if (this.piano.state === 'ready') return this.sampleVoice(m, vel, gainMul, bus); this.loadPiano(); sound = 'grand'; }
     if (ORCH[sound]) { if (snd) ORCH[sound].layers.forEach(L => this.loadOrch(L.dir)); const v = this.orchVoice(sound, m, vel, gainMul, bus); if (v) return v; sound = ORCH[sound].stand; }
     const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[bus] || this.master);
@@ -2268,13 +2269,16 @@ const synth = {
     if (!this.ensure()) return null;
     const c = this.ctx, now = Math.max(c.currentTime, this.when || 0), k = ORCH[kind];
     const sets = k ? k.layers.map(L => this.loadOrch(L.dir)) : [], rec = !!k && sets.every(x => x && x.state === 'ready');
-    const sp = rec ? null : SING[kind] || SING[k && k.stand === 'brass' ? '_brass' : '_bow'];
+    const sp = rec ? null : SING[kind] || (k && SING[k.stand]) || SING[k && k.stand === 'brass' ? '_brass' : '_bow'];
     const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); out.connect(o.into || this.bus[o.bus || 'live'] || this.master);
     const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.4) * (rec ? k.g || 1 : 0.32 * sp.g) * (o.gain ?? 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const bright = (m, v) => Math.min(16000, rec ? 1200 + Math.pow(v, 1.3) * 9500 : hz(m) * (sp.cut[0] + sp.cut[1] * v) + 200);
     const nodes = new Set(), start = o.from ?? m0; let cur = m0, bendC = this.bendCents, stopped = false, set;
     if (rec) {
       let segs = null;   // the recordings sounding now, one per layer
+      // solo voices are recorded without vibrato; it sets in once the tone stands, and stays small under the hand, which brings its own
+      let vib = null;
+      if (k.vib) { const l = c.createOscillator(); vib = c.createGain(); l.frequency.value = k.vib[0] * (0.96 + Math.random() * 0.08); vib.gain.setValueAtTime(0, now + 0.25); vib.gain.linearRampToValueAtTime(k.vib[1] * (o.hand ? 0.25 : 1), now + 1); l.connect(vib); l.start(now); nodes.add(l); }
       const pick = m => { const a = []; k.layers.forEach((L, i) => {
         const had = segs && segs.some(s => s.i === i), slack = had ? 1.5 : 0;   // near the edge of its range a layer stays, so a vibrato never flickers
         if (m < (L.lo ?? 0) - slack || m > (L.hi ?? 127) + slack) return;
@@ -2292,6 +2296,7 @@ const synth = {
           const s = { i: l.i, n: l.n, g, cents: 0, src: [] };
           (l.L.double ? [-7, 7] : [0]).forEach(ct => { const x = c.createBufferSource(); x.buffer = buf; x._ct = ct; x.playbackRate.setValueAtTime(rate(s, m) * Math.pow(2, ct / 1200), at);
             if (lp) { x.loop = true; x.loopStart = lp[0]; x.loopEnd = lp[1]; }
+            if (vib && x.detune) vib.connect(x.detune);
             x.connect(g); x.start(at, first ? 0 : lp ? lp[0] : Math.min(Math.max(0.05, at - now), buf.duration * 0.8)); nodes.add(x); x.onended = () => nodes.delete(x); s.src.push(x); });
           return s; });
       };
@@ -2398,7 +2403,13 @@ const ORCH_DIRS = {
   saxophone: { db: -12.4, loop: 1, notes: 'Cs3 E3 G3 As3 Cs4 E4 G4 As4 Cs5 E5 G5' },
   'guitar-nylon': { db: -22.4, loop: 0, notes: 'B1 D2 E2 Gs2 B2 D3 E3 G3 B3 Cs4 E4 Gs4 B4 D5 Fs5' },
   'bass-electric': { db: -19.8, loop: 0, notes: 'Cs1 E1 G1 As1 Cs2 E2 G2 As2 Cs3 E3 G3 As3 Cs4 E4 G4' },
-  'guitar-electric': { db: -27.3, loop: 0, notes: 'Cs2 E2 Fs2 A2 C3 Fs3 A3 C4 Fs4 A4' }
+  'guitar-electric': { db: -27.3, loop: 0, notes: 'Cs2 E2 Fs2 A2 C3 Fs3 A3 C4 Fs4 A4' },
+  'chor-ah': { db: -20.9, sung: 1, loop: { from: 1.5, to: 5, fade: 0.6, many: 1 }, notes: 'As2 D3 Fs3 As3 D4 Fs4 As4 D5 Fs5' },
+  'chor-oo': { db: -20.9, sung: 1, loop: { from: 1.5, to: 5, fade: 0.6, many: 1 }, notes: 'As2 D3 Fs3 As3 D4 Fs4 As4 D5 Fs5' },
+  sopran: { db: -20.9, sung: 1, loop: { from: 1.2, to: 3.6, fade: 0.2 }, notes: 'A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6' },
+  alt: { db: -20.9, sung: 1, loop: { from: 1.2, to: 3.6, fade: 0.2 }, notes: 'Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5' },
+  tenor: { db: -20.9, sung: 1, loop: { from: 1.2, to: 3.6, fade: 0.2 }, notes: 'A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5' },
+  bass: { db: -20.9, sung: 1, loop: { from: 1.2, to: 3.6, fade: 0.2 }, notes: 'C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4' }
 };
 Object.values(ORCH_DIRS).forEach(d => { d.notes = d.notes.split(' '); d.g = Math.pow(10, ((d.loop ? -27 : -24) - d.db) / 20); });
 // a playable instrument: one or more layers (recorded instrument, register, level), attack, release and a synthetic stand-in while loading
@@ -2420,7 +2431,14 @@ const ORCH = {
   ebass: { layers: [OL('bass-electric')], att: 0.004, rel: 0.1, stand: 'upright' },
   eguitar: { layers: [OL('guitar-electric')], att: 0.004, rel: 0.2, stand: 'harp' },
   slide: { glide: 1, slow: 1, layers: [OL('guitar-electric', { g: 1.2 })], att: 0.006, rel: 0.35, stand: 'harp' },
-  eguitardrive: { layers: [OL('guitar-electric', { g: 0.55 })], att: 0.004, rel: 0.25, stand: 'moog', drive: 1 }
+  eguitardrive: { layers: [OL('guitar-electric', { g: 0.55 })], att: 0.004, rel: 0.25, stand: 'moog', drive: 1 },
+  // sung = played by sing() on the keys too; vib = vibrato [Hz, cents]. The choir answers chords, a solo voice slides from key to key
+  aah: { sung: 1, layers: [OL('chor-ah', { g: 1.6 })], att: 0.09, rel: 0.7, stand: 'aah' },
+  ooh: { sung: 1, layers: [OL('chor-oo', { g: 1.6 })], att: 0.09, rel: 0.7, stand: 'aah' },
+  soprano: { sung: 1, glide: 1, vib: [5.7, 34], layers: [OL('sopran', { g: 1.35 })], att: 0.05, rel: 0.4, stand: 'aah' },
+  alto: { sung: 1, glide: 1, vib: [5.5, 32], layers: [OL('alt', { g: 1.35 })], att: 0.05, rel: 0.4, stand: 'aah' },
+  tenor: { sung: 1, glide: 1, vib: [5.5, 32], layers: [OL('tenor', { g: 1.35 })], att: 0.05, rel: 0.4, stand: 'aah' },
+  bassvoice: { sung: 1, glide: 1, vib: [5.2, 28], layers: [OL('bass', { g: 1.35 })], att: 0.06, rel: 0.4, stand: 'aah' }
 };
 // sounds without steps, built from oscillators: [wave, ratio, loudness], how far the low-pass opens (at least, plus with loudness),
 // vibrato [Hz, cents], tremolo [Hz, depth], vowel formants [Hz, Q, loudness]
@@ -2435,17 +2453,23 @@ const SING = {
 };
 const RIFF_EVEN = 7;
 // the instruments whose pitch has no steps: strings, brass, theremin and the other gliding sounds. The glass can lie over the keys for them
-const GLIDERS = new Set(['strings', 'violin', 'cello', 'contrabass', 'brasssec', 'trumpet', 'trombone', 'horn', 'tuba', 'brass', 'theremin', 'ondes', 'saw', 'glassharp', 'aah', 'slide']);
+const GLIDERS = new Set(['strings', 'violin', 'cello', 'contrabass', 'brasssec', 'trumpet', 'trombone', 'horn', 'tuba', 'brass', 'theremin', 'ondes', 'saw', 'glassharp', 'aah', 'ooh', 'soprano', 'alto', 'tenor', 'bassvoice', 'slide']);
 // "Cs4" -> 61
 const noteMidi = nm => { const r = /^([A-G])(s?)(-?\d)$/.exec(nm); return 12 * (+r[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[r[1]] + (r[2] ? 1 : 0); };
 // sustained instruments loop the middle of their recording; the end of the loop is crossfaded into the samples before its start, so the jump is seamless
-function bakeLoop(ab) {
-  const sr = ab.sampleRate, len = ab.length, X = Math.round(sr * 0.15);
-  const b = Math.min(len - Math.round(sr * 0.3), Math.round(sr * 3.2)), a = Math.max(X + 1, Math.round(Math.min(sr * 1.1, b * 0.4)));
+// voices bring their own loop: a choir (many) is crossfaded at equal power, for a solo voice the start moves to where the waves lie on each other
+function bakeLoop(ab, def) {
+  const sung = def && def.to ? def : null, sr = ab.sampleRate, len = ab.length, X = Math.round(sr * (sung ? sung.fade : 0.15));
+  const b = Math.min(len - Math.round(sr * 0.3), Math.round(sr * (sung ? sung.to : 3.2)));
+  let a = Math.max(X + 1, Math.round(Math.min(sr * (sung ? sung.from : 1.1), b * 0.4)));
   if (b - a < X * 2) return null;
+  if (sung && !sung.many) {
+    const d = ab.getChannelData(0), reach = Math.round(sr * 0.02), a0 = a; let top = -Infinity;
+    for (let q = a0; q < a0 + reach; q++) { let e = 0; for (let i = 0; i < X; i += 7) e += d[b - X + i] * d[q - X + i]; if (e > top) { top = e; a = q; } }
+  }
   for (let ch = 0; ch < ab.numberOfChannels; ch++) {
     const d = ab.getChannelData(ch);
-    for (let i = 0; i < X; i++) { const w = i / X; d[b - X + i] = d[b - X + i] * (1 - w) + d[a - X + i] * w; }
+    for (let i = 0; i < X; i++) { const w = i / X, [u, z] = sung && sung.many ? [Math.sqrt(1 - w), Math.sqrt(w)] : [1 - w, w]; d[b - X + i] = d[b - X + i] * u + d[a - X + i] * z; }
   }
   return [a / sr, b / sr];
 }
@@ -2461,7 +2485,7 @@ function soundNote(msg) {
   const os = orchState(settings.sound);
   el.hidden = settings.sound !== 'concert' && !os && !msg;
   if (msg) { el.textContent = msg; return; }
-  if (os) { el.textContent = os === 'ready' ? 'Echte Instrument-Aufnahmen geladen (CC BY 3.0, Quelle in samples/orchester).' : os === 'loading' ? 'Die Aufnahmen werden geladen … bis dahin klingt ein synthetischer Ersatz.' : os === 'failed' ? 'Die Aufnahmen ließen sich nicht laden. Es klingt ein synthetischer Ersatz.' : 'Die Aufnahmen werden beim ersten Ton geladen.'; return; }
+  if (os) { el.textContent = os === 'ready' ? ORCH[settings.sound].sung ? 'Echte Gesangsaufnahmen geladen (VocalSet und epic-choir, CC BY 4.0, Quelle in samples/stimmen).' : 'Echte Instrument-Aufnahmen geladen (CC BY 3.0, Quelle in samples/orchester).' : os === 'loading' ? 'Die Aufnahmen werden geladen … bis dahin klingt ein synthetischer Ersatz.' : os === 'failed' ? 'Die Aufnahmen ließen sich nicht laden. Es klingt ein synthetischer Ersatz.' : 'Die Aufnahmen werden beim ersten Ton geladen.'; return; }
   el.textContent = st === 'ready' ? 'Echte Flügel-Aufnahmen geladen (Salamander Grand Piano von Alexander Holm, CC BY 3.0).'
     : st === 'loading' ? 'Die Flügel-Aufnahmen werden geladen (etwa 2 MB) … bis dahin klingt der synthetische Flügel.'
     : st === 'failed' ? 'Die Flügel-Aufnahmen ließen sich nicht laden (offline oder in der Vorschau gesperrt). Es klingt der synthetische Flügel.'
@@ -2722,7 +2746,7 @@ function glassStart(id, m, v, extra) {
 }
 // how firmly each instrument holds on to the semitones before anyone touches the slider, on the glass and in the air (0 free, 100 firm).
 // The air needs more help than the glass. A trombone slides more than a trumpet, and a glass harp only has the notes of its glasses
-const SNAPS = { theremin: [10, 60], strings: [30, 70], violin: [25, 65], cello: [25, 65], contrabass: [30, 70], brasssec: [50, 85], trumpet: [50, 85], horn: [50, 85], tuba: [50, 85], brass: [50, 85], trombone: [20, 60], ondes: [25, 65], saw: [10, 50], glassharp: [100, 100], aah: [35, 70], slide: [20, 60] };
+const SNAPS = { theremin: [10, 60], strings: [30, 70], violin: [25, 65], cello: [25, 65], contrabass: [30, 70], brasssec: [50, 85], trumpet: [50, 85], horn: [50, 85], tuba: [50, 85], brass: [50, 85], trombone: [20, 60], ondes: [25, 65], saw: [10, 50], glassharp: [100, 100], aah: [35, 70], ooh: [35, 70], soprano: [25, 65], alto: [25, 65], tenor: [25, 65], bassvoice: [25, 65], slide: [20, 60] };
 const snapSlot = () => cam.on || cam.busy ? 1 : 0;
 function snapOf(air) { const mine = (settings.snaps || {})[settings.sound]; return mine && mine[air] != null ? mine[air] : (SNAPS[settings.sound] || [25, 65])[air]; }
 function snapSet(v) { const all = settings.snaps || (settings.snaps = {}), a = all[settings.sound] || (all[settings.sound] = [null, null]); a[snapSlot()] = v; saveSettings(); }
@@ -6285,7 +6309,12 @@ INSTS.push(['drumkit', 'Schlagzeug', FI('drum-set')],
   ['ondes', 'Ondes Martenot', IC('<path d="M3 15h26v9H3z"/><path d="M3 20h26M8 20v4M13 20v4M18 20v4M23 20v4"/><path d="M5 12c3-6 6 3 10-2s7 3 12-3"/><circle cx="15" cy="10" r="1.6"/>')],
   ['saw', 'Säge', IC('<path d="M5 28l5-6 3 2.5-4 5z"/><path d="M10 22C14 16 12 9 21 3l5 2c-6 6-5 13-13 19.5"/><path d="M26 5l-1.2 2.4-2-.4-.6 2.6-2-.2-.3 2.7-1.9 0-.2 2.7-1.8.2-.4 2.6-1.8.2" opacity=".7"/>')],
   ['glassharp', 'Glasharfe', IC('<path d="M3 8h8c0 5-1 8-4 8s-4-3-4-8zM7 16v8M4 24h6M12.500 6h7c0 5-.8 8-3.500 8s-3.500-3-3.500-8zM16 14v10M13 24h6M21 9h8c0 4-1 7-4 7s-4-3-4-7zM25 16v8M22 24h6"/><path d="M3.300 11h7.400M12.800 10h6.400M21.300 12h7.400" opacity=".6"/>')],
-  ['aah', 'Gesang', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/>')],
+  ['aah', 'Chor Aah', IC('<circle cx="8" cy="11" r="4.5"/><ellipse cx="8" cy="12.5" rx="1.200" ry="1.700"/><circle cx="24" cy="11" r="4.5"/><ellipse cx="24" cy="12.5" rx="1.200" ry="1.700"/><circle cx="16" cy="9" r="5"/><ellipse cx="16" cy="10.5" rx="1.200" ry="1.700"/><path d="M2 26c0-5 2-7.500 6-7.500M30 26c0-5-2-7.500-6-7.500M8 28c0-6 3-9 8-9s8 3 8 9"/>')],
+  ['ooh', 'Chor Ooh', IC('<circle cx="8" cy="11" r="4.5"/><circle cx="8" cy="12.5" r=".7"/><circle cx="24" cy="11" r="4.5"/><circle cx="24" cy="12.5" r=".7"/><circle cx="16" cy="9" r="5"/><circle cx="16" cy="10.5" r=".7"/><path d="M2 26c0-5 2-7.500 6-7.500M30 26c0-5-2-7.500-6-7.500M8 28c0-6 3-9 8-9s8 3 8 9"/>')],
+  ['soprano', 'Sopran', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/><path d="M7 11c-1 5-2 7-3 8M21 11c1 4 1.500 6 2.500 8" />')],
+  ['alto', 'Alt', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/><path d="M7.500 8c-2 3-2 6-.5 8M20.500 8c2 3 2 6 .5 8"/>')],
+  ['tenor', 'Tenor', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/><path d="M8 7c3 1 8 1 12 0"/>')],
+  ['bassvoice', 'Bass', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/><path d="M8 14c1 6 11 6 12 0"/>')],
   ['slide', 'Slide', FI('electric-guitar', '<rect x="300" y="180" width="120" height="52" rx="22" transform="rotate(-45 360 206)" fill="none" stroke="currentColor" stroke-width="20"/>')]);
 const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['waltz', 'Walzer'], ['latin', 'Percussion'], ['clave', 'Klanghölzer'], ['keherwa', 'Tabla Keherwa'], ['dadra', 'Tabla Dadra'], ['tintal', 'Tabla Tintal']];
 // grouped like the instrument list in the settings
