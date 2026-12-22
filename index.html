@@ -2269,7 +2269,7 @@ const synth = {
     const c = this.ctx, now = Math.max(c.currentTime, this.when || 0), k = ORCH[kind];
     const sets = k ? k.layers.map(L => this.loadOrch(L.dir)) : [], rec = !!k && sets.every(x => x && x.state === 'ready');
     const sp = rec ? null : SING[kind] || SING[k && k.stand === 'brass' ? '_brass' : '_bow'];
-    const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); out.connect(this.bus[o.bus || 'live'] || this.master);
+    const out = c.createGain(), tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.connect(out); out.connect(o.into || this.bus[o.bus || 'live'] || this.master);
     const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.4) * (rec ? k.g || 1 : 0.32 * sp.g) * (o.gain ?? 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const bright = (m, v) => Math.min(16000, rec ? 1200 + Math.pow(v, 1.3) * 9500 : hz(m) * (sp.cut[0] + sp.cut[1] * v) + 200);
     const nodes = new Set(), start = o.from ?? m0; let cur = m0, bendC = this.bendCents, stopped = false, set;
@@ -2318,28 +2318,34 @@ const synth = {
       stop(at) { const t0 = Math.max(at || c.currentTime, c.currentTime); stopped = true; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, rel / 3); nodes.forEach(x => { try { x.stop(t0 + rel * 2.5 + 0.05); } catch (e) {} }); }
     };
   },
-  // the power chord: root, fifth and octave go through one amp together. It moves like a sing() voice, and drive (0 to 1)
-  // turns the amp up without steps, from clean to a full growl
-  riff(m0, v0, d0 = 0) {
+  // the power chord: root, fifth and octave of the chosen instrument go through one amp together. It moves like a sing() voice, and
+  // drive (0 to 1) turns the amp up without steps, from the plain instrument to a full growl
+  riff(kind, m0, v0, d0 = 0) {
     if (!this.ensure()) return null;
-    const c = this.ctx, now = c.currentTime, nodes = [], G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (type, f, q, gain) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (gain) b.gain.value = gain; return b; };
+    const c = this.ctx, now = c.currentTime, F = (type, f, q, gain) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (gain) b.gain.value = gain; return b; };
     if (!this._riffCurve) { const n = 4097, a = this._riffCurve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(9 * x + 0.35) - Math.tanh(0.35); } }
-    const pitch = c.createConstantSource(); pitch.offset.value = (m0 - 60) * 100; nodes.push(pitch);
-    const mix = G(1), ws = c.createWaveShaper(), out = G(0), pre = G(1), post = G(1), cab = F('lowpass', 4200, 0.8); ws.curve = this._riffCurve; ws.oversample = '4x';
-    [[0, 0.3], [7, 0.3], [702, 0.24], [708, 0.12], [1200, 0.16]].forEach(([cents, a]) => { const x = c.createOscillator(), g = G(a); x.type = 'sawtooth'; x.frequency.value = 261.6256; x.detune.value = cents; pitch.connect(x.detune); x.connect(g).connect(mix); nodes.push(x); });
+    const [mix, pre, post, dry, wet, out] = [1, 0, 0, 1, 0, 0].map(v => { const g = c.createGain(); g.gain.value = v; return g; }), ws = c.createWaveShaper(), ear = c.createAnalyser(), heard = new Float32Array(ear.fftSize = 2048);
+    ws.curve = this._riffCurve; ws.oversample = '4x'; mix.connect(ear); mix.connect(dry).connect(out);
     // in front of the amp the mud goes away, behind it the speaker takes the fizz
-    [F('highpass', 70, 0.7), pre, ws, post, F('highpass', 60, 0.7), F('peaking', 1500, 0.8, 4), cab, F('lowpass', 5200, 0.7), out].reduce((a, b) => a.connect(b), mix);
-    out.connect(this.bus.live || this.master); nodes.forEach(x => x.start(now));
-    const lvl = v => Math.pow(Math.max(0, Math.min(1, v)), 1.2) * RIFF_GAIN; let cur = m0, bendC = this.bendCents || 0, stopped = false;
-    const tune = tc => pitch.offset.setTargetAtTime((cur - 60) * 100 + bendC, c.currentTime, tc);
-    // so little signal that the amp stays straight, up to full saturation; what is lost in front comes back behind
-    const amp = (d, set) => { d = Math.max(0, Math.min(1, d)); const g = 0.02 * Math.pow(50, d); set(pre.gain, g); set(post.gain, 1 / Math.tanh(RIFF_EVEN * g)); set(cab.frequency, 1900 + 2300 * Math.min(1, d * 2)); };
-    amp(d0, (p, x) => p.setValueAtTime(x, now)); out.gain.setTargetAtTime(lvl(v0), now, 0.006);
+    [F('highpass', 70, 0.7), pre, ws, post, F('highpass', 60, 0.7), F('peaking', 1500, 0.8, 4), F('lowpass', 4200, 0.8), F('lowpass', 5200, 0.7), wet, out].reduce((a, b) => a.connect(b), mix);
+    out.connect(this.bus.live || this.master);
+    // the instrument itself plays at an even level, so the growl depends on the hand alone; the loudness comes behind the amp
+    const full = 0.8, each = 1 / Math.sqrt(3), vs = [0, 7, 12].map(iv => [iv, this.sing(kind, m0 + iv, full, { hand: true, gain: each, into: mix })]);
+    const lvl = v => Math.pow(Math.max(0, Math.min(1, v)) / full, 1.4); let level = 0, last = now, drive = d0, stopped = false;
+    // quiet and loud instruments shall growl alike: the amp listens to what comes in and turns itself up or down
+    const amp = () => {
+      const at = c.currentTime; ear.getFloatTimeDomainData(heard); let e = 0; for (const x of heard) e += x * x; e = Math.sqrt(e / heard.length);
+      level += (e - level) * (level ? 1 - Math.exp(-(at - last) / 0.12) : 1); last = at;
+      const d = Math.max(0, Math.min(1, drive)), hot = 0.02 * Math.pow(25, d), w = Math.min(1, d * 4);
+      pre.gain.setTargetAtTime(hot / Math.max(0.01, level), at, 0.04); post.gain.setTargetAtTime(level / Math.tanh(RIFF_EVEN * hot), at, 0.04);
+      dry.gain.setTargetAtTime(1 - w, at, 0.04); wet.gain.setTargetAtTime(w, at, 0.04);
+    };
+    out.gain.setTargetAtTime(lvl(v0), now, 0.006);
     return {
       t0: now,
-      set(m, v, d) { if (stopped) return; cur = m; tune(0.012); if (d !== undefined) amp(d, (p, x) => p.setTargetAtTime(x, c.currentTime, 0.04)); out.gain.setTargetAtTime(lvl(v), c.currentTime, 0.02); },
-      bend(cents) { bendC = cents; if (!stopped) tune(0.02); },
-      stop() { if (stopped) return; stopped = true; const t0 = c.currentTime; holdAt(out.gain, t0); out.gain.setTargetAtTime(0, t0, 0.03); nodes.forEach(x => x.stop(t0 + 0.3)); setTimeout(() => out.disconnect(), 500); }
+      set(m, v, d) { if (stopped) return; if (d !== undefined) drive = d; vs.forEach(([iv, x]) => x.set(m + iv, full)); amp(); out.gain.setTargetAtTime(lvl(v), c.currentTime, 0.02); },
+      bend(cents) { vs.forEach(([, x]) => x.bend(cents)); },
+      stop() { if (stopped) return; stopped = true; vs.forEach(([, x]) => x.stop()); setTimeout(() => out.disconnect(), 4000); }
     };
   },
   // glissando: on strings and trombone a key pressed while another is still held slides there from the held note (chords pressed together do not)
@@ -2424,11 +2430,10 @@ const SING = {
   saw: { osc: [['sine', 1, 1], ['sine', 2.003, 0.05], ['sine', 3.01, 0.015]], cut: [4, 3], vib: [6, 28], att: 0.16, rel: 0.9, g: 0.5 },
   glassharp: { osc: [['sine', 1, 0.9], ['sine', 1.0015, 0.3], ['sine', 2.001, 0.12], ['sine', 3.005, 0.04]], cut: [4, 5], trem: [4.3, 0.12], att: 0.3, rel: 1.1, g: 0.5 },
   aah: { osc: [['sawtooth', 1, 0.5], ['sawtooth', 1.004, 0.35], ['sawtooth', 0.9965, 0.35]], cut: [6, 14], vib: [5.2, 24], form: [[800, 7, 1.5], [1200, 9, 1], [2700, 10, 0.4], [3500, 12, 0.18]], att: 0.13, rel: 0.4, g: 1 },
-  hawaii: { osc: [['triangle', 1, 0.8], ['sawtooth', 1.001, 0.14], ['sine', 2, 0.16]], cut: [2, 5], att: 0.02, rel: 0.7, g: 0.55 },
   _bow: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45]], cut: [3, 5], vib: [5.4, 12], att: 0.08, rel: 0.3, g: 0.8 },
   _brass: { osc: [['sawtooth', 1.002, 0.45], ['sawtooth', 0.998, 0.45], ['square', 1, 0.12]], cut: [1.5, 7], att: 0.05, rel: 0.2, g: 0.8 }
 };
-const RIFF_GAIN = 0.2, RIFF_EVEN = 3;
+const RIFF_EVEN = 7;
 // the instruments whose pitch has no steps: strings, brass, theremin and the other gliding sounds. The glass can lie over the keys for them
 const GLIDERS = new Set(['strings', 'violin', 'cello', 'contrabass', 'brasssec', 'trumpet', 'trombone', 'horn', 'tuba', 'brass', 'theremin', 'ondes', 'saw', 'glassharp', 'aah', 'slide']);
 // "Cs4" -> 61
@@ -2707,12 +2712,7 @@ function glassAt(x, y) {
   const k = KB.keys[KB.lo], [a, b] = glassY(), fx = W / 2 + (x - W / 2) / scaleAt(Math.max(a, Math.min(b, y)));
   return { m: Math.max(KB.lo - 0.5, Math.min(KB.hi + 0.5, KB.lo + (fx - k.lx) / k.lw - 0.5)), v: Math.max(0, Math.min(1, (b - 5 - y) / (b - a - 14))) };
 }
-// hang loose sounds like a lap steel guitar: a plucked recording at the start, and a soft tone below it that holds on
-function hawaii(m, v) {
-  const all = [synth.sing('hawaii', m, v, { hand: true }), orchState('slide') === 'ready' && synth.sing('slide', m, v, { hand: true, gain: 0.7 })].filter(Boolean);
-  return { set(m, v) { all.forEach(x => x.set(m, v)); }, bend(c) { all.forEach(x => x.bend(c)); }, stop() { all.forEach(x => x.stop()); } };
-}
-const glassVoice = g => g.loose ? hawaii(g.out, g.v) : g.metal ? synth.riff(g.out, g.v, g.drive) : synth.sing(settings.sound, g.out, g.v, { hand: true });
+const glassVoice = g => g.metal ? synth.riff(settings.sound, g.out, g.v, g.drive) : synth.sing(settings.sound, g.out, g.v, { hand: true });
 function glassStart(id, m, v, extra) {
   if (settings.sound === 'theremin') [...glassTouch.keys()].forEach(glassEnd);   // a theremin has one voice
   const g = { raw: m, mid: m, out: m, v, near: null, seen: null, since: 0, trail: { p: [], end: 0 }, ...extra };
@@ -2733,7 +2733,7 @@ function airPitch(g, dt) {
   const d = g.raw - g.step; g.mid = g.raw;
   g.out = g.step + (s > 0.99 ? 0 : Math.sign(d) * 0.5 * Math.pow(Math.min(1, 2 * Math.abs(d)), 1 / (1 - s)));
   if (!g.loose) { g.glide = null; return; }
-  // the lap steel always slides softly, and shaking the hand makes the tone swing
+  // hang loose always slides softly, and shaking the hand makes the tone swing
   g.glide = g.glide == null ? g.out : g.glide + (g.out - g.glide) * (1 - Math.exp(-dt / (0.06 + 0.08 * g.shake))); g.beat = (g.beat || 0) + dt * 5.6 * 2 * Math.PI;
   g.out = g.glide + 0.45 * g.shake * Math.sin(g.beat);
 }
@@ -2779,9 +2779,10 @@ function glassMore(g, count, now, dt) {
     glassNear(c, now, fresh); glassInk(c, now);
   });
 }
-// the metal hand plugs in the electric guitar, hang loose takes the lap steel, any other shape goes back to the chosen instrument
-function glassGuitar(g) {
-  const metal = g.count === 'metal', loose = g.count === 'loose'; if (!!g.metal === metal && !!g.loose === loose) return; if (g.voice) g.voice.stop(); (g.more || []).forEach(moreEnd); g.more = []; g.metal = metal; g.loose = loose; g.soft = 1; g.voice = glassVoice(g);
+// the chosen instrument always stays: the metal hand sends it through an amp as a power chord, hang loose only plays it differently
+function glassHand(g) {
+  g.loose = g.count === 'loose'; const metal = g.count === 'metal'; if (!!g.metal === metal) return;
+  if (g.voice) g.voice.stop(); (g.more || []).forEach(moreEnd); g.more = []; g.metal = metal; g.soft = 1; g.voice = glassVoice(g);
 }
 // the dive bomb: as with a tremolo arm pushed all the way down, the chord falls more than two octaves and dies away.
 // It runs by itself, because a hand that rushes down is blurred and often lost for a moment
@@ -2803,7 +2804,7 @@ function glassTick(dt) {
       const w = g.way, ms = Math.min(w.ms, 30, now - w.t0) + 8, go = Math.max(0, Math.min(1, (Math.abs(w.dm) * 1000 - 1.5) / 3)), k = 1 - Math.exp(-dt / 0.014);
       g.raw += (w.m + w.dm * ms * go - g.raw) * k; g.v += (Math.max(0, Math.min(1, w.v + w.dv * ms * go)) - g.v) * k;
     }
-    glassPitch(g, dt); if (g.count) glassGuitar(g); if (g.count) glassMore(g, g.count, now, dt); if (g.voice) g.voice.set(g.out, g.v * (g.soft || 1), g.drive); glassNear(g, now); glassInk(g, now);
+    glassPitch(g, dt); if (g.count) glassHand(g); if (g.count) glassMore(g, g.count, now, dt); if (g.voice) g.voice.set(g.out, g.v * (g.soft || 1), g.drive); glassNear(g, now); glassInk(g, now);
   });
 }
 // how far beside the note: green on it, gold near it, red between the notes
@@ -2932,7 +2933,7 @@ async function camStart() {
     }
     if (off()) return;
     if (!glassFits()) { const s = $('#soundSel'); s.value = 'theremin'; s.dispatchEvent(new Event('change')); }
-    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [] }); camCalm(); document.body.classList.add('cam'); ORCH.slide.layers.forEach(L => synth.loadOrch(L.dir));
+    Object.assign(cam, { on: true, hands: [], seen: 0, last: -1, lone: 0, low: null, path: [] }); camCalm(); document.body.classList.add('cam');
     camHint(true);
   } catch (e) {
     if (off()) return; camRelease();
@@ -2945,7 +2946,7 @@ async function camStart() {
 }
 function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
 function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
-function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.<br>Zeigefinger und kleiner Finger 🤘: Powerchord. Hand kippen: Verzerrung. Schnell nach unten reißen: Der Ton stürzt ab.<br>Daumen und kleiner Finger 🤙: Hawaii-Gitarre. Hand schütteln: Vibrato.</small>' : ''); }
+function camHint(on) { camMsg(on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.<br>Zeigefinger und kleiner Finger 🤘: Powerchord. Hand kippen: Verzerrung. Schnell nach unten reißen: Der Ton stürzt ab.<br>Daumen und kleiner Finger 🤙: weich gleiten. Hand schütteln: Vibrato.</small>' : ''); }
 // where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
 function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2, w, h: hh }; }
 function camSee(now) {
