@@ -3545,7 +3545,7 @@ function drawAirKey() {
 function drawAirBands(lanes, y, a) {
   cx.save(); cx.globalAlpha = a;
   for (const { m, k, x, w } of lanes) {
-    const c = v => airTone(m).replace(/[\d.]+\)$/, v + ')'), on = airHolds(m), g = cx.createLinearGradient(0, y, 0, KB.top); g.addColorStop(0, c(on ? 0.5 : 0.14)); g.addColorStop(1, c(on ? 0.75 : 0.42));
+    const c = v => airTone(m).replace(/[\d.]+\)$/, v + ')'), on = airHolds(m) || pressed.has(m), g = cx.createLinearGradient(0, y, 0, KB.top); g.addColorStop(0, c(on ? 0.5 : 0.14)); g.addColorStop(1, c(on ? 0.75 : 0.42));
     cx.beginPath(); cx.moveTo(x + 1, y); cx.lineTo(x + w - 1, y); cx.lineTo(k.lx + k.lw - 0.5, KB.top); cx.lineTo(k.lx + 0.5, KB.top); cx.closePath(); cx.fillStyle = g; cx.fill();
     cx.strokeStyle = c(on ? 1 : 0.55); cx.lineWidth = 1; cx.stroke();
   }
@@ -3576,7 +3576,7 @@ function drawAirWaves() {
 // the line is a strip of black and white pieces, each exactly over its key and glowing in the colour of its note; a key that is held flares up
 function drawAirLine() {
   const a = 1, y = airLineY(), h = 9, lanes = airLanes();
-  const keys = lanes.map(l => [{ lx: l.x, lw: l.w }, airTone(l.m), airHolds(l.m), l.k.black]); cx.save();
+  const keys = lanes.map(l => [{ lx: l.x, lw: l.w }, airTone(l.m), airHolds(l.m) || pressed.has(l.m), l.k.black]); cx.save();
   // first all the light, then the pieces on top of it, so no glow lies over the piece next door
   for (const [k, c, on] of keys) {
     const r = on ? 46 : 20, col = v => c.replace(/[\d.]+\)$/, v + ')'), g = cx.createLinearGradient(0, y - r, 0, y + h + r), e = r / (h + 2 * r);
@@ -5520,6 +5520,12 @@ function keyAt(x, y) {
 // drums and glass come first: every finger is on its own there (two fingers are two sounds, never a pinch).
 // They also stand in front of the band, so a tap on a cymbal is not a tap on the guitar behind it
 const grabs = new Map(); let grabClick = false;
+// the bands between the keys in the air and the real ones are keys as well, for the mouse and for touch: from the line down to the real key, along their slanted sides
+function bandKeyAt(x, y) {
+  const y0 = airLineY(), y1 = KB.top; if (!cam.on || !airTones() || y < y0 - 4 || y >= y1) return null;
+  const p = Math.max(0, Math.min(1, (y - y0 - 9) / Math.max(1, y1 - y0 - 9))), l = airLanes().find(({ k, x: a, w }) => { const e = a + (k.lx - a) * p; return x >= e && x < e + w + (k.lw - w) * p; }); return l ? l.m : null;
+}
+const laneOn = (h, m) => { const tr = settings.transp | 0; if (h.lane === m) return; if (h.lane !== null) noteOff(h.lane - tr); h.lane = m; if (m !== null) noteOn(m - tr, 96); };
 const grabHit = e => {
   // with the orchestra open for picking, only the drums on the keys below it play
   if (document.body.classList.contains('pick')) { if (e.target !== cv) return null; const r = stage.getBoundingClientRect(), drum = kitAt(e.clientX - r.left, e.clientY - r.top); return drum === null ? null : { drum }; }
@@ -5528,22 +5534,25 @@ const grabHit = e => {
   const drum = kitAt(x, y); if (drum !== null) return { drum };
   if (bandAt(y, e.pointerType === 'touch')) return { band: true, x, y };
   if (glassOn() && y >= KB.top - KB.rise) return glassAt(x, y);
+  const lane = bandKeyAt(x, y); if (lane !== null) return { lane };
   return null;
 };
 stage.addEventListener('pointerdown', e => {
   grabClick = false; if (e.button > 0) return; const h = grabHit(e); if (!h) return;
   grabClick = true; synth.ensure(); try { stage.setPointerCapture(e.pointerId); } catch (x) {}
   if (h.drum !== undefined) { noteOn(h.drum - (settings.transp | 0), 104); grabs.set(e.pointerId, h); }
+  else if (h.lane !== undefined) { const o = { lane: null }; grabs.set(e.pointerId, o); laneOn(o, h.lane); }
   else if (h.band) { if (bandDrag) return; grabs.set(e.pointerId, h); bandStart(e.pointerId, h.x, h.y); }
   else { grabs.set(e.pointerId, h); glassStart(e.pointerId, h.m, h.v); }
 }, true);
 stage.addEventListener('pointermove', e => {
   const h = grabs.get(e.pointerId);
-  if (!h) { if (e.pointerType === 'mouse' && !e.buttons) { const o = grabHit(e); kitHover = o && o.drum !== undefined ? o.drum : null; bandHover = !!(o && o.band); stage.classList.toggle('on-band', bandHover); cv.style.cursor = !o ? '' : o.band ? 'move' : o.drum !== undefined ? 'pointer' : 'crosshair'; } return; }
+  if (!h) { if (e.pointerType === 'mouse' && !e.buttons) { const o = grabHit(e); kitHover = o && o.drum !== undefined ? o.drum : null; bandHover = !!(o && o.band); stage.classList.toggle('on-band', bandHover); cv.style.cursor = !o ? '' : o.band ? 'move' : o.drum !== undefined || o.lane !== undefined ? 'pointer' : 'crosshair'; } return; }
+  if (h.lane !== undefined) { const r = stage.getBoundingClientRect(); laneOn(h, bandKeyAt(e.clientX - r.left, e.clientY - r.top)); return; }
   if (h.band) { const r = stage.getBoundingClientRect(); bandMove(e.clientX - r.left, e.clientY - r.top); return; }
   const g = glassTouch.get(e.pointerId); if (!g) return; const r = stage.getBoundingClientRect(), p = glassAt(e.clientX - r.left, e.clientY - r.top); g.raw = p.m; g.v = p.v;
 }, true);
-['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, e => { const h = grabs.get(e.pointerId); if (!h) return; grabs.delete(e.pointerId); if (h.drum !== undefined) noteOff(h.drum - (settings.transp | 0)); else if (h.band) bandDrag = null; else glassEnd(e.pointerId); }, true));
+['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, e => { const h = grabs.get(e.pointerId); if (!h) return; grabs.delete(e.pointerId); if (h.drum !== undefined) noteOff(h.drum - (settings.transp | 0)); else if (h.lane !== undefined) laneOn(h, null); else if (h.band) bandDrag = null; else glassEnd(e.pointerId); }, true));
 stage.addEventListener('pointerleave', () => { kitHover = null; bandHover = false; });
 stage.addEventListener('click', e => { if (grabClick && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('#glassBtn').onclick = () => { settings.glass = !settings.glass; saveSettings(); syncGlassBtn(); };
