@@ -2950,7 +2950,7 @@ function drawBand() {
 }
 /* ---------- playing in the air: the camera watches your hands. One hand is the pitch (it hangs exactly above its key), the other the
    loudness, high is loud. A single hand does both, a fist is silence. The picture is only looked at here in the browser ---------- */
-const cam = { on: false, busy: false, stream: null, video: null, lm: null, hands: [], seen: 0, last: -1, cost: 20, next: 0, lone: 0, fx: null, fv: null, run: 0, low: null, path: [], keys: null, flat: 0 };
+const cam = { on: false, busy: false, stream: null, video: null, lm: null, hands: [], seen: 0, last: -1, cost: 20, next: 0, lone: 0, fx: null, fv: null, run: 0, low: null, path: [], keys: null, flat: 0, pan: 0 };
 const CAM_DIR = /^https?:$/.test(location.protocol) ? new URL('vendor/mediapipe/', location.href).href : 'https://lasjoh-toho.github.io/mmmusik/vendor/mediapipe/';
 const HAND_LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
 function camMsg(html) { const el = $('#camMsg'); el.hidden = !html; if (html && el.innerHTML !== html) el.innerHTML = html; }
@@ -2995,9 +2995,9 @@ async function camStart() {
 }
 function camRelease() { if (cam.stream) cam.stream.getTracks().forEach(x => { x.onended = null; x.stop(); }); cam.stream = null; if (cam.video) cam.video.srcObject = null; cam.video = null; }
 function camStop() { cam.run++; cam.on = cam.busy = false; camRelease(); airKeysEnd(); glassEnd('cam'); cam.hands = []; document.body.classList.remove('cam'); camMsg(''); syncGlassBtn(); }
-function camHint(on) { camMsg(on && !glassFits() ? 'Halte die Hände wie am Klavier.<small>Handflächen zum Boden, Finger zur Kamera.</small>' : on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.</small>' : ''); }
+function camHint(on) { camMsg(on && !glassFits() ? 'Halte die Hände wie am Klavier.<small>Flach nach vorne, die Finger zur Kamera.</small>' : on ? 'Zeig der Kamera deine Hände.<small>Rechte Hand: Tonhöhe, sie schwebt über der Taste. Linke Hand: Lautstärke, oben ist laut. Eine Hand allein macht beides.<br>Offene Hand oder ein Finger: ein Ton. Zwei Finger: Quinte. Drei Finger: Akkord, Handfläche zu dir ist Dur, zum Bildschirm Moll. Der Zeigefinger bestimmt den Ton. Faust: Pause.</small>' : ''); }
 // where the mirrored camera picture lies on the stage: it covers it, a little larger, so the hands reach the outer keys
-function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2, w, h: hh }; }
+function camBox() { const v = cam.video, vw = v.videoWidth || 16, vh = v.videoHeight || 9, h = KB.top, k = Math.max(W / vw, h / vh) * 1.12, w = vw * k, hh = vh * k; return { x: (W - w) / 2, y: (h - hh) / 2 + cam.pan * h, w, h: hh }; }
 function camSee(now) {
   const v = cam.video; if (!v || v.readyState < 2 || (cam.fresh === null ? v.currentTime === cam.last : !cam.fresh) || now < cam.next) return; cam.last = v.currentTime; if (cam.fresh) cam.fresh = false;
   const t0 = performance.now(); let res; try { res = cam.lm.detectForVideo(v, t0); } catch (e) { return; }
@@ -3008,7 +3008,7 @@ function camSee(now) {
     // a finger is stretched when its tip is clearly further from the wrist than its middle joint; measured in space, so it also holds when the hand is tilted
     const w = (res.worldLandmarks || [])[hi] || q, dw = (a, b) => Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y, (w[a].z || 0) - (w[b].z || 0));
     const reach = [8, 12, 16, 20].map(i => dw(i, 0) / Math.max(1e-6, dw(i - 2, 0)));
-    return { q, palm, cx: (q[0].x + q[5].x + q[17].x) / 3, cy: (q[0].y + q[5].y + q[17].y) / 3, reach, lean: Math.atan2(q[9].x - q[0].x, q[0].y - q[9].y) * 180 / Math.PI, thumb: dw(4, 17) / Math.max(1e-6, dw(2, 17)), side: handSide((res.handedness || [])[hi]), turn: palmTurn(q), wide: Math.max(8, d(5, 17)), floor: palmFloor(q, Math.max(8, d(5, 17))) }; });
+    return { q, palm, cx: (q[0].x + q[5].x + q[17].x) / 3, cy: (q[0].y + q[5].y + q[17].y) / 3, reach, lean: Math.atan2(q[9].x - q[0].x, q[0].y - q[9].y) * 180 / Math.PI, thumb: dw(4, 17) / Math.max(1e-6, dw(2, 17)), side: handSide((res.handedness || [])[hi]), turn: palmTurn(q), wide: Math.max(8, d(5, 17)), floor: palmFloor(q, Math.max(8, d(5, 17)), reach) }; });
   // the same hand seen twice counts once
   if (found.length === 2 && Math.hypot(found[0].cx - found[1].cx, found[0].cy - found[1].cy) < found[0].palm * 0.5) found.length = 1;
   if (airKeys(found, now)) return;
@@ -3069,63 +3069,92 @@ function handShake(h, o, dt) {
 }
 /* the piano in the air: hands with the palm to the floor play keys. A line appears a little below the resting fingertips, and every
    finger that dips under it strikes the key it hangs over, the faster the louder, until it comes up again */
-// how far the knuckles are above (minus) or below the wrist in the picture, in widths of the hand. Raised hands and fists have them far above.
-// Lying flat, seen from the front, they are level with it or lower, side by side, and the fingertips hang below them;
-// with the palm to the ceiling the fingers curl upwards. The depth the camera guesses is too shaky for this
-function palmFloor(q, wide) {
-  const mean = l => l.reduce((y, i) => y + q[i].y, 0) / 4, row = mean([5, 9, 13, 17]);
-  return Math.abs(q[5].x - q[17].x) < wide * 0.6 || mean([8, 12, 16, 20]) - row < wide * 0.05 ? -9 : (row - q[0].y) / wide;
+// how a hand lies: 2 flat, pointing forward or down to the keys, 1 perhaps, enough to go on playing, 0 raised. Heights are taken from the picture,
+// in widths of the hand; the depth the camera guesses is too shaky for this. A raised hand has its knuckles far above the wrist and an open
+// one its fingertips far above the knuckles; pointing at the camera everything is about level, side by side
+function palmFloor(q, wide, reach) {
+  const mean = l => l.reduce((y, i) => y + q[i].y, 0) / 4, row = mean([5, 9, 13, 17]), knuckles = (row - q[0].y) / wide, tips = (mean([8, 12, 16, 20]) - row) / wide;
+  if (Math.abs(q[5].x - q[17].x) < wide * 0.5 || knuckles < -0.75 || tips < -0.9) return 0;
+  // knuckles a little above the wrist and folded fingers: that is a fist or another sign of the hand, not a hand on the keys
+  return knuckles > -0.55 && tips > -0.72 && (knuckles > -0.1 || reach.filter(x => x > 0.95).length > 2) ? 2 : 1;
 }
 const AIR_TIPS = [4, 8, 12, 16, 20];
-// where the line belongs: a little below the lowest fingertip, as a part of the stage
-const airLow = found => Math.max(0.3, Math.min(0.88, Math.max(...found.map(h => Math.max(...AIR_TIPS.map(i => h.q[i].y)) + h.wide * 0.22)) / KB.top));
+// where the line belongs: a little below the lowest fingertip. A wide stage shows only the middle of the camera picture, and hands lying flat
+// are mostly far down in it; then the picture slides until they and the line are well in sight. It takes a moment, and nothing sounds meanwhile
+const AIR_MOVE = 250;
+function airPlace(K, found, now) {
+  const h = KB.top, B = camBox(), mid = (h - B.h) / 2, low = Math.max(...found.map(o => Math.max(...AIR_TIPS.map(i => o.q[i].y)) + o.wide * 0.22)) - B.y;
+  const y = Math.max(h - B.h, Math.min(0, Math.max(h * 0.45 - low, Math.min(h * 0.8 - low, mid))));
+  K.move = { t0: now, pan: cam.pan, line: K.line, pan1: (y - mid) / h, line1: Math.max(0.3, Math.min(0.92, (y + low) / h)) }; K.off = 0;
+}
+function airMoving(K, now) {
+  const v = K.move, x = Math.min(1, (now - v.t0) / AIR_MOVE), e = x * x * (3 - 2 * x); cam.pan = v.pan + (v.pan1 - v.pan) * e; K.line = v.line + (v.line1 - v.line) * e;
+  return now - v.t0 < AIR_MOVE + 60;
+}
 // takes over the picture and says true while the hands play keys, or are just turning that way
 function airKeys(found, now) {
   const K = cam.keys;
   if (!K) {
-    // all hands in sight have to lie flat for a moment: a loudness hand may well be flat while the other one plays the theremin
-    const flat = found.length > 0 && found.every(h => h.floor > -0.25), g = glassTouch.get('cam');
+    // one hand has to lie flat for a moment and none may be raised: a loudness hand may well be flat while the other one plays the theremin
+    const flat = found.some(h => h.floor === 2) && found.every(h => h.floor), g = glassTouch.get('cam');
     if (!flat || (g && g.dive)) { cam.flat = 0; return false; }
     if (!cam.flat) cam.flat = now;
-    if (now - cam.flat < 220) { if (g) return false; cam.hands = found; return true; }   // no tone slips out while the hands come in flat
+    if (now - cam.flat < 180) { if (g) return false; cam.hands = found; return true; }   // no tone slips out while the hands come in flat
     glassEnd('cam'); camCalm(); camHint(false); cam.lone = cam.gone = 0; cam.was = null; cam.low = null;
-    cam.keys = { line: airLow(found), hands: [], born: now, flat: now, far: 0, last: now };
-    return airKeys(found, now);
+    const N = cam.keys = { line: 0.92, hands: [], born: now, flat: now, off: 0 }; airPlace(N, found, now); N.move.line = N.line = N.move.line1;
+    cam.hands = found; return true;
   }
-  if (found.some(h => h.floor > -0.55)) K.flat = now;
-  if (now - K.flat > 450) { airKeysEnd(); return false; }
+  if (found.some(h => h.floor)) K.flat = now;
+  // fingers pointing straight at the camera are sometimes lost from sight: then the line waits a little longer than for a hand that was raised
+  if (now - K.flat > (found.length ? 450 : 1500)) { airKeysEnd(); return false; }
+  const moving = airMoving(K, now);
   // each hand is followed by where it was; one that is lost for a moment keeps its keys
   const left = [...K.hands], pairs = [];
   found.forEach(h => left.forEach(o => pairs.push([Math.hypot(h.cx - o.cx, h.cy - o.cy) / h.wide, h, o])));
   pairs.sort((a, b) => a[0] - b[0]).forEach(([d, h, o]) => { if (d > 3 || h.air || !left.includes(o)) return; left.splice(left.indexOf(o), 1); h.air = o; });
-  found.forEach(h => { if (!h.air) K.hands.push(h.air = { tips: AIR_TIPS.map(() => ({ ready: false, m: null })) }); Object.assign(h.air, { cx: h.cx, cy: h.cy, at: now }); });
+  found.forEach(h => { if (!h.air) K.hands.push(h.air = { tips: AIR_TIPS.map(() => ({ ready: false, m: null })) }); 
+    // a hand does not shrink from one picture to the next: when it seems to, the fingers were seen wrongly and this picture does not count
+    const o = h.air, size = Math.max(h.wide, W * 0.035, (o.wide || 0) * Math.exp(-(now - (o.at || now)) / 1500)); h.blur = h.wide < size * 0.55; h.wide = o.wide = size;
+    Object.assign(o, { cx: h.cx, cy: h.cy, at: now }); });
   K.hands = K.hands.filter(o => { if (now - o.at < 180) return true; o.tips.forEach(airLift); return false; });
-  for (const h of found) h.air.tips.forEach((f, j) => {
+  for (const h of found) if (!h.blur) h.air.tips.forEach((f, j) => {
     const p = h.q[AIR_TIPS[j]], gone = f.at !== undefined && now > f.at ? (now - f.at) / 1000 : 0, sp = gone && gone < 0.3 ? (p.y - f.y) / h.wide / gone : 0;   // in widths of the hand per second
-    f.speed = Math.max(sp, (f.speed || 0) * Math.exp(-gone / 0.05)); f.x = p.x; f.y = p.y; f.at = now;
+    f.x = p.x; f.y = p.y; f.at = now;
     // the picture is always a little late, so a finger that is rushing down strikes just before it is seen on the line
     const deep = (p.y - K.line * KB.top) / h.wide + (sp > 2 ? Math.min(sp, 12) * 0.02 : 0);
+    if (moving) { f.ready = deep < -0.09; return; }
     if (f.m !== null) { if (deep < -0.09) airLift(f); }
     else if (deep < -0.09) f.ready = true;
-    else if (deep >= 0 && f.ready && h.floor > -0.55) airStrike(f, h);
+    // a finger takes its neighbours along a little: right after one has struck, the next one has to go clearly deeper
+    else if (deep >= (h.air.tips.some((o, i) => Math.abs(i - j) === 1 && o.m !== null && performance.now() - o.t0 < 250) ? 0.12 : 0) && f.ready && h.floor) airStrike(f, sp);
   });
-  // the line stays where it is while you play. Only when the hands rest clearly higher than it, as when they came into the picture from below, it comes after them
-  const dt = Math.min(0.1, (now - K.last) / 1000), gap = found.length && !K.hands.some(o => o.tips.some(f => f.m !== null)) ? (K.line - airLow(found)) * KB.top / found[0].wide : 0; K.last = now;
-  if (gap < (K.far ? 0.03 : 0.5)) K.far = 0; else if (!K.far) K.far = now; else if (now - K.far > 300) K.line += (airLow(found) - K.line) * (1 - Math.exp(-dt / 0.15));
+  // the line stays where it is while you play. Only when the hands rest clearly higher than it, or came to lie below it without playing, it comes after them
+  const seen = found.filter(h => !h.blur), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => (y - K.line * KB.top);
+  const high = rest && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -0.72 * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
+  if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > 300) airPlace(K, seen, now);
   cam.hands = found; return true;
 }
 const airHolds = m => !!cam.keys && cam.keys.hands.some(h => h.tips.some(f => f.m === m));
-function airStrike(f, h) {
+// the speed at the very moment of crossing the line is the touch: from a whisper to as hard as it goes, in even steps for the ear
+function airStrike(f, speed) {
   f.ready = false; const k = KB.keys[KB.lo], m = KB.lo + Math.floor((f.x - k.lx) / k.lw); if (m < KB.lo || m > KB.hi) return;
-  f.vel = Math.round(48 + 72 * Math.max(0, Math.min(1, (f.speed - 1) / 8))); f.t0 = performance.now();
+  f.vel = Math.round(24 + 100 * Math.max(0, Math.min(1, Math.log(Math.max(0.7, speed) / 0.7) / Math.log(18)))); f.t0 = performance.now();
   const tr = settings.transp | 0; if (airHolds(m)) noteOff(m - tr); f.m = m; synth.ensure(); noteOn(m - tr, f.vel);
 }
 function airLift(f) { if (f.m === null) return; const m = f.m; f.m = null; if (!airHolds(m)) noteOff(m - (settings.transp | 0)); }
-function airKeysEnd() { const K = cam.keys; if (K) K.hands.forEach(h => h.tips.forEach(airLift)); cam.keys = null; cam.flat = 0; }
+function airKeysEnd() { const K = cam.keys; if (K) K.hands.forEach(h => h.tips.forEach(airLift)); cam.keys = null; cam.flat = cam.pan = 0; }
+// the line is a strip of black and white pieces, each exactly over its key and glowing in the colour of its note; a key that is held flares up
 function drawAirLine(now) {
-  const K = cam.keys, a = Math.min(1, (now - K.born) / 250), y = K.line * KB.top; cx.save(); cx.globalAlpha = a;
-  const gl = cx.createLinearGradient(0, y, 0, y + 46); gl.addColorStop(0, 'rgba(240,205,130,.22)'); gl.addColorStop(1, 'rgba(240,205,130,0)'); cx.fillStyle = gl; cx.fillRect(0, y, W, 46);
-  cx.shadowColor = 'rgba(240,200,120,.9)'; cx.shadowBlur = 10; cx.fillStyle = 'rgba(250,220,150,.95)'; cx.fillRect(W / 2 - W / 2 * a, y - 1, W * a, 2); cx.restore();
+  const K = cam.keys, a = Math.min(1, (now - K.born) / 250), y = K.line * KB.top, h = 9, keys = []; cx.save();
+  for (let m = KB.lo; m <= KB.hi; m++) if (KB.keys[m]) keys.push([KB.keys[m], PITCH[m % 12], airHolds(m)]);
+  // first all the light, then the pieces on top of it, so no glow lies over the piece next door
+  for (const [k, c, on] of keys) {
+    const r = on ? 46 : 20, col = v => c.replace(/[\d.]+\)$/, v + ')'), g = cx.createLinearGradient(0, y - r, 0, y + h + r), e = r / (h + 2 * r);
+    g.addColorStop(0, col(0)); g.addColorStop(e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(e, col(on ? 1 : 0.75)); g.addColorStop(1 - e, col(on ? 1 : 0.75)); g.addColorStop(1 - e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(1, col(0));
+    cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(k.lx, y - r, k.lw, h + 2 * r);
+  }
+  for (const [k, c, on] of keys) { cx.fillStyle = c; cx.fillRect(k.lx, y - 1.5, k.lw, h + 3); cx.fillStyle = on ? c : k.black ? '#0b0d14' : '#f7f7f4'; cx.fillRect(k.lx + 1, y, k.lw - 2, h); }
+  cx.restore();
 }
 function camDived() { glassEnd('cam'); camCalm(); }
 // how many fingers a hand shows: none is a fist, one to three are the tones of a chord, four an open hand.
