@@ -824,6 +824,22 @@ body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
 .cam-msg[hidden] { display: none; }
 .cam-msg small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .cam-msg a { color: var(--gold); }
+.kw-ico { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from -15deg, #ff6b7a, #ffb454, #ffe066, #7ddc84, #4fd1c5, #5aa9ff, #a78bfa, #ff6b7a); -webkit-mask: radial-gradient(circle, transparent 28%, #000 32%); mask: radial-gradient(circle, transparent 28%, #000 32%); }
+.key-wheel { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 56px); z-index: 11; width: min(290px, calc(100% - 28px), calc(100vh - 290px)); min-width: 190px; padding: 10px; border-radius: 24px; border: 1px solid rgba(190,220,255,.28); background: rgba(12,16,28,.94); box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+.key-wheel[hidden] { display: none; }
+.key-wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.key-wheel g[role=button] { cursor: pointer; outline: none; }
+.key-wheel path, .key-wheel circle { stroke: rgba(12,16,28,.95); stroke-width: 2; transition: opacity .15s; }
+.key-wheel g[role=button] .f { opacity: .42; }
+.key-wheel g[role=button]:hover .f { opacity: .75; }
+.key-wheel g[role=button]:focus-visible .f { opacity: .85; stroke: #fff; }
+.key-wheel g[aria-pressed=true] .f { opacity: 1; stroke: #fff; }
+.key-wheel text { fill: #fff; font: 700 15px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(10,14,24,.55); stroke-width: 3px; }
+.key-wheel .in text { font-size: 12px; font-weight: 600; }
+.key-wheel .hub circle { fill: #1b2233; opacity: 1; }
+.key-wheel .hub:hover circle { fill: #2a3450; }
+.key-wheel .hub:focus-visible circle { stroke: #fff; }
+.key-wheel .hub text { font-size: 12.5px; }
 .glass-chip.away { opacity: .12; pointer-events: none; }
 @media (max-width: 640px) { body.glass-tools .band { bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 52px); } }
 .glass-chip[hidden], .glass-chip button[hidden], .glass-chip .gl-snap[hidden] { display: none; }
@@ -1213,7 +1229,8 @@ header.bar.hide2 { display: none !important; }
       <div class="eb-keys"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Note wählen</span><span><kbd>⇧</kbd>+Pfeile oder ziehen: Note verschieben</span><span>rechte Maustaste ziehen oder <kbd>1</kbd><kbd>2</kbd><kbd>4</kbd><kbd>8</kbd><kbd>6</kbd>: Dauer, <kbd>.</kbd> punktiert</span><span><kbd>+</kbd> dann Buchstaben: Noten einfügen · <kbd>−</kbd> Pause</span><span><kbd>F</kbd> dann <kbd>1</kbd>–<kbd>5</kbd>: Fingersatz · <kbd>H</kbd> Note auf die andere Hand legen</span><span><kbd>S</kbd> gebundene Note teilen · <kbd>V</kbd> mit der nächsten gleichen Note verbinden</span><span><kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> diese Note und alles danach verschieben, mit <kbd>⇧</kbd> um einen ganzen Takt (Platz einfügen)</span><span><kbd>Entf</kbd> löschen · <kbd>Strg</kbd><kbd>Z</kbd> zurück</span></div>
     </div>
     <div class="theory-chip" id="theoryChip" hidden><button type="button" id="thEdit" title="Tonleiter ändern"><b>Theorie</b><span id="thTxt">C-Dur</span></button><button type="button" id="thOff" title="Theorie beenden" aria-label="Theorie beenden">✕</button></div>
-    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><button type="button" id="camBtn" aria-pressed="false" title="Theremin per Kamera: spiel mit den Händen in der Luft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-5.500 6-2.600 0-4-1.200-5.500-3.700L4 14.200c-.8-1.500 1-2.600 2.100-1.400z"/><path d="M20 4c1 1.500 1 4 0 5.500" opacity=".7"/></svg>Luft<i class="dot"></i></button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton. Deine Stellung gilt für alle Instrumente, auf dem Glas und in der Luft. Doppelklick: Startwert des Instruments"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
+    <div class="glass-chip" id="glassChip" hidden role="group" aria-label="Glas-Keyboard"><button type="button" id="glassBtn" aria-pressed="true" title="Glas-Keyboard: Tonhöhe stufenlos von links nach rechts, Lautstärke von unten nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 5h15l-3 14H3z"/><path d="M10 8.5l-1.2 5M14 8.5l-.7 3" opacity=".7"/></svg>Glas</button><button type="button" id="camBtn" aria-pressed="false" title="Theremin per Kamera: spiel mit den Händen in der Luft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V15c0 4-2.500 6-5.500 6-2.600 0-4-1.200-5.500-3.700L4 14.200c-.8-1.500 1-2.600 2.100-1.400z"/><path d="M20 4c1 1.500 1 4 0 5.500" opacity=".7"/></svg>Luft<i class="dot"></i></button><button type="button" id="keyBtn" aria-expanded="false" aria-controls="keyWheel" title="Tonart: in der Luft liegen dann nur die Töne dieser Tonart"><i class="kw-ico" aria-hidden="true"></i><span id="keyTxt">Tonart</span></button><label class="gl-snap" title="Einrasthilfe: links ganz frei, rechts zieht es den Ton auf den nächsten Halbton. Deine Stellung gilt für alle Instrumente, auf dem Glas und in der Luft. Doppelklick: Startwert des Instruments"><span>frei</span><input type="range" id="glassSnap" min="0" max="100" step="5" aria-label="Einrasthilfe: wie stark der Ton zum nächsten Halbton gezogen wird"><span>rastet ein</span></label></div>
+    <div class="key-wheel" id="keyWheel" role="dialog" aria-label="Tonart wählen" hidden></div>
     <div class="cam-msg" id="camMsg" role="status" hidden></div>
     <div class="metro-mini" id="metroMini" hidden role="button" tabindex="0" title="Tippen: Takt anhalten">
       <svg class="m-svg" viewBox="0 0 120 184"><defs><linearGradient id="mmBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3145"/><stop offset=".5" stop-color="#1b2131"/><stop offset="1" stop-color="#131826"/></linearGradient></defs>
@@ -3051,9 +3068,13 @@ function drawGlass(now) {
   cx.fillStyle = g; cx.fill(); cx.save(); cx.clip();
   // light falling across the pane
   [[0.08, 0.1], [0.21, 0.03], [0.68, 0.16]].forEach(([p, w]) => { const x = W * p, bw = W * w, sl = (yb - ya) * 0.7; const lg = cx.createLinearGradient(x, 0, x + bw + sl, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.13)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = lg; cx.beginPath(); cx.moveTo(x + sl, ya); cx.lineTo(x + sl + bw, ya); cx.lineTo(x + bw, yb); cx.lineTo(x, yb); cx.closePath(); cx.fill(); });
+  // the freer the tone, the milkier the pane: with firm steps it is clear and shows every key, without them the keys and their borders blur away
+  const milk = 1 - snapOf(snapSlot()) / 100, mg = cx.createLinearGradient(0, ya, 0, yb); mg.addColorStop(0, `rgba(222,234,250,${0.72 * milk})`); mg.addColorStop(1, `rgba(206,220,242,${0.6 * milk})`);
+  cx.fillStyle = mg; cx.fillRect(0, ya, W, yb - ya); cx.globalAlpha = 1 - 0.75 * milk;
   // a fine line for every semitone, stronger on C
   for (let m = KB.lo; m <= KB.hi; m++) { const c = m % 12 === 0; cx.strokeStyle = c ? 'rgba(20,50,100,.6)' : 'rgba(30,60,110,.26)'; cx.lineWidth = c ? 1.6 : 1; cx.beginPath(); cx.moveTo(glassX(m, ya), ya); cx.lineTo(glassX(m, yb), yb); cx.stroke();
     cx.strokeStyle = c ? 'rgba(225,240,255,.55)' : 'rgba(225,240,255,.22)'; cx.beginPath(); cx.moveTo(glassX(m, ya) + 1, ya); cx.lineTo(glassX(m, yb) + 1, yb); cx.stroke(); }
+  cx.globalAlpha = 1;
   // the lane of the note that is due
   const wants = glassWants(), half = k0.lw * 0.3;
   wants.forEach(m => { if (m < KB.lo || m > KB.hi) return; const a = 0.45 + 0.2 * Math.sin(now / 170); cx.fillStyle = PITCH[m % 12].replace(/[\d.]+\)$/, a + ')'); const sa = scaleAt(ya), sb = scaleAt(yb); cx.beginPath(); cx.moveTo(glassX(m, ya) - half * sa, ya); cx.lineTo(glassX(m, ya) + half * sa, ya); cx.lineTo(glassX(m, yb) + half * sb, yb); cx.lineTo(glassX(m, yb) - half * sb, yb); cx.closePath(); cx.fill(); });
@@ -3333,10 +3354,68 @@ function airKeys(found, now) {
   if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > (high && K.played ? 900 : 300)) airPlace(K, seen, now);
   cam.hands = found; return true;
 }
+/* the key of the air piano: chosen on a circle of fifths, major outside, its minor inside. The keys in the air then are only the notes of that key and
+   so much wider. The piano below keeps all its keys; the ones that belong are coloured, and a band leads from every key in the air to its real one */
+const airTones = () => !!settings.airKey && !airGlides() && settings.sound !== 'drumkit' && !edit.on;
+const airTint = () => airTones() && (cam.on || !$('#keyWheel').hidden);
+const inAirKey = m => SCALES[settings.airKey.minor ? 'minor' : 'major'][1].includes(((m - settings.airKey.root) % 12 + 12) % 12);
+function airLanes() {
+  const out = [], all = !airTones(); for (let m = KB.lo; m <= KB.hi; m++) { const k = KB.keys[m]; if (k && (all || inAirKey(m))) out.push({ m, k, x: k.lx, w: k.lw }); }
+  if (!all) out.forEach((l, i) => { l.w = W / out.length; l.x = i * l.w; });
+  return out;
+}
+const KEY_NAMES = () => settings.german ? [['C', 'G', 'D', 'A', 'E', 'H', 'Fis', 'Des', 'As', 'Es', 'B', 'F'], ['a', 'e', 'h', 'fis', 'cis', 'gis', 'es', 'b', 'f', 'c', 'g', 'd']]
+  : [['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'], ['a', 'e', 'b', 'f♯', 'c♯', 'g♯', 'e♭', 'b♭', 'f', 'c', 'g', 'd']];
+const keyRoot = (i, minor) => (i * 7 + (minor ? 9 : 0)) % 12;
+function keyText() { const k = settings.airKey; if (!k) return 'Tonart'; const i = [...Array(12).keys()].find(i => keyRoot(i, k.minor) === k.root); return KEY_NAMES()[k.minor ? 1 : 0][i] + (k.minor ? '-Moll' : '-Dur'); }
+function keyWheel(open) { const el = $('#keyWheel'); if (!open && el.hidden) return; el.hidden = !open; $('#keyBtn').setAttribute('aria-expanded', !!open); if (open) keyDraw(); }
+function keySync() { $('#keyTxt').textContent = keyText(); $('#keyBtn').setAttribute('aria-pressed', !!settings.airKey); }
+function keyDraw() {
+  const at = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), D = Math.PI / 12, names = KEY_NAMES(), sel = settings.airKey;
+  const seg = (i, minor) => {
+    const [a, b] = minor ? [44, 84] : [86, 132], m = i * 2 * D, root = keyRoot(i, minor), n = names[minor ? 1 : 0][i], on = !!sel && sel.root === root && !!sel.minor === minor, [x, y] = at((a + b) / 2, m).split(' ');
+    return `<g role="button" tabindex="0" class="${minor ? 'in' : 'out'}" data-root="${root}" data-minor="${minor ? 1 : 0}" aria-pressed="${on}" aria-label="${n}-${minor ? 'Moll' : 'Dur'}"><path class="f" fill="${PITCH[root]}" d="M${at(a, m - D)}L${at(b, m - D)}A${b} ${b} 0 0 1 ${at(b, m + D)}L${at(a, m + D)}A${a} ${a} 0 0 0 ${at(a, m - D)}Z"/><text x="${x}" y="${y}">${n}</text></g>`;
+  };
+  let h = ''; for (const minor of [false, true]) for (let i = 0; i < 12; i++) h += seg(i, minor);
+  $('#keyWheel').innerHTML = `<svg viewBox="-136 -136 272 272">${h}<g role="button" tabindex="0" class="hub" aria-pressed="${!sel}" aria-label="Alle Töne"><circle r="41"/><text y="-8">alle</text><text y="8">Töne</text></g></svg>`;
+}
+function keyPick(g) {
+  // a tone that sounds right now ends, because its key in the air moves away
+  if (cam.keys) cam.keys.hands.forEach(h => h.tips.forEach(airLift));
+  settings.airKey = g.classList.contains('hub') ? null : { root: +g.dataset.root, minor: g.dataset.minor === '1' }; saveSettings(); keySync();
+  document.querySelectorAll('#keyWheel g[role=button]').forEach(o => o.setAttribute('aria-pressed', o === g));
+}
+$('#keyBtn').onclick = () => keyWheel($('#keyWheel').hidden);
+$('#keyWheel').onclick = e => { const g = e.target.closest('g[role=button]'); if (g) keyPick(g); };
+$('#keyWheel').addEventListener('keydown', e => { const g = e.target.closest('g[role=button]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); keyPick(g); } });
+document.addEventListener('pointerdown', e => { if (!$('#keyWheel').hidden && !e.target.closest('#keyWheel, #keyBtn')) keyWheel(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#keyWheel').hidden) { e.stopImmediatePropagation(); keyWheel(false); $('#keyBtn').focus(); } }, true);
+// the notes of the key on the real keys: a strong colour at the back, where the bands arrive, that runs out towards you; a dot marks the root
+function drawAirKey() {
+  if (!airTint()) return; const { keys, top, h } = KB, BH = h * 0.62; cx.save();
+  for (let m = KB.lo; m <= KB.hi; m++) {
+    const k = keys[m]; if (!k || !inAirKey(m)) continue; const c = a => PITCH[m % 12].replace(/[\d.]+\)$/, a + ')'), end = k.black ? BH - 3 : h - 2, g = cx.createLinearGradient(0, top, 0, top + end);
+    g.addColorStop(0, c(1)); g.addColorStop(0.45, c(0.85)); g.addColorStop(1, c(k.black ? 0.5 : 0.28)); cx.fillStyle = g; cx.beginPath();
+    if (k.black) cx.rect(k.x + 1.5, top, k.w - 3, end); else { const l = keys[m - 1], n = keys[m + 1], x0 = l && l.black ? l.x + l.w + 0.5 : k.x + 1.5, x1 = n && n.black ? n.x - 0.5 : k.x + k.w - 1.5; cx.rect(x0, top, x1 - x0, BH); cx.rect(k.x + 1.5, top + BH, k.w - 3, h - BH - 2); }
+    cx.fill();
+    if (((m - settings.airKey.root) % 12 + 12) % 12 === 0) { const r = Math.max(2.5, Math.min(6, k.w * 0.16)); cx.beginPath(); cx.arc(k.x + k.w / 2, k.black ? top + BH - 10 - r : top + h - 22 - r, r, 0, Math.PI * 2); cx.fillStyle = k.black ? '#fff' : 'rgba(20,22,32,.85)'; cx.fill(); }
+  }
+  cx.restore();
+}
+// from every key in the air a band runs down to its real key, wide above and narrow below, stronger the nearer it comes
+function drawAirBands(lanes, y, a) {
+  cx.save(); cx.globalAlpha = a;
+  for (const { m, k, x, w } of lanes) {
+    const c = v => PITCH[m % 12].replace(/[\d.]+\)$/, v + ')'), on = airHolds(m), g = cx.createLinearGradient(0, y, 0, KB.top); g.addColorStop(0, c(on ? 0.7 : 0.2)); g.addColorStop(1, c(on ? 1 : 0.7));
+    cx.beginPath(); cx.moveTo(x + 1, y); cx.lineTo(x + w - 1, y); cx.lineTo(k.lx + k.lw - 0.5, KB.top); cx.lineTo(k.lx + 0.5, KB.top); cx.closePath(); cx.fillStyle = g; cx.fill();
+    cx.strokeStyle = c(on ? 1 : 0.55); cx.lineWidth = 1; cx.stroke();
+  }
+  cx.restore();
+}
 const airHolds = m => !!cam.keys && cam.keys.hands.some(h => h.tips.some(f => f.m === m));
 // the speed at the very moment of crossing the line is the touch: from a whisper to as hard as it goes, in even steps for the ear
 function airStrike(f, speed) {
-  f.ready = false; const k = KB.keys[KB.lo], m = KB.lo + Math.floor((f.x - k.lx) / k.lw); if (m < KB.lo || m > KB.hi) return;
+  f.ready = false; const lane = airLanes().find(l => f.x >= l.x && f.x < l.x + l.w); if (!lane) return; const m = lane.m;
   f.vel = Math.round(24 + 100 * Math.max(0, Math.min(1, Math.log(Math.max(0.7, speed) / 0.7) / Math.log(18)))); f.t0 = performance.now();
   const tr = settings.transp | 0; if (airHolds(m)) noteOff(m - tr); f.m = m; cam.keys.played = true; synth.ensure(); noteOn(m - tr, f.vel);
   airWaves.push({ x: f.x, c: PITCH[m % 12], v: f.vel / 124, t0: f.t0 }); if (airWaves.length > 24) airWaves.shift();
@@ -3356,16 +3435,17 @@ function drawAirWaves() {
   cx.restore();
 }
 // the line is a strip of black and white pieces, each exactly over its key and glowing in the colour of its note; a key that is held flares up
-function drawAirLine(now) {
-  const K = cam.keys, a = Math.max(0, Math.min(1, (now - K.born) / 250, (AIR_WAIT - (now - K.flat)) / 500)), y = airLineY(), h = 9, keys = []; cx.save();
-  for (let m = KB.lo; m <= KB.hi; m++) if (KB.keys[m]) keys.push([KB.keys[m], PITCH[m % 12], airHolds(m)]);
+function drawAirLine() {
+  const a = 1, y = airLineY(), h = 9, lanes = airLanes();
+  if (airTones()) drawAirBands(lanes, y + h, a);
+  const keys = lanes.map(l => [{ lx: l.x, lw: l.w }, PITCH[l.m % 12], airHolds(l.m), l.k.black]); cx.save();
   // first all the light, then the pieces on top of it, so no glow lies over the piece next door
   for (const [k, c, on] of keys) {
     const r = on ? 46 : 20, col = v => c.replace(/[\d.]+\)$/, v + ')'), g = cx.createLinearGradient(0, y - r, 0, y + h + r), e = r / (h + 2 * r);
     g.addColorStop(0, col(0)); g.addColorStop(e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(e, col(on ? 1 : 0.75)); g.addColorStop(1 - e, col(on ? 1 : 0.75)); g.addColorStop(1 - e * 0.6, col(on ? 0.35 : 0.16)); g.addColorStop(1, col(0));
     cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(k.lx, y - r, k.lw, h + 2 * r);
   }
-  for (const [k, c, on] of keys) { cx.globalAlpha = a; cx.fillStyle = c; cx.fillRect(k.lx, y - 1.5, k.lw, h + 3); cx.fillStyle = on ? c : k.black ? '#0b0d14' : '#f7f7f4'; cx.fillRect(k.lx + 1, y, k.lw - 2, h); }
+  for (const [k, c, on, black] of keys) { cx.globalAlpha = a; cx.fillStyle = c; cx.fillRect(k.lx, y - 1.5, k.lw, h + 3); cx.fillStyle = on ? c : black ? '#0b0d14' : '#f7f7f4'; cx.fillRect(k.lx + 1, y, k.lw - 2, h); }
   cx.restore();
 }
 function camDived() { glassEnd('cam'); camCalm(); }
@@ -3416,8 +3496,9 @@ function drawCam(now) {
     if (h.job === 'loud') { // the loudness as a glowing column beside its hand
       const x = Math.max(14, Math.min(W - 14, h.cx)), top = y1 * 0.18, bot = y1 * 0.86, v = g ? g.v : 0; cx.globalAlpha = 0.9; cx.fillStyle = 'rgba(170,215,255,.16)'; rr(x - 3, top, 6, bot - top, 3); cx.fill(); cx.fillStyle = 'rgba(190,226,255,.9)'; rr(x - 3, bot - (bot - top) * v, 6, (bot - top) * v, 3); cx.fill(); }
   }
+  if (!airGlides()) drawAirLine();   // without glass the keys in the air are always there, also before the hands come
   if (cam.keys) {
-    drawAirLine(now); drawAirWaves();
+    drawAirWaves();
     for (const h of cam.hands) if (h.air) for (const f of h.air.tips) if (f.m !== null) airBeam(f.x, f.y, f.m, f.vel / 120 * Math.max(0.35, Math.exp((f.t0 - performance.now()) / 900)), PITCH[f.m % 12], now, false);
   }
   const P = cam.hands.find(h => h.job === 'pitch');
@@ -3433,9 +3514,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && cam.on && 
 function syncGlass() {
   // the piano in the air goes with every sound: without a gliding one the camera button stands alone, in free play or while it is on
   const fits = glassFits(), show = (fits || !edit.on && (settings.mode === 'free' || cam.on || cam.busy)) && !rec && !metroOpen() && !drawerOpen(), el = $('#glassChip');
-  const glides = airGlides(), look = fits + '|' + glides;
+  const glides = airGlides(), key = !glides && settings.sound !== 'drumkit', look = fits + '|' + glides + '|' + key;
   if (cam.on && cam.glides !== glides) { cam.glides = glides; airKeysEnd(); glassEnd('cam'); camCalm(); cam.hands = []; camHint(true); }   // the button or another instrument changed how the air is played
-  if (el.dataset.look !== look) { el.dataset.look = look; $('#glassBtn').hidden = !fits; $('#camBtn').title = glides ? 'Theremin per Kamera: spiel mit den Händen in der Luft' : 'Klavier in der Luft: spiel mit den Händen vor der Kamera'; syncGlassBtn(); } if (el.hidden === show) { el.hidden = !show; document.body.classList.toggle('glass-tools', show); }
+  if (el.dataset.look !== look) { el.dataset.look = look; $('#glassBtn').hidden = !fits; $('#keyBtn').hidden = !key; if (!key) keyWheel(false); $('#camBtn').title = glides ? 'Theremin per Kamera: spiel mit den Händen in der Luft' : 'Klavier in der Luft: spiel mit den Händen vor der Kamera'; syncGlassBtn(); } if (el.hidden === show) { el.hidden = !show; if (!show) keyWheel(false); document.body.classList.toggle('glass-tools', show); }
   if (el.classList.contains('away') !== !!glassTouch.size) el.classList.toggle('away', !!glassTouch.size);
   if (!glassOn() && glassTouch.size) [...glassTouch.keys()].forEach(glassEnd);
   if (cam.on && edit.on) camStop();
@@ -3829,7 +3910,7 @@ function render(now) {
   }
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
-  if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); }
+  if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn() && !airTint()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); drawAirKey(); }
   if (cam.on) drawCam(now);
   drawGlassTrails(now); drawBand();
   kitLayer(now);
@@ -5280,7 +5361,7 @@ $('#glassSnap').oninput = e => { settings.snap = +e.target.value; saveSettings()
 $('#glassSnap').ondblclick = () => { settings.snap = null; saveSettings(); };
 function syncGlassBtn() { $('#glassBtn').setAttribute('aria-pressed', !!settings.glass); $('#camBtn').setAttribute('aria-pressed', !!(cam.on || cam.busy)); document.querySelector('.gl-snap').hidden = !glassOn(); }
 // not right away: it asks for the note editor, which is only made further down. With a gliding instrument from last time the whole app stopped here
-requestAnimationFrame(syncGlassBtn);
+requestAnimationFrame(() => { syncGlassBtn(); keySync(); });
 stage.addEventListener('pointerdown', e => {
   if (e.target !== cv || grabs.has(e.pointerId)) return;
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
