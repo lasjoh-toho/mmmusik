@@ -3147,15 +3147,15 @@ function airStrike(f, speed) {
 }
 function airLift(f) { if (f.m === null) return; const m = f.m; f.m = null; if (!airHolds(m)) noteOff(m - (settings.transp | 0)); }
 function airKeysEnd() { const K = cam.keys; if (K) K.hands.forEach(h => h.tips.forEach(airLift)); cam.keys = null; cam.flat = cam.pan = 0; }
-// a finger that dips through the line makes small waves there, as in water seen from the side: rings lying flat that spread and fade,
-// in the colour of the note, wider and brighter for a harder touch
+// a finger that dips through the line makes small waves there, like an earthquake below the ground: exact half circles that spread downwards
+// from the point of the crossing and fade, in the colour of the note, wider and brighter for a harder touch
 let airWaves = [];
 function drawAirWaves() {
-  const now = performance.now(), y = airLineY() + 4.5, ms = 1000; airWaves = airWaves.filter(w => now - w.t0 < ms); cx.save();
+  const now = performance.now(), y = airLineY() + 10.5, ms = 1000; airWaves = airWaves.filter(w => now - w.t0 < ms); cx.save();
   for (const w of airWaves) for (let i = 0; i < 4; i++) {
     const x = (now - w.t0 - i * 110) / (ms - 330); if (x <= 0 || x >= 1) continue;
     const r = 6 + (34 + 56 * w.v) * (1 - (1 - x) * (1 - x)); cx.strokeStyle = w.c; cx.globalAlpha = (1 - x) * (0.4 + 0.6 * w.v); cx.lineWidth = 1 + 2 * (1 - x) * (0.5 + w.v);
-    cx.beginPath(); cx.ellipse(w.x, y, r, r * 0.3, 0, 0, Math.PI * 2); cx.stroke();
+    cx.beginPath(); cx.arc(w.x, y, r, 0, Math.PI); cx.stroke();
   }
   cx.restore();
 }
