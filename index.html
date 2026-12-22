@@ -3292,21 +3292,45 @@ function airKeys(found, now) {
     const o = h.air, size = Math.max(h.wide, W * 0.035, (o.wide || 0) * Math.exp(-(now - (o.at || now)) / 1500)); h.blur = h.wide < size * 0.55; h.wide = o.wide = size;
     Object.assign(o, { cx: h.cx, cy: h.cy, at: now }); });
   K.hands = K.hands.filter(o => { if (now - o.at < 180) return true; o.tips.forEach(airLift); return false; });
-  for (const h of found) if (!h.blur) h.air.tips.forEach((f, j) => {
-    const p = h.q[AIR_TIPS[j]], gone = f.at !== undefined && now > f.at ? (now - f.at) / 1000 : 0, sp = gone && gone < 0.3 ? (p.y - f.y) / h.wide / gone : 0;   // in widths of the hand per second
-    f.x = p.x; f.y = p.y; f.at = now;
-    // the picture is always a little late, so a finger that is rushing down strikes just before it is seen on the line
-    const deep = (p.y - airLineY()) / h.wide + (sp > 2 ? Math.min(sp, 12) * 0.02 : 0);
-    if (moving) { f.ready = deep < -0.09; return; }
-    if (f.m !== null) { if (deep < -0.09) airLift(f); }
-    else if (deep < -0.09) f.ready = true;
-    // a finger takes its neighbours along a little: right after one has struck, the next one has to go clearly deeper
-    else if (deep >= (h.air.tips.some((o, i) => Math.abs(i - j) === 1 && o.m !== null && performance.now() - o.t0 < 250) ? 0.12 : 0) && f.ready && h.floor) airStrike(f, sp);
-  });
-  // the picture stays where it is while you play. It only slides again when the hands came to lie below the line without playing, or, before the first note, rest far above it
+  for (const h of found) if (!h.blur) {
+    const row = [5, 9, 13, 17].reduce((y, i) => y + h.q[i].y, 0) / 4, tips = h.air.tips, o = h.air, since = (now - o.rowAt) / 1000;
+    // while the whole hand comes down or goes up quickly, a finger moving on its own says nothing
+    if (!(o.rowAt && since < 0.3 && Math.abs(row - o.row) / h.wide / since < 2.5)) o.still = now + 120; o.row = row; o.rowAt = now;
+    tips.forEach((f, j) => {
+      const p = h.q[AIR_TIPS[j]], gone = f.at !== undefined && now > f.at ? (now - f.at) / 1000 : 0;
+      f.sp = gone && gone < 0.3 ? (p.y - f.y) / h.wide / gone : 0;   // in widths of the hand per second
+      f.x = p.x; f.y = p.y; f.at = now;
+      // the picture is always a little late, so a finger that is rushing down strikes just before it is seen on the line
+      f.deep = (p.y - airLineY()) / h.wide + (f.sp > 2 ? Math.min(f.sp, 12) * 0.02 : 0);
+      // how far this finger alone hangs below where it usually rests. A finger lifted for a stroke keeps its place of rest for a while
+      const hang = (p.y - row) / h.wide; if (f.rest === undefined) { f.rest = f.hang = hang; f.noise = 0.02; }
+      f.noise += (Math.min(0.1, Math.abs(hang - f.hang)) - f.noise) * (1 - Math.exp(-gone / 2)); f.hang = hang;   // how much its light trembles, in poor light for example
+      f.rest += (hang - f.rest) * (1 - Math.exp(-gone / (now < o.still ? 0.12 : f.m !== null ? 6 : hang < f.rest ? 3 : 1.2))); f.dip = hang - f.rest;
+    });
+    // The recognition likes to keep a single finger with the others and shows only a part of its way down, a small one for thumb and little finger.
+    // So what counts beside the line is how much a finger goes down compared with the rest of its hand, several times enlarged
+    const clock = performance.now(), dips = tips.map(f => f.dip);
+    tips.forEach((f, j) => { f.was = f.solo || 0; const o = dips.filter((d, i) => i !== j).sort((a, b) => a - b); f.solo = f.dip - (o[1] + o[2]) / 2; });
+    const lead = Math.max(...tips.map(f => f.solo)), last = tips.reduce((a, o) => o.t0 && clock - o.t0 < 200 && (!a || o.t0 > a.t0) ? o : a, null);
+    if (last) last.peak = Math.max(last.peak, last.solo);
+    // a finger that points steeply down hides its own tip and is then taken for a folded one: its light jumps far up. For a moment that is no lifting
+    tips.forEach(f => { f.hid = f.m !== null && f.solo < -0.12 ? f.hid || clock : 0; }); const veiled = tips.some(f => f.hid && clock - f.hid < 250);
+    tips.forEach((f, j) => {
+      if (moving) { f.ready = f.deep < -0.09; f.own = false; f.free = true; return; }
+      if (f.m !== null) { if (f.hid && clock - f.hid < 250 || clock - f.t0 < 60) return; if (f.own ? f.solo < Math.min(0.07, f.peak * 0.4) : f.deep < -0.09 && f.solo < 0.12) { airLift(f); f.up = clock; } return; }
+      if (f.deep < -0.09) f.ready = true;
+      if (f.solo < 0.045 && clock - (f.up || 0) > 80) f.free = true;
+      if (!h.floor || veiled) return;
+      // neighbours are taken along: beside a finger that strikes, or has just struck, another one has to move nearly as much
+      const beside = last && last !== f, fair = f.solo >= lead * 0.6 && (f.solo === lead && !beside || f.solo >= 0.2) && (!beside || f.solo >= last.peak * 0.7);
+      const alone = f.free && fair && now > o.still && now - K.born > 500 && f.solo >= Math.max(0.085, 3.5 * f.noise) && (j % 4 || f.solo > 0.25 || f.was > 0.05) && f.dip >= 0.055 && f.deep > -0.85 && f.deep + f.solo * (j % 4 ? 4.5 : 8) >= 0;
+      if (alone || f.ready && f.deep >= (beside ? 0.12 : 0) && f.solo >= lead * 0.5 - 0.1) { f.own = f.solo >= 0.085; f.free = false; f.peak = f.solo; airStrike(f, f.sp); }
+    });
+  }
+  // the picture stays where it is while you play. It only slides again when the hands came to lie below the line without playing, or rest far above it, after the first note only very far and for longer
   const seen = found.filter(h => !h.blur), rest = seen.length && !moving && !K.hands.some(o => o.tips.some(f => f.m !== null)), under = y => y - airLineY();
-  const high = rest && !K.played && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -0.72 * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
-  if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > 300) airPlace(K, seen, now);
+  const high = rest && seen.every(h => AIR_TIPS.every(i => under(h.q[i].y) < -(K.played ? 1.3 : 0.72) * h.wide)), deep = rest && seen.some(h => h.air.tips.filter(f => !f.ready && under(f.y) > -0.09 * h.wide).length > 2);
+  if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > (high && K.played ? 900 : 300)) airPlace(K, seen, now);
   cam.hands = found; return true;
 }
 const airHolds = m => !!cam.keys && cam.keys.hands.some(h => h.tips.some(f => f.m === m));
