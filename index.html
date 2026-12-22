@@ -1538,7 +1538,7 @@ header.bar.hide2 { display: none !important; }
       <p class="note" id="soundNote" hidden></p>
       <button class="btn" id="pianoSave" hidden title="Die aus dem Internet geladenen Flügel-Aufnahmen in den Programmordner legen, damit sie ohne Internet klingen">Flügel-Aufnahmen im Programmordner speichern</button>
       <label for="drumSel">Schlagzeug zur Begleitung</label>
-      <select id="drumSel"><option value="off">Aus</option><option value="file">Nur aus der MIDI-Datei</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="swing">Swing (Besen-Ride)</option><option value="shuffle">Shuffle / Blues</option><option value="bossa">Bossa Nova</option><option value="waltz">Walzer</option><option value="latin">Percussion (Conga, Shaker, Cowbell)</option><option value="hiphop">Hip-Hop</option><option value="trap">Trap</option><option value="dubstep">Dubstep</option><option value="house">House</option><option value="techno">Techno</option><option value="dnb">Drum &amp; Bass</option><option value="funk">Funk</option><option value="disco">Disco</option><option value="reggae">Reggae (One Drop)</option></select>
+      <select id="drumSel"><option value="off">Aus</option><option value="file">Nur aus der MIDI-Datei</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="swing">Swing (Besen-Ride)</option><option value="shuffle">Shuffle / Blues</option><option value="bossa">Bossa Nova</option><option value="waltz">Walzer</option><option value="latin">Percussion (Conga, Shaker, Cowbell)</option><option value="clave">Klanghölzer (Son-Clave)</option><option value="keherwa">Tabla Keherwa</option><option value="dadra">Tabla Dadra (3/4)</option><option value="tintal">Tabla Tintal</option><option value="hiphop">Hip-Hop</option><option value="trap">Trap</option><option value="dubstep">Dubstep</option><option value="house">House</option><option value="techno">Techno</option><option value="dnb">Drum &amp; Bass</option><option value="funk">Funk</option><option value="disco">Disco</option><option value="reggae">Reggae (One Drop)</option></select>
       <p class="note">Das Schlagzeug folgt Takt und Tempo des Liedes und läuft über den Regler „Begleitung“. Schlagzeugspuren aus MIDI-Dateien spielen immer mit, außer bei „Aus“. Beim Üben im Wartemodus pausiert es.</p>
       <label for="vol">Gesamtlautstärke</label>
       <input type="range" id="vol" min="0" max="100" value="70">
@@ -1906,7 +1906,26 @@ const synth = {
     else if (note === 56) { tone('square', 560, 560, v * 0.12, 0.2, 0.01); tone('square', 845, 845, v * 0.08, 0.15, 0.01); }
     else if (note >= 60 && note <= 68) { const f = [380, 290, 340, 250, 200, 180, 520, 430, 300][note - 60]; tone('sine', f * 1.15, f, v * 0.55, note === 62 ? 0.07 : 0.22, 0.03); }
     else if (note === 69 || note === 70 || note === 82) noise('highpass', 6000, 1, v * 0.16, 0.07);
-    else if (note === 75 || note === 76 || note === 77) tone('sine', note === 75 ? 2500 : 1400, note === 75 ? 2500 : 1350, v * 0.25, 0.06, 0.01);
+    else if (note === 75 || note === 103) {
+      // claves: two sticks of hard wood, a clear short ring with a dry click
+      const f = note === 75 ? 2480 : 1650; tone('sine', f, f, v * 0.5, 0.11, 0.01); tone('sine', f * 2.71, f * 2.71, v * 0.09, 0.035, 0.01); noise('bandpass', f * 1.6, 1.5, v * 0.25, 0.012);
+    }
+    else if (note >= 104 && note <= 109) {
+      // tabla. Partials [ratio, loudness, seconds] over the tuned dayan (D4); the bayan slides, as the heel of the hand presses the skin
+      const ring = (f, P) => P.forEach(([r, a, d]) => tone('sine', f * r * 1.012, f * r, v * a, d, 0.03));
+      if (note === 104) {
+        const o = c.createOscillator(), g = c.createGain(), d = 0.95 * dm; o.type = 'sine';
+        o.frequency.setValueAtTime(125 * pr, t0); o.frequency.exponentialRampToValueAtTime(82 * pr, t0 + 0.05); o.frequency.setValueAtTime(82 * pr, t0 + 0.09); o.frequency.exponentialRampToValueAtTime(118 * pr, t0 + 0.34);
+        env(g, v * 0.75, d, 0.003); o.connect(g).connect(dest); o.start(t0); o.stop(t0 + d + 0.05);
+        tone('sine', 215, 178, v * 0.22, 0.16, 0.05); noise('bandpass', 700, 1, v * 0.3, 0.025);
+      }
+      else if (note === 105) { tone('sine', 190, 150, v * 0.3, 0.06, 0.03); noise('bandpass', 620, 0.9, v * 1.4, 0.06); noise('highpass', 2500, 0.7, v * 0.12, 0.015); }
+      else if (note === 106) { ring(294, [[1, 0.12, 0.2], [2, 0.42, 0.42], [3, 0.36, 0.34], [4, 0.2, 0.22], [5.02, 0.1, 0.14]]); noise('bandpass', 3400, 1.2, v * 0.4, 0.018); }
+      else if (note === 107) { ring(294, [[1.3, 0.2, 0.04], [2.6, 0.16, 0.03]]); noise('bandpass', 1500, 1, v * 1.3, 0.04); }
+      else if (note === 108) { ring(294, [[1, 0.2, 0.5], [2, 0.5, 0.7], [3, 0.12, 0.35], [4, 0.05, 0.2]]); noise('bandpass', 2200, 1, v * 0.16, 0.015); }
+      else { ring(294, [[1, 0.7, 0.85], [2, 0.1, 0.4], [3, 0.05, 0.2]]); noise('lowpass', 1200, 0.8, v * 0.2, 0.02); }
+    }
+    else if (note === 76 || note === 77) tone('sine', 1400, 1350, v * 0.25, 0.06, 0.01);
     else if (note === 100) {
       // gong (tam-tam): a deep strike, then the shimmer blooms up a moment later and rolls on for seconds;
       // pairs of slightly detuned partials beat against each other like a real metal plate
@@ -2425,16 +2444,26 @@ const GROOVES = {
   disco: (b) => [[0, 36, 112], [0, 42, 54], [0.5, 46, 84], ...(b % 2 ? [[0, 38, 104]] : [])],
   // Reggae: the one drop, bass drum and cross-stick only on 3, swung hats
   reggae: (b) => [[0, 42, 66], [2 / 3, 42, 46], ...(b % 4 === 2 ? [[0, 36, 108], [0, 37, 104]] : []), ...(b % 4 === 3 ? [[2 / 3, 37, 40]] : [])],
-  latin: (b, n) => [[0, 64, b === 0 ? 100 : 70], [0.5, 63, 80], [0.75, 62, 60], [0, 70, 50], [0.25, 70, 30], [0.5, 70, 45], [0.75, 70, 30], ...(b % 2 === 0 ? [[0, 56, 70]] : [[0.5, 56, 55]])]
+  latin: (b, n) => [[0, 64, b === 0 ? 100 : 70], [0.5, 63, 80], [0.75, 62, 60], [0, 70, 50], [0.25, 70, 30], [0.5, 70, 45], [0.75, 70, 30], ...(b % 2 === 0 ? [[0, 56, 70]] : [[0.5, 56, 55]])],
+  // Son clave 3-2 squeezed into one bar on the claves, with congas and shaker underneath
+  clave: (b) => [...[[[0, 75, 112], [0.75, 75, 100]], [[0.5, 75, 106]], [[0.5, 75, 104]], [[0, 75, 108]]][b % 4], [0, 70, 46], [0.25, 70, 26], [0.5, 70, 40], [0.75, 70, 26], ...(b % 2 ? [[0.5, 63, 78], [0.75, 63, 62]] : [[0, 64, 60]])],
+  // tabla: Dha = Na + Ge, Dhin = Tin + Ge. Keherwa has eight strokes: Dha Ge Na Tin | Na Ke Dhin Na
+  keherwa: (b) => [[[0, 106, 108], [0, 104, 110], [0.5, 104, 76]], [[0, 106, 88], [0.5, 108, 78]], [[0, 106, 96], [0.5, 105, 66]], [[0, 108, 90], [0, 104, 100], [0.5, 106, 84]]][b % 4],
+  // Dadra has six: Dha Dhin Na | Dha Tin Na, two to a beat in 3/4
+  dadra: (b) => [[[0, 106, 108], [0, 104, 110], [0.5, 108, 86], [0.5, 104, 88]], [[0, 106, 84], [0.5, 106, 96], [0.5, 105, 60]], [[0, 108, 82], [0.5, 106, 84]]][b % 3],
+  // Tintal, sixteen beats as sixteenths: Dha Dhin Dhin Dha, twice, then Dha Tin Tin Na without the bass, and Dhin comes back at the end
+  tintal: (b) => [0, 1, 2, 3].flatMap(i => { const at = i / 4, k = b % 4 * 4 + i, edge = i === 0 || i === 3, bass = k < 9 || k > 12; return [[at, edge ? 106 : 108, i === 0 ? 106 : 84], ...(bass ? [[at, 104, i === 0 ? 104 : 78]] : [])]; })
 };
+// the built-in grooves in 3/4, all others are in 4/4
+const GROOVE3 = new Set(['waltz', 'dadra']);
 /* own drum patterns: a grid of sixteenths per beat, made in the pattern editor */
 const DP_ROWS = [[49, 'Crash'], [51, 'Ride'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [48, 'Tom hoch'], [45, 'Tom tief'], [38, 'Snare'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [70, 'Shaker'], [56, 'Kuhglocke']];
 // every sound the drum kit can make, for extra rows in the pattern editor
-const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Claves'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [101, 'Pauke tief'], [102, 'Pauke hoch']];
+const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Klanghölzer hoch (Claves)'], [103, 'Klanghölzer tief'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [101, 'Pauke tief'], [102, 'Pauke hoch'], [104, 'Tabla Ge (Bass)'], [105, 'Tabla Ke (Bass, gedämpft)'], [106, 'Tabla Na'], [107, 'Tabla Te (gedämpft)'], [108, 'Tabla Tin'], [109, 'Tabla Tun']];
 // the drum kit on the keys, organised like a real kit seen from the stool: bass drum and snare on the left,
 // hi-hats and cymbals on the black keys above them, the toms from the big floor tom to the small high tom left to right,
-// then hand percussion from C4 on: congas, bongos, timbales, agogo, wood, shakers, each from low to high.
-// key -> [General MIDI drum note, icon, size]
+// then hand percussion from C4 on: congas, bongos, timbales, agogo, wood, shakers, each from low to high; gong, timpani and tabla at the end.
+// key -> [drum note (General MIDI up to 82, own numbers from 100 on), icon, size, damped, stroke name written on the drum]
 const KIT = {
   36: [36, 'kick', 1.15], 37: [35, 'kick', 1], 38: [38, 'snare', 1], 39: [37, 'rim', 1], 40: [40, 'snare', 0.92], 41: [39, 'clap', 1],
   42: [42, 'hhc', 1], 43: [41, 'floor', 1.2], 44: [44, 'hhp', 1], 45: [43, 'floor', 1.08], 46: [46, 'hho', 1], 47: [45, 'tom', 1.05],
@@ -2442,12 +2471,14 @@ const KIT = {
   54: [55, 'splash', 0.95], 55: [54, 'tamb', 1], 56: [56, 'cowbell', 1], 57: [57, 'crash', 1.22], 58: [52, 'china', 1.1],
   60: [64, 'conga', 1.12], 61: [62, 'conga', 1.04, 1], 62: [63, 'conga', 0.96], 63: [61, 'bongo', 1.05], 64: [60, 'bongo', 0.92],
   65: [66, 'timbale', 1.05], 66: [65, 'timbale', 0.92], 67: [68, 'agogo', 1.05], 68: [67, 'agogo', 0.9], 69: [77, 'block', 1.05],
-  70: [76, 'block', 0.9], 71: [75, 'claves', 1], 72: [70, 'shaker', 1], 73: [69, 'cabasa', 1], 74: [82, 'shaker', 0.85], 76: [100, 'gong', 1.25], 77: [101, 'timpani', 1.12], 79: [102, 'timpani', 1.02]
+  70: [76, 'block', 0.9], 71: [75, 'claves', 1], 72: [70, 'shaker', 1], 73: [69, 'cabasa', 1], 74: [82, 'shaker', 0.85], 76: [100, 'gong', 1.25], 77: [101, 'timpani', 1.12], 79: [102, 'timpani', 1.02],
+  // the tabla: the big bayan on the left, the small dayan on the right, the damped strokes behind them on the black keys; then the low pair of claves
+  80: [105, 'bayan', 1, 1, 'Ke'], 81: [104, 'bayan', 1.12, 0, 'Ge'], 82: [107, 'dayan', 1, 1, 'Te'], 83: [106, 'dayan', 1.12, 0, 'Na'], 84: [108, 'dayan', 1.12, 0, 'Tin'], 85: [109, 'dayan', 1, 0, 'Tun'], 86: [103, 'claves', 1.12]
 };
 // recorded drum machines (public domain, see samples/drums/LIZENZ.md); GM note -> sample name, "*r" plays it faster or slower
 const DRUMKITS = {
   synth: { name: 'Synthetisch', sub: 'in der App erzeugt' },
-  lm2: { name: 'LinnDrum LM-2', sub: '1982 · echte Trommeln', g: 1.2, map: '35:kick-alt 36:kick 37:stick-m 38:snare-m 40:snare-h 39:clap 42:hhclosed 44:hhclosed-short 46:hhopen 41:tom-ll 43:tom-l 45:tom-m 47:tom-m*1.06 48:tom-h 50:tom-hh 49:crash 57:crash*1.05 52:crash*0.9 55:crash*1.2 51:ride 59:ride*1.05 53:ride*1.12 54:tambourine 56:cowbell 60:conga-h*1.25 61:conga-m*1.25 62:conga-hh 63:conga-h 64:conga-l 65:conga-m*1.35 66:conga-l*1.35 67:cowbell*1.3 68:cowbell*1.12 69:cabasa 70:cabasa*1.2 82:cabasa*1.4 75:stick-h 76:stick-h*1.3 77:stick-l' },
+  lm2: { name: 'LinnDrum LM-2', sub: '1982 · echte Trommeln', g: 1.2, map: '35:kick-alt 36:kick 37:stick-m 38:snare-m 40:snare-h 39:clap 42:hhclosed 44:hhclosed-short 46:hhopen 41:tom-ll 43:tom-l 45:tom-m 47:tom-m*1.06 48:tom-h 50:tom-hh 49:crash 57:crash*1.05 52:crash*0.9 55:crash*1.2 51:ride 59:ride*1.05 53:ride*1.12 54:tambourine 56:cowbell 60:conga-h*1.25 61:conga-m*1.25 62:conga-hh 63:conga-h 64:conga-l 65:conga-m*1.35 66:conga-l*1.35 67:cowbell*1.3 68:cowbell*1.12 69:cabasa 70:cabasa*1.2 82:cabasa*1.4 76:stick-h*1.3 77:stick-l' },
   tr808: { name: 'Roland TR-808', sub: '1980 · analog', g: 1.1, map: '35:bd5075 36:bd2550 37:rs 38:sd5050 40:sd7525 39:cp 42:ch 44:ch*0.92 46:oh25 41:lt50*0.9 43:lt50 45:mt50 47:mt50*1.08 48:ht50 50:ht50*1.1 49:cy5050 57:cy5050*1.05 52:cy5050*0.9 55:cy2525*1.2 51:cy2525*0.92 59:cy2525 53:cb*1.6 54:ma 56:cb 60:hc50*1.2 61:mc50*1.2 62:hc10 63:hc50 64:lc50 65:mc50*1.4 66:lc50*1.4 67:cb*1.2 68:cb*1.05 69:ma 70:ma*1.1 82:ma*1.25 75:cl 76:cl*0.85 77:rs*0.8' },
   cr8000: { name: 'Roland CR-8000', sub: '1981 · analog', g: 1.1, map: '35:kick*0.92 36:kick 37:rimshot 38:snare 40:snare*1.06 39:clap 42:hihat-closed 44:hihat-closed*0.92 46:hihat-open 41:tom-low*0.88 43:tom-low 45:tom-low*1.15 47:tom-high*0.92 48:tom-high 50:tom-high*1.12 49:cymball 57:cymball*1.05 52:cymball*0.9 55:cymball*1.2 51:cymball*0.85 59:cymball*0.88 53:cowbell*1.5 56:cowbell 60:conga-high*1.25 61:conga-low*1.3 62:conga-high*1.05 63:conga-high 64:conga-low 65:conga-high*1.4 66:conga-low*1.45 67:cowbell*1.2 68:cowbell*1.05 75:clave 76:clave*0.85 77:rimshot*0.8' },
   rz1: { name: 'Casio RZ-1', sub: '1986 · echte Trommeln', g: 1.1, map: '35:kick*0.92 36:kick 37:clave*0.7 38:snare 40:snare*1.06 39:clap 42:hihat-closed 44:hihat-closed*0.92 46:hihat-open 41:tom-3*0.9 43:tom-3 45:tom-2 47:tom-2*1.08 48:tom-1 50:tom-1*1.1 49:crash 57:crash*1.05 52:crash*0.9 55:crash*1.2 51:ride 59:ride*1.05 53:ride*1.12 56:cowbell 67:cowbell*1.2 68:cowbell*1.05 75:clave 76:clave*0.85 77:clave*0.75' }
@@ -2456,11 +2487,11 @@ Object.values(DRUMKITS).forEach(k => { if (!k.map) return; const m = {}; k.map.s
 const kitName = () => (DRUMKITS[settings.drumKit] || DRUMKITS.synth).name;
 const KIT_COL = { kick: '#e08a5f', floor: '#e08a5f', tom: '#e89a63', snare: '#e7cf8f', rim: '#e7cf8f', clap: '#f0b3a3', hhc: '#e6c46a', hhp: '#e6c46a', hho: '#e6c46a',
   crash: '#e9c25e', ride: '#d8b25a', bell: '#d8b25a', splash: '#f0d27a', china: '#d9a64e', tamb: '#c9b2e8', cowbell: '#a9bcd6', conga: '#c98f5e', bongo: '#d39d68',
-  timbale: '#b9c6d8', gong: '#c9954a', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8' };
+  timbale: '#b9c6d8', gong: '#c9954a', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8', bayan: '#b4bcc9', dayan: '#b8764a' };
 // a hit lights the colour up towards white
 const kitLight = (hex, k) => { const n = parseInt(hex.slice(1), 16), ch = sh => { const v = (n >> sh) & 255; return Math.round(v + (255 - v) * k); }; return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 // a small picture of each instrument, standing on y with its middle at x; u is the unit size
-function kitIcon(type, x, y, u, lit, muted, dark) {
+function kitIcon(type, x, y, u, lit, muted, dark, label) {
   const col = lit ? kitLight(KIT_COL[type] || '#cccccc', 0.4) : (KIT_COL[type] || '#ccc'), ink = dark ? 'rgba(28,32,44,.88)' : lit ? '#fff' : 'rgba(235,238,246,.85)';
   cx.save(); cx.translate(x, y); cx.lineWidth = Math.max(1, u * 0.09); cx.lineJoin = 'round'; cx.lineCap = 'round';
   cx.strokeStyle = ink; cx.fillStyle = col;
@@ -2524,7 +2555,23 @@ function kitIcon(type, x, y, u, lit, muted, dark) {
       cx.beginPath(); cx.moveTo(0, -u * 0.6); cx.quadraticCurveTo(u * 0.1, -u * 0.1, u * 0.6, 0); cx.stroke(); break;
     case 'block': cx.beginPath(); cx.roundRect ? cx.roundRect(-u * 0.8, -u * 0.95, u * 1.6, u * 0.85, u * 0.2) : cx.rect(-u * 0.8, -u * 0.95, u * 1.6, u * 0.85); cx.fill(); cx.stroke();
       cx.beginPath(); cx.moveTo(-u * 0.55, -u * 0.62); cx.lineTo(u * 0.55, -u * 0.62); cx.lineWidth *= 1.8; cx.strokeStyle = 'rgba(20,20,30,.6)'; cx.stroke(); break;
-    case 'claves': cx.lineWidth = u * 0.28; cx.strokeStyle = col; cx.beginPath(); cx.moveTo(-u * 0.8, -u * 0.25); cx.lineTo(u * 0.7, -u * 1.25); cx.moveTo(-u * 0.75, -u * 1.35); cx.lineTo(u * 0.8, -u * 0.5); cx.stroke(); break;
+    case 'claves': {                            // two round sticks of hard wood, one across the other
+      const lw = cx.lineWidth;
+      [[-0.85, -0.3, 0.8, -1.1], [-0.8, -1.3, 0.85, -0.45]].forEach(([ax, ay, bx, by]) => {
+        cx.beginPath(); cx.moveTo(ax * u, ay * u); cx.lineTo(bx * u, by * u);
+        cx.lineWidth = u * 0.36 + lw * 2; cx.strokeStyle = ink; cx.stroke(); cx.lineWidth = u * 0.36; cx.strokeStyle = col; cx.stroke();
+        cx.save(); cx.shadowBlur = 0; cx.beginPath(); cx.moveTo(ax * u, (ay - 0.07) * u); cx.lineTo(bx * u, (by - 0.07) * u); cx.lineWidth = u * 0.08; cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.stroke(); cx.restore();
+      }); break; }
+    case 'bayan': case 'dayan': {               // tabla: the round metal bayan and the slim wooden dayan, on a ring, with the black spot on the skin
+      const big = type === 'bayan', rt = u * (big ? 0.86 : 0.68), rm = u * (big ? 1 : 0.8), rb = u * (big ? 0.5 : 0.7), h = u * (big ? 1.3 : 1.45), e = rt * 0.34;
+      cx.save(); cx.fillStyle = lit ? '#e0788a' : '#a8435a'; ell(0, -u * 0.1, rm * 0.86, u * 0.2); cx.fill(); cx.stroke(); cx.restore();
+      cx.beginPath(); cx.moveTo(-rt, -h); cx.bezierCurveTo(-rm * 1.12, -h * 0.55, -rm, -h * 0.2, -rb, -u * 0.14); cx.quadraticCurveTo(0, u * 0.02, rb, -u * 0.14); cx.bezierCurveTo(rm, -h * 0.2, rm * 1.12, -h * 0.55, rt, -h); cx.closePath(); cx.fill(); cx.stroke();
+      cx.save(); cx.shadowBlur = 0; cx.beginPath(); for (let i = -2; i <= 2; i++) { cx.moveTo(i * rt * 0.42, -h + e * 0.9); cx.lineTo(i * rm * 0.38, -u * 0.3); } cx.globalAlpha = label ? 0.2 : 0.4; cx.stroke(); cx.restore();
+      ell(0, -h, rt, e); cx.fillStyle = lit ? '#fff' : '#f3ead8'; cx.fill(); cx.stroke();
+      ell(big ? rt * 0.22 : 0, -h, rt * 0.42, e * 0.42); cx.fillStyle = '#1c1d26'; cx.fill();
+      if (muted) { cx.fillStyle = 'rgba(30,30,40,.4)'; ell(-rt * 0.35, -h + e * 0.2, rt * 0.5, e * 0.55); cx.fill(); }
+      if (label && u > 7) { cx.shadowBlur = 0; cx.font = `700 ${Math.max(8, u * 0.52)}px Inter, system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = Math.max(2, u * 0.16); cx.strokeStyle = 'rgba(16,18,28,.75)'; cx.strokeText(label, 0, -h * 0.42); cx.fillStyle = '#fff'; cx.fillText(label, 0, -h * 0.42); }
+      break; }
     case 'shaker': ell(0, -u * 0.95, u * 0.55, u * 0.85); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(20,20,30,.45)'; for (let i = 0; i < 5; i++) { ell(-u * 0.2 + (i % 3) * u * 0.2, -u * 1.25 + Math.floor(i / 3) * u * 0.5 + (i % 2) * u * 0.1, u * 0.06, u * 0.06); cx.fill(); } break;
     case 'cabasa': cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -u * 0.8); cx.stroke(); ell(0, -u * 1.35, u * 0.6, u * 0.55); cx.fill(); cx.stroke();
       cx.beginPath(); for (let i = -2; i <= 2; i++) { cx.moveTo(-u * 0.55, -u * 1.35 + i * u * 0.18); cx.lineTo(u * 0.55, -u * 1.35 + i * u * 0.18); } cx.globalAlpha = .45; cx.stroke(); cx.globalAlpha = 1; break;
@@ -2563,18 +2610,18 @@ function kitExtent(type) {
 }
 // the kit stands in two rows, and nobody stands in front of anybody: the instruments of the white keys in front, those of the black keys
 // behind them, rising above the keyboard. Every instrument fills its own place; w = width in white keys, dx = a step aside
-const KIT_WIDE = { 76: { w: 1.9, back: true }, 77: { w: 1.4, dx: -0.22 }, 79: { w: 1.4, dx: 0.22 } };
+const KIT_WIDE = { 76: { w: 1.9, back: true }, 77: { w: 1.35, dx: -0.7 }, 79: { w: 1.35, dx: -0.2 } };
 let kitGeo = [], kitHover = null;
 function kitPlaces() {
   const { top, h, ww, keys, rise } = KB, out = []; if (ww < 8) return out;
   const yF = top + h * 0.87, yB = top + h * 0.36;
   for (const m of Object.keys(KIT).map(Number)) {
     const k = keys[m]; if (!k) continue;
-    const [, type, sz, muted] = KIT[m], o = KIT_WIDE[m] || {}, back = k.black || !!o.back, base = back ? yB : yF, sc = scaleAt(base), e = kitExtent(type);
+    const [, type, sz, muted, label] = KIT[m], o = KIT_WIDE[m] || {}, back = k.black || !!o.back, base = back ? yB : yF, sc = scaleAt(base), e = kitExtent(type);
     const room = back ? h * 0.36 + rise - 3 : yF - yB - 4, wide = ww * sc * (o.w || (back ? 1.12 : 0.97));
     const u = Math.min(wide / (e.l + e.r), room / (e.t + e.b)) * Math.max(0.74, Math.min(1, sz / 1.12));
     const mid = W / 2 + (k.x + k.w / 2 + (o.dx || 0) * ww - W / 2) * sc, x = mid + (e.l - e.r) / 2 * u, y = base - e.b * u;
-    out.push({ m, type, muted, u, x, y, back, x0: x - e.l * u, x1: x + e.r * u, y0: y - e.t * u, y1: base });
+    out.push({ m, type, muted, label, u, x, y, back, x0: x - e.l * u, x1: x + e.r * u, y0: y - e.t * u, y1: base });
   }
   return out;
 }
@@ -2584,14 +2631,21 @@ function kitAt(x, y) {
   for (const g of kitGeo) { const d = Math.max(g.x0 - x, x - g.x1, g.y0 - y, y - g.y1, 0); if (d < bd) { bd = d; best = g.m; if (!d) break; } }
   return best;
 }
+function kitTag(txt, x, y) {
+  cx.save(); cx.font = '600 12px Inter, system-ui, sans-serif'; const tw = cx.measureText(txt).width + 18, bx = Math.max(4, Math.min(W - tw - 4, x - tw / 2));
+  cx.fillStyle = 'rgba(12,16,28,.94)'; rr(bx, y - 11, tw, 22, 11); cx.fill(); cx.strokeStyle = 'rgba(220,185,120,.5)'; cx.lineWidth = 1; cx.stroke();
+  cx.fillStyle = '#f4dca8'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + tw / 2, y + 0.5); cx.restore();
+}
 function drawKitBand(now) {
   const lit = m => pressed.has(m) || autoOn.has(m) || (loopLit.get(m) || 0) > performance.now();
   kitGeo = kitPlaces();
   for (const back of [true, false]) for (const g of kitGeo) {
     if (g.back !== back) continue;
     const on = lit(g.m), hov = kitHover === g.m;
-    kitIcon(g.type, g.x, g.y + (on ? 1.5 : 0), g.u * (on ? 0.96 : 1), on || hov, g.muted, !back);
+    kitIcon(g.type, g.x, g.y + (on ? 1.5 : 0), g.u * (on ? 0.96 : 1), on || hov, g.muted, !back, g.label);
   }
+  // under the mouse a drum says its name
+  const h = kitHover !== null && kitGeo.find(g => g.m === kitHover); if (h) kitTag(drumName(KIT[h.m][0]), (h.x0 + h.x1) / 2, h.y0 - 14);
 }
 
 /* ---------- the glass keyboard: a pane over the keys. Left to right is the pitch without steps, bottom to top the loudness ---------- */
@@ -3503,6 +3557,8 @@ function fitBand() {
   el.style.setProperty('--bw', bw + 'px'); el.style.setProperty('--bf', Math.max(9, Math.min(13, bw / 6.2)) + 'px');
   // and every row has to fit in the width
   let worst = 1; el.querySelectorAll('.row').forEach(r => { const kids = [...r.children], gap = parseFloat(getComputedStyle(r).columnGap) || 0, need = kids.reduce((a, k) => a + k.offsetWidth, 0) + gap * Math.max(0, kids.length - 1); if (need > w * 0.97) worst = Math.min(worst, w * 0.97 / need); });
+  // the list of drum sounds follows the icons and never covers the drums on the keys
+  if (el.querySelector('.band-kit.open')) requestAnimationFrame(() => kitCol(true));
   if (worst < 1) { bw *= worst; el.style.setProperty('--bw', bw + 'px'); el.style.setProperty('--bf', Math.max(9, Math.min(13, bw / 6.2)) + 'px'); }
 }
 addEventListener('resize', () => requestAnimationFrame(fitBand));
@@ -4265,7 +4321,7 @@ function drawScore(y0, y1) {
 function fitRange() {
   if (!song) return;
   const ns = song.all.filter(n => rn(n) !== 'M'), kit = settings.sound === 'drumkit'; if (!ns.length && !kit) return;
-  let lo = Math.min(...ns.map(n => n.midi), kit ? 36 : 999), hi = Math.max(...ns.map(n => n.midi), kit ? 74 : 0);
+  let lo = Math.min(...ns.map(n => n.midi), kit ? 36 : 999), hi = Math.max(...ns.map(n => n.midi), kit ? 84 : 0);
   lo = Math.max(21, lo - 2); hi = Math.min(108, hi + 2);
   let a = WHITES.findIndex(m => m >= lo), b = WHITES.length - 1 - [...WHITES].reverse().findIndex(m => m <= hi);
   // at least two octaves, start on C or F where it fits
@@ -4612,7 +4668,9 @@ function keyAt(x, y) {
 // They also stand in front of the band, so a tap on a cymbal is not a tap on the guitar behind it
 const grabs = new Map(); let grabClick = false;
 const grabHit = e => {
-  if (document.body.classList.contains('pick') || (e.target !== cv && !e.target.closest('#band')) || e.target.closest('.band-kit')) return null;
+  // with the orchestra open for picking, only the drums on the keys below it play
+  if (document.body.classList.contains('pick')) { if (e.target !== cv) return null; const r = stage.getBoundingClientRect(), drum = kitAt(e.clientX - r.left, e.clientY - r.top); return drum === null ? null : { drum }; }
+  if ((e.target !== cv && !e.target.closest('#band')) || e.target.closest('.band-kit')) return null;
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const drum = kitAt(x, y); if (drum !== null) return { drum };
   if (bandAt(y, e.pointerType === 'touch')) return { band: true, x, y };
@@ -5965,7 +6023,7 @@ function printScore() {
   setTimeout(() => window.print(), 50);
 }
 $('#pdfBtn').onclick = printScore;
-$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (settings.sound === 'drumkit' && song && song.jam) { const p = KEY3D ? 2 : 0; setRange(WHITES.indexOf(36) - p, WHITES.indexOf(innerWidth <= 640 ? 52 : 81) + p); } else if (autoRange) fitRange(); };
+$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (settings.sound === 'drumkit' && song && song.jam) { const p = KEY3D ? 2 : 0; setRange(WHITES.indexOf(36) - p, WHITES.indexOf(innerWidth <= 640 ? 52 : 86) + p); } else if (autoRange) fitRange(); };
 $('#drumSel').value = settings.drums; $('#drumSel').onchange = e => { settings.drums = e.target.value; saveSettings(); if (typeof syncInst === 'function') syncInst(); };
 soundNote();
 $('#colorSel').value = settings.color; $('#colorSel').onchange = e => { settings.color = e.target.value; saveSettings(); };
@@ -6053,7 +6111,7 @@ INSTS.push(['drumkit', 'Schlagzeug', FI('drum-set')],
   ['glassharp', 'Glasharfe', IC('<path d="M3 8h8c0 5-1 8-4 8s-4-3-4-8zM7 16v8M4 24h6M12.500 6h7c0 5-.8 8-3.500 8s-3.500-3-3.500-8zM16 14v10M13 24h6M21 9h8c0 4-1 7-4 7s-4-3-4-7zM25 16v8M22 24h6"/><path d="M3.300 11h7.400M12.800 10h6.400M21.300 12h7.400" opacity=".6"/>')],
   ['aah', 'Gesang', IC('<circle cx="14" cy="11" r="7"/><ellipse cx="15" cy="13.500" rx="1.800" ry="2.300"/><path d="M11 9h.1M17.500 9h.1M4 28c0-6 4-9 10-9s10 3 10 9"/><path d="M24 7c1.500 1.500 1.500 5 0 6.500M27 5c2.600 2.800 2.600 8 0 10.500" opacity=".7"/>')],
   ['slide', 'Slide', FI('electric-guitar', '<rect x="300" y="180" width="120" height="52" rx="22" transform="rotate(-45 360 206)" fill="none" stroke="currentColor" stroke-width="20"/>')]);
-const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['waltz', 'Walzer'], ['latin', 'Percussion']];
+const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['waltz', 'Walzer'], ['latin', 'Percussion'], ['clave', 'Klanghölzer'], ['keherwa', 'Tabla Keherwa'], ['dadra', 'Tabla Dadra'], ['tintal', 'Tabla Tintal']];
 // grouped like the instrument list in the settings
 $('#instGrid').innerHTML = [...$('#soundSel').querySelectorAll('optgroup')].map(g => {
   const its = [...g.querySelectorAll('option')].map(o => INSTS.find(x => x[0] === o.value)).filter(Boolean);
@@ -6072,7 +6130,7 @@ function dpNew() {
 }
 // a built-in groove as a pattern of its own: every hit goes to the nearest sixteenth and keeps its exact time as a timing shift
 function dpFromGroove(k, name) {
-  const G = GROOVES[k], bar = k === 'waltz' ? 3 : 4, d = DRUMS.find(x => x[0] === k), steps = {};
+  const G = GROOVES[k], bar = GROOVE3.has(k) ? 3 : 4, d = DRUMS.find(x => x[0] === k), steps = {};
   const row = m => steps[m] || (steps[m] = new Array(bar * 4).fill(0)); DP_ROWS.forEach(([m]) => row(m));
   for (let b = 0; b < bar; b++) G(b, bar, b).forEach(([fr, m, v]) => {
     if (!v) return;
@@ -6484,8 +6542,8 @@ $('#rhyTab').onclick = e => {
   document.querySelectorAll('#rhyTab button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.rhy-panel [data-rtab]').forEach(x => { x.hidden = x.dataset.rtab !== b.dataset.rt; });
 };
-// every built-in groove is a 4/4 pattern except the waltz; own patterns have the bar they were built in
-const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (v === 'waltz') return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
+// the built-in grooves are in 4/4 except those in GROOVE3; own patterns have the bar they were built in
+const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (GROOVE3.has(v)) return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
 function renderDrumLists() {
   const own = drumPats();
   // a list in rows, each rhythm with its time signature, grouped like a menu
@@ -6493,7 +6551,8 @@ function renderDrumLists() {
   const grp = (h, keys) => `<h5>${h}</h5>` + keys.map(k => { const d = DRUMS.find(x => x[0] === k); return row(k, d[1], rhySig(k)); }).join('');
   $('#drumChips').innerHTML = row('off', 'Aus', '') + row('file', 'Aus der Datei', '', '', 'Nur das Schlagzeug, das im Lied steht')
     + grp('Modern', ['pop', 'rock', 'hiphop', 'trap', 'dubstep', 'house', 'techno', 'dnb', 'funk', 'disco', 'reggae'])
-    + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'waltz'])
+    + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'clave', 'waltz'])
+    + grp('Indien', ['keherwa', 'dadra', 'tintal'])
     + (own.length ? '<h5>Eigene Pattern</h5>' + own.map(p => row('p:' + p.id, esc(p.name), rhySig('p:' + p.id), 'own', 'Eigenes Pattern (nochmal klicken zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-dpnew="1" title="Ein eigenes Schlagzeug-Pattern bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="16" rx="6" ry="6"/><circle cx="16" cy="16" r="2"/><ellipse cx="7" cy="12" rx="4" ry="1.6"/><path d="M3 12v6c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-6"/><ellipse cx="25" cy="13" rx="3.4" ry="1.4"/><path d="M21.6 13v4.5c0 .8 1.5 1.4 3.4 1.4s3.4-.6 3.4-1.4V13"/><path d="M2 5.5l7 1.4M5.5 6.2V11" opacity=".8"/><path d="M23 4.5l7 -1.2M26.5 3.9V11.5" opacity=".8"/><path d="M12 22l-1.5 1.5M20 22l1.5 1.5"/></svg><span>Eigenes Pattern</span></button>';
   const sel = $('#drumSel'); sel.querySelector('optgroup[data-own]')?.remove();
