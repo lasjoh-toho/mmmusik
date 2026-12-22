@@ -453,6 +453,19 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-fx-acts { display: flex; gap: 6px; justify-content: flex-end; }
 .dp-row button.now { outline: 2px solid rgba(255,255,255,.55); outline-offset: -2px; }
 .dp-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+/* in the main window: the editor lies on the upper part of the stage, the keys and the recording stay free below it */
+.dp-veil.dock { position: absolute; inset: 8px 8px calc(var(--kbh, 120px) + var(--rise, 0px) + 64px) calc(var(--dl, 0px) + 8px); z-index: 8; display: flex; flex-direction: column; padding: 0; background: none; backdrop-filter: none; pointer-events: none; }
+.dp-veil.dock[hidden], body.pick .dp-veil.dock { display: none; }
+.dock .dp-card { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; flex: 0 1 auto; min-height: 0; width: 100%; height: auto; max-height: none; gap: 8px 12px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.dock .dp-card > * { grid-column: 1 / -1; } .dock .dp-card > .dp-fx { grid-column: auto; }
+.dock .dp-card > .dp-add, .dock .dp-card > #bpClip { grid-column: 1; } .dock .dp-card > .dp-acts { grid-column: 2; }
+.dock .dp-card > .pe-track { grid-row: 5; }
+.dock .dp-card > .dp-add, .dock .dp-card > #bpClip, .dock .dp-card > .dp-acts { grid-row: 4; }
+.dock .dp-grid { min-height: 0; } .dock .dp-row button[data-m] { height: 21px; }
+body.patdock .view-chip { display: none; }
+body.patdock .metro-mini { transform: scale(.66); transform-origin: 100% 100%; } .dock .dp-cfg { gap: 6px 12px; }
+.dp-size svg { width: 16px; height: 16px; } body.patsmall .dp-size { display: none; }
+body.patdock:not(.pick) .band { visibility: hidden; }
 /* the bass pattern editor: the same card, but the rows are pitches and a note can be longer than one step */
 .bp-row { display: grid; grid-template-columns: 76px repeat(var(--steps), minmax(20px, 1fr)); gap: 0 2px; align-items: stretch; }
 .bp-row > span { grid-row: 1; grid-column: 1; position: sticky; left: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding-right: 8px; background: rgb(16,20,31); font-size: 11px; color: var(--muted); cursor: pointer; }
@@ -1036,21 +1049,23 @@ table.scores tr.me td { color: var(--gold); }
 .rhy-panel[data-mode=visual] .m-snd2 { display: none; }
 /* three switches: metronome, drums and bass. What is on glows; the arrow shows its choices */
 .rhy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.rhy-card { position: relative; min-width: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); transition: border-color .2s, box-shadow .2s, background .2s; }
+.rhy-card { position: relative; min-width: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); transition: border-color .2s, box-shadow .2s, background .2s; }
 .rhy-card button { border: 0; background: transparent; cursor: pointer; }
-.rhy-card .rc-on { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 10px 6px 24px; color: var(--muted); border-radius: 14px; }
-.rhy-card .rc-ic { display: block; width: 40px; height: 40px; opacity: .6; transition: opacity .2s, filter .2s; }
+.rhy-card .rc-on { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 7px; width: 100%; padding: 6px 24px 6px 8px; color: var(--muted); border-radius: 12px; text-align: left; }
+.rhy-card .rc-ic { grid-row: 1 / span 2; display: block; width: 28px; height: 28px; opacity: .6; transition: opacity .2s, filter .2s; }
 .rhy-card .rc-ic svg { width: 100%; height: 100%; }
 .rhy-card b { font: 600 12.5px Inter, system-ui, sans-serif; }
 .rhy-card small { max-width: 100%; height: 14px; font-size: 10.5px; line-height: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rhy-card .rc-more { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; display: grid; place-items: center; color: var(--muted); border-radius: 0 0 14px 14px; }
+.rhy-card .rc-more { position: absolute; right: 0; top: 0; bottom: 0; width: 26px; padding: 0; display: grid; place-items: center; color: var(--muted); border-radius: 0 12px 12px 0; }
 .rhy-card .rc-more svg { width: 15px; height: 15px; transition: transform .2s; }
 .rhy-card .rc-more[aria-expanded=true] svg { transform: rotate(180deg); }
 .rhy-card button:hover { color: var(--fg); }
-.rhy-card.lit { border-color: rgba(220,185,120,.75); background: radial-gradient(90% 80% at 50% 25%, rgba(240,200,121,.24), rgba(220,185,120,.06)); box-shadow: 0 0 18px rgba(240,200,121,.28), inset 0 0 12px rgba(240,200,121,.1); }
+.rhy-card.lit { border-color: rgba(220,185,120,.75); background: radial-gradient(80% 130% at 18% 50%, rgba(240,200,121,.26), rgba(220,185,120,.06)); box-shadow: 0 0 18px rgba(240,200,121,.28), inset 0 0 12px rgba(240,200,121,.1); }
 .rhy-card.lit .rc-on, .rhy-card.lit .rc-more { color: #f3dcae; }
 .rhy-card.lit .rc-ic { opacity: 1; filter: drop-shadow(0 0 7px rgba(240,200,121,.75)); }
 .rhy-card.lit small { color: var(--gold); }
+.rhy-all { align-items: center; } .rhy-all .rf { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 480px) { .rhy-cards { gap: 7px; } .rhy-card .rc-on { padding: 6px 4px 5px 8px; row-gap: 1px; } .rhy-card .rc-ic { grid-row: 1; grid-column: 1 / -1; width: 24px; height: 24px; } .rhy-card b, .rhy-card small { grid-column: 1 / -1; } .rhy-card .rc-more { bottom: auto; height: 36px; } }
 .rhy-panel .m-vol input { width: 140px; height: auto; margin: 0; transform: none; display: inline-block; }
 /* the about tab: sources and licences */
 .about p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
@@ -1101,8 +1116,8 @@ header.bar.hide2 { display: none !important; }
           <div class="rf m-snd2"><h4>Klang</h4><span class="seg" id="rSoundSeg"><button data-metro-sound="wood" title="Wie ein echtes Pendel-Metronom: Holzklick, auf der Eins die Glocke">Holz</button><button data-metro-sound="beep" title="Ein heller, elektronischer Klick">Elektronisch</button><button data-metro-sound="drums" title="Ein einfacher Schlagzeug-Beat">Schlagzeug</button></span></div>
           <div class="rf m-snd2"><h4>Lautstärke</h4><span class="m-vol"><input type="range" id="mVol" min="0" max="100" step="1" aria-label="Lautstärke des Metronoms"><b id="mVolPct">70</b></span></div>
           <div class="rf m-show"><h4>Anzeige</h4><span class="seg" id="rShowSeg"><button data-metro-show="swing" title="Das Pendel schwingt im Takt">Pendel</button><button data-metro-show="light" title="Bei jedem Schlag leuchtet das Metronom kurz auf">Lichtimpuls</button></span></div></div></div>
-        <div data-rtab="drums" hidden><div class="drum-chips" id="drumChips"></div><p class="note">Nochmal auf den gewählten Rhythmus klicken öffnet ihn im Editor.</p></div>
-        <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Nochmal auf die gewählte Basslinie klicken öffnet sie im Editor.</p></div></div>
+        <div data-rtab="drums" hidden><div class="drum-chips" id="drumChips"></div><p class="note">Ein Doppelklick auf einen Rhythmus öffnet ihn im Editor.</p></div>
+        <div data-rtab="bass" hidden><div class="drum-chips" id="bassChips"></div><p class="note">Ein Doppelklick auf eine Basslinie öffnet sie im Editor.</p></div></div>
     </div>
     <div class="tempo-ctl" title="Tempo des Liedes (↑ ↓)"><span class="k-lbl">Tempo</span><button class="t-step" id="speedDown" aria-label="Langsamer">−</button><span class="t-track"><input type="range" id="speed" min="25" max="110" step="5" value="100" aria-label="Tempo des Liedes in Prozent"><span class="t-thumb" id="speedPct" aria-hidden="true">100</span></span><button class="t-step" id="speedUp" aria-label="Schneller">+</button></div>
     <div class="knobs" aria-label="Lautstärke">
@@ -1251,7 +1266,7 @@ header.bar.hide2 { display: none !important; }
     </div>
     <div class="dp-veil" id="dpVeil" hidden>
       <div class="dp-card" role="dialog" aria-label="Eigenes Schlagzeug-Pattern">
-        <div class="dp-head"><b>Drum-Pattern</b><input id="dpName" maxlength="24" aria-label="Name des Patterns"><button class="btn icon" id="dpClose" title="Schließen" aria-label="Schließen">✕</button></div>
+        <div class="dp-head"><b>Drum-Pattern</b><input id="dpName" maxlength="24" aria-label="Name des Patterns"><button class="btn icon dp-size" data-psize="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button class="btn icon" id="dpClose" title="Schließen" aria-label="Schließen">✕</button></div>
         <div class="dp-cfg">
           <span class="seg" id="dpSig"><button data-dp-beats="3">3/4</button><button data-dp-beats="4">4/4</button></span>
           <span class="seg" id="dpLen"><button data-dp-bars="1">1 Takt</button><button data-dp-bars="2">2 Takte</button></span>
@@ -1290,7 +1305,7 @@ header.bar.hide2 { display: none !important; }
     </div>
     <div class="dp-veil" id="bpVeil" hidden>
       <div class="dp-card" role="dialog" aria-label="Eigenes Bass-Pattern">
-        <div class="dp-head"><b>Bass-Pattern</b><input id="bpName" maxlength="24" aria-label="Name des Bass-Patterns"><button class="btn icon" id="bpClose" title="Schließen" aria-label="Schließen">✕</button></div>
+        <div class="dp-head"><b>Bass-Pattern</b><input id="bpName" maxlength="24" aria-label="Name des Bass-Patterns"><button class="btn icon dp-size" data-psize="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button class="btn icon" id="bpClose" title="Schließen" aria-label="Schließen">✕</button></div>
         <div class="dp-cfg">
           <span class="seg" id="bpSig"><button data-bp-beats="3">3/4</button><button data-bp-beats="4">4/4</button></span>
           <span class="seg" id="bpLen"><button data-bp-bars="1">1 Takt</button><button data-bp-bars="2">2 Takte</button><button data-bp-bars="4">4 Takte</button></span>
@@ -1525,7 +1540,7 @@ header.bar.hide2 { display: none !important; }
         <li><a href="https://github.com/Tonejs/audio" target="_blank" rel="noopener">Salamander Grand Piano</a> von Alexander Holm<small>Konzertflügel · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></small></li>
         <li><a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a> von Nicholaus P. Brosowsky<small>Streicher, Bläser, Gitarren, E-Bass und Metallophon · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></small></li>
         <li><a href="https://github.com/smpldsnds/drum-machines" target="_blank" rel="noopener">drum-machines</a> von smpldsnds<small>LinnDrum LM-2, Roland TR-808 und CR-8000, Casio RZ-1 · gemeinfrei (Public Domain). Die Gerätenamen sind Marken ihrer Hersteller.</small></li>
-        <li><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> von Versilian Studios<small>Xylophon (Holzstäbe eines Balafons) · gemeinfrei (CC0)</small></li>
+        <li><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> von Versilian Studios<small>Xylophon (Holzstäbe eines Balafons) und der zweite Gong · gemeinfrei (CC0)</small></li>
         <li>Alle anderen Instrumente erzeugt die App selbst<small>Synthesizer, Orgel, E-Pianos, Veena, Tabla, Nadaswaram und das synthetische Schlagzeug</small></li>
       </ul>
     </section>
@@ -1931,6 +1946,27 @@ const synth = {
     else if ((note === 42 || note === 44) && this._oh && this._oh.t0 < t0) { fadeOut(c, this._oh.end, t0, 0.015); this._oh = null; }
     return true;
   },
+  // the recorded gong, loaded on first use. A stroke that comes before it is there sounds as soon as it is, if that is soon enough
+  _gong: null,
+  loadGong() {
+    if (this._gong) return this._gong;
+    const get = async () => {
+      if (/^https?:$/.test(location.protocol)) { try { const r = await fetch('samples/drums/gong/gong.mp3'); if (r.ok) return await r.arrayBuffer(); } catch (e) {} }
+      const d = await sampleDir(['drums', 'gong']); if (d) { try { return await (await (await d.getFileHandle('gong.mp3')).getFile()).arrayBuffer(); } catch (e) {} }
+      const r = await fetch('https://raw.githubusercontent.com/lasjoh-toho/mmmusik/main/samples/drums/gong/gong.mp3'); if (!r.ok) throw new Error(r.status);
+      return await r.arrayBuffer();
+    };
+    const g = this._gong = { buf: null }; g.wait = get().then(b => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej))).then(b => { g.buf = b; }).catch(() => { this._gong = null; }); return g;
+  },
+  gongHit(v, t0, pr, dm, dest) {
+    const c = this.ctx, set = this.loadGong();
+    if (!set.buf) { set.wait.then(() => { if (set.buf && c.currentTime < t0 + 1.5) this.gongHit(v, Math.max(t0, c.currentTime), pr, dm, dest); }); return; }
+    // a soft stroke is darker, a hard one brings out the overtones
+    const src = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain(), len = set.buf.duration / pr * Math.min(1, dm);
+    src.buffer = set.buf; src.playbackRate.value = pr; lp.type = 'lowpass'; lp.Q.value = 0.3; lp.frequency.value = 500 + 5500 * Math.min(1, v) ** 1.5;
+    g.gain.setValueAtTime(v * 1.35, t0); if (dm < 1) g.gain.setTargetAtTime(0, t0 + len * 0.1, len * 0.2);
+    src.connect(lp).connect(g).connect(dest); src.start(t0); src.stop(t0 + len);
+  },
   // hollow wood, for the keys and for the drum kit alike. A log drum: an electronic (FM) stroke, hollow and round;
   // a slit drum: a carved box whose tongue gives a soft tone with crooked overtones. Higher notes ring shorter. Returns the sources and the length
   wood(kind, f, v, t0, dest, dm = 1) {
@@ -2031,9 +2067,10 @@ const synth = {
       const ng = c.createGain(); ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(v * 0.09, t0 + 0.7); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 5 * dm);
       src.connect(bp).connect(ng).connect(dest); src.start(t0); src.stop(t0 + 5 * dm + 0.1);
     }
-    else if (note === 101 || note === 102) {
+    else if (note === 114) this.gongHit(v, t0, pr, dm, dest);
+    else if (note === 101 || note === 102 || note === 115) {
       // timpani: a tuned kettle drum, partials near 1 : 1.5 : 2 : 2.5 that settle a little lower after the hit, a soft felt attack
-      const f = (note === 101 ? 73.4 : 98) * pr;
+      const f = (note === 115 ? 55 : note === 101 ? 73.4 : 98) * pr;
       [[1, 1, 2.6], [1.504, 0.55, 1.9], [1.994, 0.32, 1.4], [2.44, 0.18, 1.1], [2.9, 0.1, 0.8]].forEach(([r, a, d]) => {
         const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * r * 1.03, t0); o.frequency.exponentialRampToValueAtTime(f * r, t0 + 0.12);
         g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v * a * 0.8, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d * dm);
@@ -2612,7 +2649,7 @@ const GROOVE3 = new Set(['waltz', 'dadra']);
 /* own drum patterns: a grid of sixteenths per beat, made in the pattern editor */
 const DP_ROWS = [[49, 'Crash'], [51, 'Ride'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [48, 'Tom hoch'], [45, 'Tom tief'], [38, 'Snare'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [70, 'Shaker'], [56, 'Kuhglocke']];
 // every sound the drum kit can make, for extra rows in the pattern editor
-const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Klanghölzer hoch (Claves)'], [103, 'Klanghölzer tief'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [101, 'Pauke tief'], [102, 'Pauke hoch'], [104, 'Tabla Ge (Bass)'], [105, 'Tabla Ke (Bass, gedämpft)'], [106, 'Tabla Na'], [107, 'Tabla Te (gedämpft)'], [108, 'Tabla Tin'], [109, 'Tabla Tun'], [110, 'Log Drum hoch'], [111, 'Log Drum tief'], [112, 'Schlitztrommel hoch'], [113, 'Schlitztrommel tief']];
+const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Klanghölzer hoch (Claves)'], [103, 'Klanghölzer tief'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [114, 'Gong 2 (warm)'], [115, 'Pauke sehr tief'], [101, 'Pauke tief'], [102, 'Pauke hoch'], [104, 'Tabla Ge (Bass)'], [105, 'Tabla Ke (Bass, gedämpft)'], [106, 'Tabla Na'], [107, 'Tabla Te (gedämpft)'], [108, 'Tabla Tin'], [109, 'Tabla Tun'], [110, 'Log Drum hoch'], [111, 'Log Drum tief'], [112, 'Schlitztrommel hoch'], [113, 'Schlitztrommel tief']];
 // the drum kit on the keys, organised like a real kit seen from the stool: bass drum and snare on the left,
 // hi-hats and cymbals on the black keys above them, the toms from the big floor tom to the small high tom left to right,
 // then hand percussion from C4 on: congas, bongos, timbales, agogo, wood, shakers, each from low to high; gong, timpani and tabla at the end.
@@ -2624,7 +2661,7 @@ const KIT = {
   54: [55, 'splash', 0.95], 55: [54, 'tamb', 1], 56: [56, 'cowbell', 1], 57: [57, 'crash', 1.22], 58: [52, 'china', 1.1],
   60: [64, 'conga', 1.12], 61: [62, 'conga', 1.04, 1], 62: [63, 'conga', 0.96], 63: [61, 'bongo', 1.05], 64: [60, 'bongo', 0.92],
   65: [66, 'timbale', 1.05], 66: [65, 'timbale', 0.92], 67: [68, 'agogo', 1.05], 68: [67, 'agogo', 0.9], 69: [77, 'block', 1.05],
-  70: [76, 'block', 0.9], 71: [75, 'claves', 1], 72: [70, 'shaker', 1], 73: [69, 'cabasa', 1], 74: [82, 'shaker', 0.85], 76: [100, 'gong', 1.25], 77: [101, 'timpani', 1.12], 79: [102, 'timpani', 1.02],
+  70: [76, 'block', 0.9], 71: [75, 'claves', 1], 72: [70, 'shaker', 1], 73: [69, 'cabasa', 1], 74: [82, 'shaker', 0.85], 75: [100, 'gong', 1.25], 76: [115, 'timpani', 1.12], 78: [114, 'gong2', 1.25], 77: [101, 'timpani', 1.12], 79: [102, 'timpani', 1.02],
   // the tabla: the big bayan on the left, the small dayan on the right, the damped strokes behind them on the black keys; then the low pair of claves
   80: [105, 'bayan', 1, 1, 'Ke'], 81: [104, 'bayan', 1.12, 0, 'Ge'], 82: [107, 'dayan', 1, 1, 'Te'], 83: [106, 'dayan', 1.12, 0, 'Na'], 84: [108, 'dayan', 1.12, 0, 'Tin'], 85: [109, 'dayan', 1, 0, 'Tun'], 86: [103, 'claves', 1.12],
   // hollow wood: log drum and slit drum, each with the low one in front and the high one behind it
@@ -2642,7 +2679,7 @@ Object.values(DRUMKITS).forEach(k => { if (!k.map) return; const m = {}; k.map.s
 const kitName = () => (DRUMKITS[settings.drumKit] || DRUMKITS.synth).name;
 const KIT_COL = { kick: '#e08a5f', floor: '#e08a5f', tom: '#e89a63', snare: '#e7cf8f', rim: '#e7cf8f', clap: '#f0b3a3', hhc: '#e6c46a', hhp: '#e6c46a', hho: '#e6c46a',
   crash: '#e9c25e', ride: '#d8b25a', bell: '#d8b25a', splash: '#f0d27a', china: '#d9a64e', tamb: '#c9b2e8', cowbell: '#a9bcd6', conga: '#c98f5e', bongo: '#d39d68',
-  timbale: '#b9c6d8', gong: '#c9954a', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8', bayan: '#b4bcc9', dayan: '#b8764a', logdrum: '#c08a52', slitdrum: '#b5713f' };
+  timbale: '#b9c6d8', gong: '#c9954a', gong2: '#a06a3c', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8', bayan: '#b4bcc9', dayan: '#b8764a', logdrum: '#c08a52', slitdrum: '#b5713f' };
 // a hit lights the colour up towards white
 const kitLight = (hex, k) => { const n = parseInt(hex.slice(1), 16), ch = sh => { const v = (n >> sh) & 255; return Math.round(v + (255 - v) * k); }; return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 // a small picture of each instrument, standing on y with its middle at x; u is the unit size
@@ -2687,11 +2724,11 @@ function kitIcon(type, x, y, u, lit, muted, dark, label) {
       cx.beginPath(); cx.moveTo(-r * 0.55, yt + r * 0.55); cx.lineTo(-r * 0.8, 0); cx.moveTo(r * 0.55, yt + r * 0.55); cx.lineTo(r * 0.8, 0); cx.moveTo(0, yt + r * 0.8); cx.lineTo(0, 0); cx.stroke();
       cx.beginPath(); cx.moveTo(-r, yt); cx.bezierCurveTo(-r, yt + r * 1.05, r, yt + r * 1.05, r, yt); cx.closePath(); cx.fill(); cx.stroke();
       ell(0, yt, r, r * 0.26); cx.fillStyle = lit ? '#fff' : 'rgba(240,236,226,.92)'; cx.fill(); cx.stroke(); break; }
-    case 'gong': {                              // a big bronze disc hanging in its frame
+    case 'gong': case 'gong2': {                // a big bronze disc hanging in its frame; the second one is darker, with hammered rings
       const r = u * 1.05, cyy = -u * 1.5;
       cx.beginPath(); cx.moveTo(-r * 1.3, 0); cx.lineTo(-r * 1.3, cyy - r * 1.35); cx.lineTo(r * 1.3, cyy - r * 1.35); cx.lineTo(r * 1.3, 0); cx.stroke();
       cx.beginPath(); cx.moveTo(-r * 0.35, cyy - r * 1.35); cx.lineTo(-r * 0.3, cyy - r * 0.95); cx.moveTo(r * 0.35, cyy - r * 1.35); cx.lineTo(r * 0.3, cyy - r * 0.95); cx.stroke();
-      ell(0, cyy, r, r); cx.fill(); cx.stroke(); ell(0, cyy, r * 0.32, r * 0.32); cx.fillStyle = lit ? '#fff3cf' : '#f0c870'; cx.fill(); cx.stroke(); break; }
+      ell(0, cyy, r, r); cx.fill(); cx.stroke(); if (type === 'gong2') { cx.save(); cx.globalAlpha = .45; ell(0, cyy, r * 0.78, r * 0.78); cx.stroke(); ell(0, cyy, r * 0.55, r * 0.55); cx.stroke(); cx.restore(); } ell(0, cyy, r * 0.32, r * 0.32); cx.fillStyle = lit ? '#fff3cf' : '#f0c870'; cx.fill(); cx.stroke(); break; }
     case 'crash': case 'splash': case 'china': cym(u * 0.32, u * 1.75, u * (type === 'splash' ? 2.2 : 2.6), type); break;
     case 'ride': case 'bell': cym(u * 0.34, u * 1.9, u * 2.35, type); break;
     case 'clap': for (const sx of [-1, 1]) { cx.save(); cx.scale(sx, 1); cx.beginPath(); cx.moveTo(u * 0.08, -u * 0.1); cx.quadraticCurveTo(u * 0.55, -u * 0.6, u * 0.42, -u * 1.45); cx.quadraticCurveTo(u * 0.3, -u * 1.7, u * 0.12, -u * 1.45); cx.lineTo(u * 0.08, -u * 0.1); cx.closePath(); cx.fill(); cx.stroke(); cx.restore(); }
@@ -2775,7 +2812,7 @@ function kitExtent(type) {
 }
 // the kit stands in two rows, and nobody stands in front of anybody: the instruments of the white keys in front, those of the black keys
 // behind them, rising above the keyboard. Every instrument fills its own place; w = width in white keys, dx = a step aside
-const KIT_WIDE = { 76: { w: 1.9, back: true }, 77: { w: 1.35, dx: -0.7 }, 79: { w: 1.35, dx: -0.2 } };
+const KIT_WIDE = { 75: { w: 1.4, dx: 0.17 }, 78: { w: 1.4, dx: -0.17 } };
 let kitGeo = [], kitHover = null;
 function kitPlaces() {
   const { top, h, ww, keys, rise } = KB, out = []; if (ww < 8) return out;
@@ -5095,10 +5132,10 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyC' && fx.m !== null) { e.preventDefault(); fxCopy(); return; }
     if (e.code === 'KeyV' && fx.m !== null && fx.clip) { e.preventDefault(); $('#fxPaste').click(); return; }
   }
-  if (!$('#bpVeil').hidden) { bassKey(e); return; }
+  if (!$('#bpVeil').hidden && (!docked('bass') || dockKey('bass', e))) { bassKey(e); return; }
   if (edit.on && !e.target.closest('input, select, textarea') && editKey(e)) { e.preventDefault(); return; }
   if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!$('#dpVeil').hidden) { if (e.code === 'Escape') { if ($('#dpFx').hidden) dpClose(); else fxClose(); } else if ((e.code === 'Delete' || e.code === 'Backspace') && fx.m !== null && !e.target.closest('input:not([type=range]), select')) { e.preventDefault(); $('#fxDel').click(); } else if (e.code === 'Space') { e.preventDefault(); $('#dpPlay').click(); } return; }
+  if (!$('#dpVeil').hidden && (!docked('drum') || dockKey('drum', e))) { if (e.code === 'Escape') { if ($('#dpFx').hidden) dpClose(); else fxClose(); } else if ((e.code === 'Delete' || e.code === 'Backspace') && fx.m !== null && !e.target.closest('input:not([type=range]), select')) { e.preventDefault(); $('#fxDel').click(); } else if (e.code === 'Space') { e.preventDefault(); $('#dpPlay').click(); } return; }
   if (metroOpen()) {
     if (e.code === 'Escape') { metroCancel(); return; }
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); metroGoStop(); return; }
@@ -6622,16 +6659,17 @@ function dpFromGroove(k, name) {
 function dpOpen(id, back) {
   let p = id ? drumPats().find(x => x.id === id) : null;
   if (!p) { p = dpNew(); dpPut(p); }
+  if (!$('#dpVeil').hidden) dpClose();
   dp.id = p.id; settings.drums = 'p:' + p.id; saveSettings(); renderDrumLists(); syncInst(); dpShow(back);
 }
 function dpShow(back) {
   const p = dpGet(); document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
-  if (document.activeElement) document.activeElement.blur(); if (playing) setPlaying(false);
+  if (document.activeElement) document.activeElement.blur(); dockOpen('drum');
   $('#dpVeil').hidden = false; $('#dpName').value = p.name;
   $('#dpBpm').value = song && song.beats.length > 1 ? Math.round(60 / (song.beats[1].time - song.beats[0].time)) : 100;
   withPick('drum', back); { const q = patBy('bass', dp.with); if (q) synth.loadBass(q.sound); } $('#dpTrack').hidden = true; trackRow('drum'); dpRender();
 }
-function dpClose() { fxClose(); dpStop(); $('#dpVeil').hidden = true; clipLeave('drum'); renderDrumLists(); syncInst(); }
+function dpClose() { fxClose(); dpStop(); $('#dpVeil').hidden = true; clipLeave('drum'); copyTidy('drum'); renderDrumLists(); syncInst(); }
 function dpBeatsPerBar(p) { return p.bar || (p.beats % 3 === 0 && p.beats !== 12 ? 3 : 4); }
 const dpRows = p => p.rows || DP_ROWS.map(r => r[0]);
 function dpCell(x, m, i, bar) {
@@ -6747,7 +6785,7 @@ $('#dpLen').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 function dpStop() { clearInterval(dp.timer); if (dp.timer) synth.stopAuto(); dp.timer = 0; $('#dpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#dpGrid .now').forEach(x => x.classList.remove('now')); }
 $('#dpPlay').onclick = () => {
   if (dp.timer) { dpStop(); return; }
-  if (!synth.ensure()) return;
+  if (rec || !synth.ensure()) return; if (playing) setPlaying(false);
   const c = synth.ctx; dp.a0 = c.currentTime + 0.1; dp.next = 0; $('#dpPlay').textContent = '■ Stopp';
   let shown = -1;
   dp.timer = setInterval(() => {
@@ -6763,10 +6801,10 @@ $('#dpPlay').onclick = () => {
     if (cur !== shown && cur >= 0) { shown = cur; document.querySelectorAll('#dpGrid .now').forEach(x => x.classList.remove('now')); document.querySelectorAll(`#dpGrid button[data-i="${cur}"]`).forEach(x => x.classList.add('now')); }
   }, 25);
 };
-$('#dpBpm').onchange = () => { if (dp.timer) { dpStop(); $('#dpPlay').click(); } };
+$('#dpBpm').onchange = () => { dockBpm('drum'); if (dp.timer) { dpStop(); $('#dpPlay').click(); } };
 $('#dpDone').onclick = dpClose; $('#dpClose').onclick = dpClose;
 $('#dpVeil').addEventListener('pointerdown', e => { if (e.target === $('#dpVeil')) dpClose(); });
-$('#dpCopy').onclick = () => { const p = dpGet(); if (!p) return; const q = clone(p); q.id = Date.now().toString(36); q.name = patName(p.name, 'drum'); dpPut(q); if (dp.clip) { $('#dpCopy').textContent = 'Gespeichert: ' + q.name; return; } dpOpen(q.id); };
+$('#dpCopy').onclick = () => { const p = dpGet(); if (!p) return; const q = clone(p); q.id = Date.now().toString(36); q.name = patName(p.name, 'drum'); dp.from = null; dpPut(q); if (dp.clip) { $('#dpCopy').textContent = 'Gespeichert: ' + q.name; return; } dpOpen(q.id); };
 $('#dpDel').onclick = () => {
   const b = $('#dpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; const was = b.textContent; b.textContent = 'Wirklich?'; setTimeout(() => { if (b.dataset.armed) b.textContent = was; delete b.dataset.armed; }, 3000); return; }
   delete b.dataset.armed; b.textContent = 'Pattern löschen';
@@ -6786,13 +6824,14 @@ function bassNew() {
 function bassOpen(id, back) {
   let p = id ? bassPats().find(x => x.id === id) : null;
   if (!p) { p = bassNew(); bassPut(p); }
+  if (!$('#bpVeil').hidden) bassClose();
   bed.id = p.id; settings.bass = 'b:' + p.id; saveSettings(); renderBassList(); syncInst(); bassShow(back);
 }
 function bassShow(back) {
   const p = bassGet(); bed.sel = null;
   document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
   if (document.activeElement) document.activeElement.blur();
-  if (playing) setPlaying(false);
+  dockOpen('bass');
   $('#bpVeil').hidden = false; $('#bpName').value = p.name;
   $('#bpBpm').value = song && song.beats.length > 1 ? Math.max(40, Math.min(220, Math.round(60 / (song.beats[1].time - song.beats[0].time)))) : 100;
   synth.loadBass(p.sound);
@@ -6801,7 +6840,7 @@ function bassShow(back) {
   const g = $('#bpGrid'), low = g.querySelector(`.bp-row[data-m="${Math.min(...p.notes.map(n => n.m), BASS_HI)}"]`);
   if (low) g.scrollTop = low.offsetTop - g.offsetTop - g.clientHeight + 90 + ((g.querySelector('.pe-strip') || {}).offsetHeight || 0);
 }
-function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; clipLeave('bass'); renderBassList(); syncInst(); }
+function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; clipLeave('bass'); copyTidy('bass'); renderBassList(); syncInst(); }
 // keep the line playable: sorted, inside the pattern, and one note at a time (a note ends where the next one begins)
 function bassFix(p) {
   const steps = p.beats * 4; p.notes = p.notes.filter(n => n.i < steps).sort((a, b) => a.i - b.i);
@@ -6977,7 +7016,7 @@ $('#bpLen').onclick = e => { const b = e.target.closest('button'); if (b) bassRe
 function bassStop() { clearInterval(bed.timer); if (bed.timer) synth.stopAuto(); bed.timer = 0; $('#bpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); }
 $('#bpPlay').onclick = () => {
   if (bed.timer) { bassStop(); return; }
-  if (!synth.ensure()) return;
+  if (rec || !synth.ensure()) return; if (playing) setPlaying(false);
   const c = synth.ctx; synth.stopAuto(); bed.a0 = c.currentTime + 0.1; bed.next = 0; $('#bpPlay').textContent = '■ Stopp';
   let shown = -1;
   bed.timer = setInterval(() => {
@@ -6992,10 +7031,10 @@ $('#bpPlay').onclick = () => {
     if (cur !== shown && cur >= 0) { shown = cur; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); document.querySelectorAll(`#bpGrid .bc[data-i="${cur}"]`).forEach(x => x.classList.add('now')); }
   }, 25);
 };
-$('#bpBpm').onchange = () => { if (bed.timer) { bassStop(); $('#bpPlay').click(); } };
+$('#bpBpm').onchange = () => { dockBpm('bass'); if (bed.timer) { bassStop(); $('#bpPlay').click(); } };
 $('#bpDone').onclick = bassClose; $('#bpClose').onclick = bassClose;
 $('#bpVeil').addEventListener('pointerdown', e => { if (e.target === $('#bpVeil')) bassClose(); });
-function bassCopyOf(p, name, back) { const q = clone(p); q.id = Date.now().toString(36); q.name = name; bassPut(q); bxClose(); bassStop(); bassOpen(q.id, back); }
+function bassCopyOf(p, name, back) { const q = clone(p); q.id = Date.now().toString(36); q.name = name; bed.from = null; bassPut(q); bxClose(); bassStop(); bassOpen(q.id, back); }
 $('#bpCopy').onclick = () => { const p = bassGet(); if (!p) return; const name = patName(p.name, 'bass'); if (bed.clip) { bassPut({ ...clone(p), id: Date.now().toString(36), name }); $('#bpCopy').textContent = 'Gespeichert: ' + name; return; } bassCopyOf(p, name); };
 $('#bpDel').onclick = () => {
   const b = $('#bpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; const was = b.textContent; b.textContent = 'Wirklich?'; setTimeout(() => { if (b.dataset.armed) b.textContent = was; delete b.dataset.armed; }, 3000); return; }
@@ -7007,15 +7046,17 @@ $('#bpDel').onclick = () => {
 function renderBassList() {
   const own = bassPats(), row = (v, p, ti) => `<button type="button" data-bass="${v}" aria-pressed="${settings.bass === v}"${ti ? ` class="own" title="${ti}"` : ''}><span>${esc(p.name)}</span><i>${p.bar ? p.bar + '/4' : ''}</i></button>`;
   $('#bassChips').innerHTML = '<h5>Basslinien</h5>' + Object.entries(BASSLINES).map(([k, p]) => row(k, p)).join('')
-    + (own.length ? '<h5>Eigene Basslinien</h5>' + own.map(p => row('b:' + p.id, p, 'Eigene Basslinie (nochmal klicken zum Bearbeiten)')).join('') : '')
+    + (own.length ? '<h5>Eigene Basslinien</h5>' + own.map(p => row('b:' + p.id, p, 'Eigene Basslinie (Doppelklick zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-bpnew="1" title="Eine eigene Basslinie bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h28M2 10h28M2 15h28M2 20h28" opacity=".45"/><rect x="4" y="17.5" width="8" height="5" rx="2" fill="currentColor"/><rect x="14" y="12.5" width="5" height="5" rx="2" fill="currentColor"/><rect x="21" y="7.5" width="8" height="5" rx="2" fill="currentColor"/></svg><span>Eigene Basslinie</span></button>';
 }
+// a click picks a rhythm, a double click or double tap opens it in its editor; with the keyboard Enter on the picked one does
+const listTwice = (v, cur, e) => e.detail === 0 ? cur === v : tapTwice('r' + v, e);
 $('#bassChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.bpnew) { bassOpen(null); return; }
   const v = b.dataset.bass;
-  if (v !== 'off' && settings.bass === v) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else bassCopyOf(BASSLINES[v], patName(BASSLINES[v].name, 'bass')); return; }
-  pickBass(v); rhyRun(v !== 'off');
+  if (listTwice(v, settings.bass, e)) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else { bassCopyOf(BASSLINES[v], patName(BASSLINES[v].name, 'bass')); copyFrom('bass', v); } return; }
+  if (settings.bass !== v) { if (!$('#bpVeil').hidden) bassClose(); pickBass(v); } rhyRun(true);
 };
 function pickBass(v) { settings.bass = v; saveSettings(); syncInst(); synth.stopAuto(); const p = bassOf(v); if (p) synth.loadBass(p.sound); }
 // metronome, drums and bass: each is a switch of its own, and only one list is open at a time
@@ -7067,7 +7108,7 @@ function renderDrumLists() {
     + grp('Modern', ['pop', 'rock', 'hiphop', 'trap', 'dubstep', 'house', 'techno', 'dnb', 'funk', 'disco', 'reggae'])
     + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'clave', 'waltz'])
     + grp('Indien', ['keherwa', 'dadra', 'tintal'])
-    + (own.length ? '<h5>Eigene Pattern</h5>' + own.map(p => row('p:' + p.id, esc(p.name), rhySig('p:' + p.id), 'own', 'Eigenes Pattern (nochmal klicken zum Bearbeiten)')).join('') : '')
+    + (own.length ? '<h5>Eigene Pattern</h5>' + own.map(p => row('p:' + p.id, esc(p.name), rhySig('p:' + p.id), 'own', 'Eigenes Pattern (Doppelklick zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-dpnew="1" title="Ein eigenes Schlagzeug-Pattern bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="16" rx="6" ry="6"/><circle cx="16" cy="16" r="2"/><ellipse cx="7" cy="12" rx="4" ry="1.6"/><path d="M3 12v6c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-6"/><ellipse cx="25" cy="13" rx="3.4" ry="1.4"/><path d="M21.6 13v4.5c0 .8 1.5 1.4 3.4 1.4s3.4-.6 3.4-1.4V13"/><path d="M2 5.5l7 1.4M5.5 6.2V11" opacity=".8"/><path d="M23 4.5l7 -1.2M26.5 3.9V11.5" opacity=".8"/><path d="M12 22l-1.5 1.5M20 22l1.5 1.5"/></svg><span>Eigenes Pattern</span></button>';
   const sel = $('#drumSel'); sel.querySelector('optgroup[data-own]')?.remove();
   if (own.length) { const g = document.createElement('optgroup'); g.label = 'Eigene Pattern'; g.dataset.own = 1; own.forEach(p => { const o = document.createElement('option'); o.value = 'p:' + p.id; o.textContent = p.name; g.appendChild(o); }); sel.appendChild(g); }
@@ -7114,6 +7155,54 @@ const ED = {
   drum: { k: 'dp', st: dp, get: () => dpGet(), put: p => dpPut(p), render: () => dpRender(), close: () => dpClose(), grid: '#dpGrid', other: 'bass', name: 'Schlagzeug' },
   bass: { k: 'bp', st: bed, get: () => bassGet(), put: p => bassPut(p), render: () => bassRender(), close: () => bassClose(), grid: '#bpGrid', other: 'drum', name: 'Bass' }
 };
+/* the editor in the main window. It does not stop anything: the song, the rhythm and a recording go on below it.
+   Patterns from the track open in the big window as before, and so does everything where there is too little room */
+const dockRoom = () => innerWidth > 700 && H - lastKh - (KB.rise || 0) >= 330;
+const docked = kind => $('#' + ED[kind].k + 'Veil').classList.contains('dock');
+function dockSync(kind) {
+  const el = $('#' + ED[kind].k + 'Veil'), on = dockRoom() && !settings.patBig && !ED[kind].st.clip, b = el.querySelector('.dp-size');
+  if (el.classList.contains('dock') !== on || !b.title) { el.classList.toggle('dock', on); fxClose(); bxClose(); b.title = on ? 'Großes Fenster' : 'Ins Hauptfenster, über die Tasten'; b.setAttribute('aria-label', b.title); }
+  b.hidden = !!ED[kind].st.clip; return on;
+}
+function dockOpen(kind) {
+  const o = ED[ED[kind].other]; if (!$('#' + o.k + 'Veil').hidden) o.close();
+  if (document.body.classList.contains('pick')) bandPick(false);
+  if (!dockSync(kind) && playing && !rec) setPlaying(false);
+}
+// the keys that belong to the editor; all others play notes and run the song as usual
+function dockKey(kind, e) {
+  if (e.target.closest('input:not([type=range]), select, textarea')) return kind === 'bass';
+  if (metroOpen()) return false; if (e.code === 'Escape') return true;
+  const sel = kind === 'bass' ? bed.sel !== null : fx.m !== null; if (!sel) return false;
+  return e.code === 'Delete' || e.code === 'Backspace' || kind === 'bass' && (/^Arrow/.test(e.code) || (e.ctrlKey || e.metaKey) && /^Key[CV]$/.test(e.code));
+}
+// in free play the tempo of the editor is the tempo of the whole rhythm
+function dockBpm(kind) { if (docked(kind) && song && song.jam && !rec) setMetroBpm(+$('#' + ED[kind].k + 'Bpm').value); }
+document.querySelectorAll('[data-psize]').forEach(b => b.onclick = () => { settings.patBig = !settings.patBig; saveSettings(); ['drum', 'bass'].forEach(k => { if (!$('#' + ED[k].k + 'Veil').hidden && !dockSync(k) && playing && !rec) setPlaying(false); }); });
+['#dpVeil', '#bpVeil'].forEach(id => $(id).addEventListener('change', e => { if (e.currentTarget.classList.contains('dock') && e.target.matches('select, input[type=range]')) e.target.blur(); }));
+// every frame: the place beside the track list, and the column that sounds now while the song or the free rhythm runs
+let dockCol = -1, dockL = 0;
+function dockTick() {
+  const kind = !$('#dpVeil').hidden ? 'drum' : !$('#bpVeil').hidden ? 'bass' : null, cl = document.body.classList; if (!kind) { if (cl.contains('patdock')) cl.remove('patdock'); dockCol = -1; return; }
+  const on = dockSync(kind), E = ED[kind]; cl.toggle('patdock', on); cl.toggle('patsmall', !dockRoom()); $('#' + E.k + 'Play').disabled = !!rec;
+  if (!on) return;
+  const l = drawerOpen() ? $('#trDrawer').offsetWidth : 0; if (l !== dockL) stage.style.setProperty('--dl', (dockL = l) + 'px');
+  if (E.st.timer) { if (playing) kind === 'drum' ? dpStop() : bassStop(); return; }
+  let col = -1; const p = E.get(), B = song && song.beats;
+  if (p && playing && !waiting && B && B.length > 1 && settings[kind === 'drum' ? 'drums' : 'bass'] === (kind === 'drum' ? 'p:' : 'b:') + p.id) {
+    const i = lb(B, t + 1e-6, 'time') - 1, first = Math.max(0, B.findIndex(b => b.bar));
+    if (i >= first) { const len = (B[i + 1] ? B[i + 1].time : B[i].time + 0.5) - B[i].time; col = ((i - first) * 4 + Math.min(3, Math.floor((t - B[i].time) / len * 4))) % (p.beats * 4); }
+  }
+  if (col === dockCol) return; dockCol = col;
+  document.querySelectorAll(E.grid + ' .now').forEach(x => x.classList.remove('now')); if (col >= 0) document.querySelectorAll(`${E.grid} ${kind === 'drum' ? 'button' : '.bc'}[data-i="${col}"]`).forEach(x => x.classList.add('now'));
+}
+// a ready-made rhythm opens as a copy; if nothing was changed in it, the copy goes again and the original plays on
+function copyFrom(kind, key) { ED[kind].st.from = { key, id: ED[kind].st.id, was: JSON.stringify(ED[kind].get()) }; }
+function copyTidy(kind) {
+  const st = ED[kind].st, f = st.from; st.from = null; if (!f || f.id !== st.id) return;
+  const own = kind === 'drum' ? 'drumPats' : 'bassPats', list = store.get(own, []), p = list.find(x => x.id === f.id); if (!p || JSON.stringify(p) !== f.was) return;
+  store.set(own, list.filter(x => x !== p)); const k = kind === 'drum' ? 'drums' : 'bass'; if (settings[k] === (kind === 'drum' ? 'p:' : 'b:') + f.id) { settings[k] = f.key; saveSettings(); }
+}
 const clipOf = id => song && (song.clips || []).find(c => c.id === id);
 // a pattern by its key: a built-in one, "p:"/"b:" + id for an own one, "c:" + id for one in the track
 function patBy(kind, v) {
@@ -7161,7 +7250,7 @@ function withBeat(kind, k, t0, spb) {
   // over to the other editor, which then shows this pattern along
   $(E.grid).addEventListener('click', e => {
     if (!e.target.closest('[data-with-open]')) return; e.stopImmediatePropagation();
-    const to = E.st.with, back = E.st.clip ? 'c:' + E.st.clip : (kind === 'drum' ? 'p:' : 'b:') + E.st.id; E.close();
+    E.st.from = null; const to = E.st.with, back = E.st.clip ? 'c:' + E.st.clip : (kind === 'drum' ? 'p:' : 'b:') + E.st.id; E.close();
     if (to.startsWith('c:')) { const c = clipOf(to.slice(2)); if (c) clipOpen(c, back); }
     else if (E.other === 'bass') { if (to.startsWith('b:')) bassOpen(to.slice(2), back); else bassCopyOf(BASSLINES[to], patName(BASSLINES[to].name, 'bass'), back); }
     else if (to.startsWith('p:')) dpOpen(to.slice(2), back); else { const p = dpFromGroove(to); dpPut(p); dpOpen(p.id, back); }
@@ -7387,9 +7476,9 @@ function kitNote() {
 $('#drumChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.dpnew) { dpOpen(null); return; }
-  if (b.dataset.drum.startsWith('p:') && settings.drums === b.dataset.drum) { dpOpen(b.dataset.drum.slice(2)); return; }
-  if (GROOVES[b.dataset.drum] && settings.drums === b.dataset.drum) { const p = dpFromGroove(b.dataset.drum); dpPut(p); dpOpen(p.id); return; }
-  pickDrums(b.dataset.drum); rhyRun(b.dataset.drum !== 'file');
+  const v = b.dataset.drum;
+  if (v !== 'file' && listTwice(v, settings.drums, e)) { if (v.startsWith('p:')) dpOpen(v.slice(2)); else { const p = dpFromGroove(v); dpPut(p); dpOpen(p.id); copyFrom('drum', v); } return; }
+  if (settings.drums !== v) { if (!$('#dpVeil').hidden) dpClose(); pickDrums(v); } rhyRun(v !== 'file');
 };
 // keepSig: switched on again, the drums keep the time signature that was set for all three
 function pickDrums(v, keepSig) {
@@ -7938,7 +8027,7 @@ function frame() {
     if (song) $('#tNow').textContent = fmt(Math.max(0, t));
     drawOverview();
     updateWaitHint();
-    metroDraw(); metroMiniDraw(); countDraw();
+    metroDraw(); metroMiniDraw(); countDraw(); dockTick();
     recWatch();
     if (rec) $('#recBtn').title = 'Aufnahme läuft (zum Beenden klicken)';
     const r1 = performance.now(); drawCost = drawCost * 0.85 + (r1 - r0) * 0.15; lastDraw = r1;
