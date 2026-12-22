@@ -4437,16 +4437,17 @@ function roadGeo(h) {
 const keyCv = document.createElement('canvas'), keyCx = keyCv.getContext('2d');
 // the name of a note you play lights up on its key, in the colour of the note, and dies away after you let go
 const nameGlow = new Map();
-function keyGlow(m, a, col = PITCH_GLOW[m % 12]) {
+function keyGlow(m, a, col) {
+  const own = !col, edge = own ? oklch(isBlack(m) ? 0.46 : 0.6, 0.2, HUE[m % 12]) : 'rgba(70,75,90,1)'; if (own) col = oklch(isBlack(m) ? 0.76 : 0.8, 0.18, HUE[m % 12]);
   const k = KB.keys[m]; if (!k || a <= 0) return; const { top, h } = KB, c = v => col.replace(/[\d.]+\)$/, v + ')'), s = noteName(m), BH = h * 0.62;
   let fs = Math.min(k.black ? 20 : 30, k.w * (k.black ? 0.8 : 0.62), h * 0.24); cx.save(); cx.globalAlpha = a; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   const f = () => { cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }; f(); const w = cx.measureText(s).width; if (w > k.w * 0.86) { fs *= k.w * 0.86 / w; f(); }
-  const x = k.x + k.w / 2, y = k.black ? top + BH - 6 - fs * 0.7 : top + h - 8 - fs * 0.75;
-  // a light needs the dark around it: the end of the key goes dark behind the letters
+  const x = k.x + k.w / 2, y = k.black ? top + BH - 6 - fs * 0.7 : top + h - (m % 12 ? 8 : 18) - fs * 0.75;   // above the small C on its key
+  // a halo of the colour on the key itself, then the letters with a thin edge, a little darker and stronger than the note, that holds them on white too
   cx.save(); if (k.black) rr(k.x, top, k.w, BH - 1, 3); else rr(k.x + 0.5, top + BH, k.w - 1, h - BH - 1, Math.min(5, k.w * 0.2)); cx.clip();
-  const y0 = Math.max(y - fs * 1.7, k.black ? top : top + BH), g = cx.createLinearGradient(0, y0, 0, y - fs * 0.4); g.addColorStop(0, 'rgba(8,10,18,0)'); g.addColorStop(1, 'rgba(8,10,18,.88)'); cx.fillStyle = g; cx.fillRect(k.x, y0, k.w, top + h - y0);
-  const R = Math.max(k.w * 0.6, fs), l = cx.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, c(0.55)); l.addColorStop(1, c(0)); cx.fillStyle = l; cx.fillRect(k.x, y - R, k.w, 2 * R); cx.restore();
-  cx.fillStyle = c(1); cx.shadowColor = c(1); for (const b of [22, 9]) { cx.shadowBlur = b * DPR; cx.fillText(s, x, y); }
+  const R = Math.max(k.w * 0.62, fs * 0.95), l = cx.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, c(0.6)); l.addColorStop(0.5, c(0.28)); l.addColorStop(1, c(0)); cx.fillStyle = l; cx.fillRect(k.x, y - R, k.w, 2 * R); cx.restore();
+  cx.lineJoin = 'round'; cx.lineWidth = Math.max(1.4, fs * 0.09); cx.strokeStyle = edge; cx.shadowColor = c(1); for (const b of [20, 8]) { cx.shadowBlur = b * DPR; cx.strokeText(s, x, y); }
+  cx.shadowBlur = 0; cx.fillStyle = c(1); cx.fillText(s, x, y);
   cx.restore();
 }
 function drawKeyNames() {
