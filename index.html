@@ -1033,7 +1033,7 @@ table.scores tr.me td { color: var(--gold); }
 .bpm-box button:hover { background: var(--glass-2); }
 .bpm-box b { font: 500 13px var(--f-mono); min-width: 3ch; text-align: center; }
 .bpm-box small { font-size: 9.5px; color: var(--muted); margin-right: 4px; }
-.rhy-panel[data-mode]:not([data-mode=sound]) .m-snd2 { display: none; }
+.rhy-panel[data-mode=visual] .m-snd2 { display: none; }
 /* three switches: metronome, drums and bass. What is on glows; the arrow shows its choices */
 .rhy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .rhy-card { position: relative; min-width: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--glass); transition: border-color .2s, box-shadow .2s, background .2s; }
@@ -6981,6 +6981,8 @@ let rhyShown = '';
 function rhyShow(k) {
   rhyShown = k; document.querySelectorAll('.rhy-panel [data-rtab]').forEach(x => { x.hidden = x.dataset.rtab !== k; });
   document.querySelectorAll('#rhyCards [data-rmore]').forEach(x => x.setAttribute('aria-expanded', x.dataset.rmore === k));
+  // it never reaches below the window: a long list scrolls inside
+  const p = $('.rhy-panel'); p.style.maxHeight = Math.max(200, innerHeight - p.getBoundingClientRect().top - 10) + 'px';
 }
 function syncRhyCards() {
   if (!$('#rhyCards')) return; const plain = n => n.replace('&amp;', '&'), own = patOf(settings.drums), d = DRUMS.find(x => x[0] === settings.drums), b = bassOf(settings.bass);
@@ -7398,7 +7400,7 @@ if (!(document.documentElement.requestFullscreen || document.documentElement.web
 syncInst();
 function popToggle(ctl, btn, onOpen) { $(btn).onclick = () => { const c = $(ctl); const o = !c.classList.contains('open'); c.classList.toggle('open', o); $(btn).setAttribute('aria-expanded', o); if (o && onOpen) onOpen(); }; }
 popToggle('#guideCtl', '#guideBtn', () => { if (+$('#guide').value === 0) setGuide(guideIsPre() ? 50 : 60); });
-document.addEventListener('pointerdown', e => { document.querySelectorAll('.pop-ctl.open').forEach(c => { if (!c.contains(e.target)) { c.classList.remove('open'); c.querySelector('.pop-btn').setAttribute('aria-expanded', 'false'); } }); });
+document.addEventListener('pointerdown', e => { document.querySelectorAll('.pop-ctl.open').forEach(c => { if (!c.contains(e.target)) { c.classList.remove('open'); c.querySelector('.pop-btn').setAttribute('aria-expanded', 'false'); if (playing) requestAnimationFrame(headRows); } }); });
 $('#guide').oninput = e => setGuide(+e.target.value); syncGuide();
 function syncRoad() {
   $('#road').value = 100 - settings.road;
@@ -7866,7 +7868,9 @@ folderStartup();
 // the header can wrap into two rows on small screens; while a song plays it is hidden
 function headRows() {
   const hb = document.querySelector('header.bar'); if (!hb) return;
-  hb.classList.remove('hide2'); const kids = [...hb.children]; if (!playing) return;
+  hb.classList.remove('hide2'); const kids = [...hb.children];
+  // but never in free play, where instruments and rhythm are picked while it runs, and never under an open menu
+  if (!playing || settings.mode === 'free' || hb.querySelector('.pop-ctl.open')) return;
   const vis = kids.filter(k => k.offsetParent), bot0 = Math.min(...vis.map(k => k.offsetTop + k.offsetHeight));
   // on a small screen (the header wraps) the whole header steps aside while playing, so more of the music ahead fits
   if (vis.some(k => k.offsetTop >= bot0)) hb.classList.add('hide2');
