@@ -125,6 +125,7 @@ header.bar {
 /* Stage */
 #stage { position: relative; min-height: 0; overflow: hidden; touch-action: none; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#frost { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 #kitCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 8; pointer-events: none; }
 body.free.band-off .band { display: none; }
 #score { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
@@ -2856,9 +2857,18 @@ function kitIcon(type, x, y, u, lit, muted, dark, label) {
 // the kit has its own layer above the band of instruments, so the drums on the keys always stand in front
 const kitCv = document.createElement('canvas'), kitCx = kitCv.getContext('2d'); kitCv.id = 'kitCv'; kitCv.setAttribute('aria-hidden', 'true');
 let kitDirty = false;
+// the frosted part of the glass: a layer between the keys and the drawn pane that blurs whatever lies under it
+const frost = document.createElement('div'); frost.id = 'frost'; frost.hidden = true; frost.setAttribute('aria-hidden', 'true');
+const frostNow = { b: '', c: '' };
+function frostSet(px, corners) {
+  frost.hidden = !(px > 0.2); if (frost.hidden) return;
+  const b = `blur(${px.toFixed(1)}px)`, c = `polygon(${corners.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',')})`;
+  if (b !== frostNow.b) { frostNow.b = b; frost.style.setProperty('-webkit-backdrop-filter', b); frost.style.setProperty('backdrop-filter', b); }
+  if (c !== frostNow.c) { frostNow.c = c; frost.style.clipPath = c; }
+}
 function kitLayer(now) {
-  if (!kitCv.isConnected) $('#cv').after(kitCv);
-  const glass = glassOn();
+  if (!kitCv.isConnected) $('#cv').after(frost, kitCv);
+  const glass = glassOn(); if (!glass) frost.hidden = true;
   if (settings.sound !== 'drumkit' && !glass) { kitGeo = []; if (kitDirty) { kitCx.setTransform(1, 0, 0, 1, 0, 0); kitCx.clearRect(0, 0, kitCv.width, kitCv.height); kitDirty = false; } return; }
   const w = Math.round(W * DPR), h = Math.round(H * DPR); if (kitCv.width !== w || kitCv.height !== h) { kitCv.width = w; kitCv.height = h; }
   const keep = cx; cx = kitCx; cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
@@ -3068,9 +3078,9 @@ function drawGlass(now) {
   cx.fillStyle = g; cx.fill(); cx.save(); cx.clip();
   // light falling across the pane
   [[0.08, 0.1], [0.21, 0.03], [0.68, 0.16]].forEach(([p, w]) => { const x = W * p, bw = W * w, sl = (yb - ya) * 0.7; const lg = cx.createLinearGradient(x, 0, x + bw + sl, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.13)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = lg; cx.beginPath(); cx.moveTo(x + sl, ya); cx.lineTo(x + sl + bw, ya); cx.lineTo(x + bw, yb); cx.lineTo(x, yb); cx.closePath(); cx.fill(); });
-  // the freer the tone, the milkier the pane: with firm steps it is clear and shows every key, without them the keys and their borders blur away
-  const milk = 1 - snapOf(snapSlot()) / 100, mg = cx.createLinearGradient(0, ya, 0, yb); mg.addColorStop(0, `rgba(222,234,250,${0.72 * milk})`); mg.addColorStop(1, `rgba(206,220,242,${0.6 * milk})`);
-  cx.fillStyle = mg; cx.fillRect(0, ya, W, yb - ya); cx.globalAlpha = 1 - 0.75 * milk;
+  // the freer the tone, the more the pane blurs the keys below; with firm steps it is clear and shows every border
+  const free = 1 - snapOf(snapSlot()) / 100; frostSet(free * Math.min(16, k0.lw * 0.42), [[xl(ya), ya], [xr(ya), ya], [xr(yb), yb], [xl(yb), yb]]);
+  cx.globalAlpha = 1 - free;
   // a fine line for every semitone, stronger on C
   for (let m = KB.lo; m <= KB.hi; m++) { const c = m % 12 === 0; cx.strokeStyle = c ? 'rgba(20,50,100,.6)' : 'rgba(30,60,110,.26)'; cx.lineWidth = c ? 1.6 : 1; cx.beginPath(); cx.moveTo(glassX(m, ya), ya); cx.lineTo(glassX(m, yb), yb); cx.stroke();
     cx.strokeStyle = c ? 'rgba(225,240,255,.55)' : 'rgba(225,240,255,.22)'; cx.beginPath(); cx.moveTo(glassX(m, ya) + 1, ya); cx.lineTo(glassX(m, yb) + 1, yb); cx.stroke(); }
