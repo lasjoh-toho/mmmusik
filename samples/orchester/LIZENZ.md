@@ -8,3 +8,5 @@ Lizenz der Aufnahmen: Creative Commons Attribution 3.0 (CC BY 3.0), https://crea
 Für mmmusik gekürzt (höchstens 4 Sekunden), in Mono und mit 64 kbit/s neu kodiert. Lange Töne werden in der App per Schleife gehalten.
 
 Ergänzt: E-Bass (`bass-electric`) und E-Gitarre (`guitar-electric`) aus derselben Quelle und unter derselben Lizenz (CC BY 3.0), genauso gekürzt und kodiert.
+
+Ergänzt: Xylophon (`xylophone`) aus derselben Quelle und unter derselben Lizenz (CC BY 3.0), dazu auf 440 Hz gestimmt (die Aufnahmen lagen etwa 15 Cent zu hoch) und in der Lautstärke angeglichen.
