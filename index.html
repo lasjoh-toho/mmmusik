@@ -408,7 +408,9 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-row > span .rm { margin-left: auto; opacity: 0; border: 0; background: none; color: var(--muted); height: auto; padding: 0 4px; font-size: 11px; cursor: pointer; }
 .dp-row:hover > span .rm { opacity: 1; }
 .dp-row > span .rm:hover { color: #ff8a96; }
-.dp-row button.on { position: relative; background: rgba(240,200,121, calc(.22 + .78 * var(--a))); border-color: rgba(240,200,121,.5); }
+/* the louder, the more intense the colour, here and in the bass editor: --k is the loudness stretched over the range that is used, 0 to 1 */
+.dp-row button.on, .bn, .ps-row .ph { --k: clamp(0, (var(--a) - .2) * 1.35, 1); }
+.dp-row button.on { position: relative; background: color-mix(in oklab, #ffc24d calc(16% + 84% * var(--k)), #2b2e3a); border-color: rgba(240,200,121,.5); }
 .dp-row button.on.fx::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #1b2130; }
 .dp-row button.on.rep::before { content: ""; position: absolute; inset: 30% 18%; background: repeating-linear-gradient(90deg, rgba(27,33,48,.55) 0 2px, transparent 2px 5px); }
 .dp-row button.sel { outline: 2px solid #fff; outline-offset: 1px; }
@@ -452,12 +454,12 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .bp-row .bc:hover { background: rgba(255,255,255,.16); }
 .bp-row .bc.now { background: rgba(255,255,255,.2); }
 .bp-grid { gap: 2px; }
-.bn { grid-row: 1; z-index: 1; position: relative; height: 22px; min-width: 0; padding: 0 9px 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: var(--c); opacity: calc(.5 + .5 * var(--a)); color: #171c29; font: 700 10.5px/20px Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; cursor: grab; touch-action: none; }
+.bn { grid-row: 1; z-index: 1; position: relative; height: 22px; min-width: 0; padding: 0 9px 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; --t: color-mix(in oklab, var(--c) calc(18% + 82% * var(--k)), #262a37); background: var(--t); color: color-mix(in oklab, #171c29 clamp(0%, (var(--k) - .52) * 9999%, 100%), #e9e6df); font: 700 10.5px/20px Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; cursor: grab; touch-action: none; }
 .bn.sel { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; }
 .bn.fx::after { content: ""; position: absolute; top: 3px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: #1b2130; }
 .bn .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(23,28,41,.28); }
-.bn[data-art=ghost] { background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, #10141f) 3px 7px); color: #fff; text-shadow: 0 0 3px #000; }
-.bn[data-art=mute] { background: linear-gradient(180deg, var(--c) 72%, color-mix(in srgb, var(--c) 45%, #10141f) 72%); }
+.bn[data-art=ghost] { background: repeating-linear-gradient(135deg, var(--t) 0 3px, color-mix(in srgb, var(--t) 45%, #10141f) 3px 7px); color: #fff; text-shadow: 0 0 3px #000; }
+.bn[data-art=mute] { background: linear-gradient(180deg, var(--t) 72%, color-mix(in srgb, var(--t) 45%, #10141f) 72%); }
 .bp-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .bp-art button { padding: 5px 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font-size: 11.5px; cursor: pointer; }
 .bp-art button[aria-pressed=true] { background: var(--gold); color: #171c29; font-weight: 600; }
@@ -475,7 +477,7 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .ps-row i { grid-row: 1; height: 11px; border-radius: 3px; }
 .ps-row .pb { background: rgba(255,255,255,.035); }
 .ps-row .pb.bar { box-shadow: inset 2px 0 0 rgba(220,185,120,.45); }
-.ps-row .ph { --c: rgb(240,200,121); z-index: 1; background: var(--c); opacity: calc(.3 + .7 * var(--a)); }
+.ps-row .ph { --c: #ffc24d; z-index: 1; background: color-mix(in oklab, var(--c) calc(18% + 82% * var(--k)), #262a37); }
 /* the dot in a bar, while it is held */
 .dp-row button.on, .bn { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .dp-row button.on.hold, .bn.hold { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; z-index: 5; cursor: move; }
@@ -6285,7 +6287,7 @@ function bassRender() {
   el.innerHTML = h; bassNotes(p); withStrip('bass');
 }
 // the app's octave colours, muted: mixed with a warm grey so the grid stays calm
-const bassTint = m => `color-mix(in oklab, ${PITCH[m % 12]} 58%, #a09c98)`;
+const bassTint = m => `color-mix(in oklab, ${PITCH[m % 12]} 74%, #a09c98)`;
 function bassNotes(p) {
   const el = $('#bpGrid'); el.querySelectorAll('.bn').forEach(x => x.remove());
   p.notes.forEach(n => {
