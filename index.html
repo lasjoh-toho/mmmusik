@@ -1615,7 +1615,7 @@ header.bar.hide2 { display: none !important; }
         <optgroup label="Bläser (echte Aufnahmen)"><option value="brasssec">Blechbläser-Satz</option><option value="trumpet">Trompete</option><option value="trombone">Posaune</option><option value="horn">Waldhorn</option><option value="tuba">Tuba</option><option value="flute">Querflöte</option><option value="clarinet">Klarinette</option><option value="sax">Saxophon</option></optgroup>
         <optgroup label="Gitarre (echte Aufnahmen)"><option value="guitar">Konzertgitarre</option><option value="eguitar">E-Gitarre (clean)</option><option value="eguitardrive">E-Gitarre (verzerrt)</option><option value="slide">Slide-Gitarre</option></optgroup>
         <optgroup label="Bass"><option value="upright">Kontrabass gezupft (Upright)</option><option value="ebass">E-Bass (echte Aufnahmen)</option></optgroup>
-        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="xylophone">Xylophon (Holz)</option><option value="metallophone">Metallophon</option><option value="logdrum">Log Drum (elektronische Holztrommel)</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option></optgroup>
+        <optgroup label="Weitere"><option value="vibes">Vibraphon</option><option value="marimba">Marimba</option><option value="xylophone">Xylophon (Holz)</option><option value="metallophone">Metallophon</option><option value="logdrum">Log Drum (elektronische Holztrommel)</option><option value="woodagogo">Holz-Agogô</option><option value="woodshimmer">Holz mit Glockenschimmer</option><option value="harp">Harfe</option><option value="musicbox">Spieluhr</option><option value="saw">Singende Säge</option><option value="glassharp">Glasharfe</option></optgroup>
         <optgroup label="Gesang (echte Aufnahmen)"><option value="aah">Chor „Aah“</option><option value="ooh">Chor „Ooh“</option><option value="soprano">Sopran</option><option value="alto">Alt</option><option value="tenor">Tenor</option><option value="bassvoice">Bass</option></optgroup>
         <optgroup label="Aus aller Welt"><option value="kalimba">Kalimba (Daumenklavier)</option><option value="koto">Koto (Japan)</option><option value="sitar">Sitar (Indien)</option><option value="veena">Veena (Südindien)</option><option value="tabla">Tabla (Indien)</option><option value="nadaswaram">Nadaswaram (Südindien)</option><option value="slitdrum">Schlitztrommel (Holz)</option><option value="steelpan">Steeldrum (Karibik)</option><option value="gamelan">Gamelan-Glocken (Indonesien)</option><option value="panflute">Panflöte (Anden)</option></optgroup>
         <optgroup label="Schlagzeug"><option value="drumkit">Schlagzeug (und Percussion auf den Tasten)</option></optgroup>
@@ -1983,7 +1983,7 @@ const synth = {
   // hollow wood, for the keys and for the drum kit alike. A log drum: an electronic (FM) stroke, hollow and round;
   // a slit drum: a carved box whose tongue gives a soft tone with crooked overtones. Higher notes ring shorter. Returns the sources and the length
   wood(kind, f, v, t0, dest, dm = 1) {
-    const c = this.ctx, log = kind === 'logdrum', srcs = [], base = log ? 196 : 262, k = dm * Math.min(1.7, Math.max(0.35, Math.pow(base / f, 0.7)));
+    const c = this.ctx, W = WOOD[kind], log = kind === 'logdrum', srcs = [], base = W.f, k = dm * Math.min(1.7, Math.max(0.35, Math.pow(base / f, 0.7)));
     const mix = c.createGain(); mix.gain.value = 1; mix.connect(dest);
     const env = (a, tau) => { const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + 0.0012); g.gain.setTargetAtTime(0, t0 + 0.0012, tau); g.connect(mix); return g; };
     const osc = (fq, drop, dt) => { const o = c.createOscillator(); o.frequency.setValueAtTime(fq * (1 + drop), t0); o.frequency.setTargetAtTime(fq, t0, dt); srcs.push(o); return o; };
@@ -1991,11 +1991,13 @@ const synth = {
       const car = osc(f, 0.18, 0.012), mod = osc(f * 2, 0.18, 0.012), idx = c.createGain();
       idx.gain.setValueAtTime(f * 2 * 2.6, t0); idx.gain.setTargetAtTime(f * 2 * 0.3, t0, 0.03 * k); idx.gain.setTargetAtTime(0, t0 + 0.12 * k, 0.15 * k);
       mod.connect(idx).connect(car.frequency); car.connect(env(v, 0.2 * k)); osc(f * 3.5, 0.18, 0.012).connect(env(v * 0.35, 0.03 * k));
-    } else [[1, 1, 0.17], [1.5, 0.16, 0.11], [2.42, 0.3, 0.05], [4.1, 0.14, 0.018]].forEach(([r, a, tau]) => osc(f * r, r === 1 ? 0.03 : 0, 0.01).connect(env(v * a, tau * k)));
+    } else W.p.forEach(([r, a, tau, drop = 0, dt = 0.01, type = 'sine']) => { const o = osc(f * r, drop, dt); o.type = type; o.connect(env(v * a, tau * k)); });
+    // the ridges of a wooden agogo: a quick rattle at the start
+    if (W.rattle) { const o = osc(95, 0, 0.01), g = c.createGain(); g.gain.setValueAtTime(0.5, t0); g.gain.setTargetAtTime(0, t0, 0.02); o.connect(g).connect(mix.gain); }
     // the stick on the wood
-    const nz = c.createBufferSource(), bp = c.createBiquadFilter(); nz.buffer = this.noiseBuf(); bp.type = 'bandpass'; bp.frequency.value = Math.min(5000, f * (log ? 4.6 : 2.7)); bp.Q.value = 1;
-    nz.connect(bp).connect(env(v * (log ? 0.5 : 1.1), log ? 0.006 : 0.012)); srcs.push(nz);
-    const len = (log ? 0.2 : 0.17) * k * 7; srcs.forEach(o => { o.start(t0); o.stop(t0 + len + 0.05); });
+    const nz = c.createBufferSource(), bp = c.createBiquadFilter(); nz.buffer = this.noiseBuf(); bp.type = 'bandpass'; bp.frequency.value = Math.min(5000, f * W.n[0]); bp.Q.value = W.n[3] || 1;
+    nz.connect(bp).connect(env(v * W.n[1], W.n[2])); srcs.push(nz);
+    const len = Math.max(...W.p.map(x => x[2])) * k * 7; srcs.forEach(o => { o.start(t0); o.stop(t0 + len + 0.05); });
     return { srcs, len };
   },
   // drum kit, General MIDI note numbers, synthesised
@@ -2058,8 +2060,8 @@ const synth = {
       else if (note === 108) { ring(294, [[1, 0.2, 0.5], [2, 0.5, 0.7], [3, 0.12, 0.35], [4, 0.05, 0.2]]); noise('bandpass', 2200, 1, v * 0.16, 0.015); }
       else { ring(294, [[1, 0.7, 0.85], [2, 0.1, 0.4], [3, 0.05, 0.2]]); noise('lowpass', 1200, 0.8, v * 0.2, 0.02); }
     }
-    // log drum and slit drum, high and low
-    else if (note >= 110 && note <= 113) { const log = note < 112; this.wood(log ? 'logdrum' : 'slitdrum', [294, 196, 392, 262][note - 110] * pr, v * (log ? 0.55 : 0.6), t0, dest, dm); }
+    // hollow wood, each high and low
+    else if (WOOD_HITS[note & ~1]) { const kind = WOOD_HITS[note & ~1], h = WOOD[kind].hit; this.wood(kind, h[note & 1] * pr, v * h[2], t0, dest, dm); }
     else if (note === 76 || note === 77) tone('sine', 1400, 1350, v * 0.25, 0.06, 0.01);
     else if (note === 100) {
       // gong (tam-tam): a deep strike, then the shimmer blooms up a moment later and rolls on for seconds;
@@ -2249,9 +2251,9 @@ const synth = {
       if (!box) { const p3 = osc('sine', fq * 2.01), g3 = gain(0.08); p3.connect(g3).connect(out); }
       decay = box ? Math.max(0.6, 2.2 - (m - 60) * 0.03) : Math.max(0.8, 2.8 - (m - 48) * 0.03); release = 0.2;
       out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(v * 1.2, now + 0.002); out.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-    } else if (sound === 'logdrum' || sound === 'slitdrum') {
+    } else if (WOOD[sound]) {
       decay = this.wood(sound, f, 1, now, out).len; release = 0.12;
-      out.gain.setValueAtTime(v * 1.15, now);
+      out.gain.setValueAtTime(v * (WOOD[sound].g || 1), now);
     } else if (sound === 'steelpan') {
       // steel drum: strong octave and twelfth, a short metallic attack
       [[1, 1], [2, 0.55], [3, 0.22], [4.02, 0.12]].forEach(([r, a], i) => { const g = gain(0); g.gain.setValueAtTime(a, now); g.gain.exponentialRampToValueAtTime(a * (i ? 0.08 : 0.3), now + (i ? 0.5 : 1.5)); osc('sine', f * r).connect(g).connect(out); });
@@ -2659,10 +2661,24 @@ const GROOVES = {
 };
 // the built-in grooves in 3/4, all others are in 4/4
 const GROOVE3 = new Set(['waltz', 'dadra']);
+// hollow wood (see synth.wood). f: the pitch it is made for; p: partials [ratio, loudness, fading time, starts higher by, falls within, wave];
+// n: the stick [pitch ratio, loudness, fading time, how narrow]; g: evens out the loudness on the keys; hit: [high, low, loudness] in the drum kit
+const WOOD = {
+  logdrum: { f: 196, p: [[1, 1, 0.2]], n: [4.6, 0.5, 0.006], g: 1.15, hit: [294, 196, 0.55] },
+  slitdrum: { f: 262, p: [[1, 1, 0.17, 0.03], [1.5, 0.16, 0.11], [2.42, 0.3, 0.05], [4.1, 0.14, 0.018]], n: [2.7, 1.1, 0.012], g: 1.15, hit: [392, 262, 0.6] },
+  woodagogo: { f: 700, p: [[1, 1, 0.06, 0.04, 0.005], [1.52, 0.5, 0.045], [2.83, 0.25, 0.02]], n: [3.3, 0.9, 0.006], rattle: 1, g: 1.15, hit: [930, 700, 0.48] },
+  woodshimmer: { f: 480, p: [[1, 1, 0.075, 0.1, 0.006], [2.6, 0.35, 0.025], [4.3, 0.15, 0.01], [1.48, 0.16, 0.2], [2.96, 0.07, 0.16], [4.44, 0.035, 0.1]], n: [2.2, 1.7, 0.008, 2], g: 1.15, hit: [640, 480, 0.6] },
+  woodbell: { f: 540, p: [[1, 0.8, 0.07, 0.12, 0.006], [1, 0.62, 0.085], [3, 0.11, 0.07], [5, 0.03, 0.06], [1.481, 0.35, 0.055], [4.444, 0.04, 0.045], [2.76, 0.35, 0.018]], n: [2.8, 1.1, 0.007], hit: [720, 540, 0.62] },
+  temple: { f: 390, p: [[1, 1, 0.05, 0.06], [2, 0.12, 0.03], [3.2, 0.22, 0.014]], n: [1.6, 2.8, 0.014, 3], hit: [520, 390, 0.7] },
+  eblock: { f: 880, p: [[1, 1.3, 0.032, 0.25, 0.004], [1.79, 0.45, 0.018], [3, 0.08, 0.012], [5, 0.04, 0.008]], n: [3.4, 0.25, 0.002], hit: [1175, 880, 0.5] },
+  etom: { f: 300, p: [[1, 1, 0.12, 0.9, 0.035, 'triangle'], [3.6, 0.3, 0.02]], n: [6, 0.6, 0.006], hit: [400, 300, 0.6] }
+};
+// their own drum numbers, always a high one and a low one
+const WOOD_HITS = { 110: 'logdrum', 112: 'slitdrum', 116: 'woodshimmer', 118: 'woodagogo', 120: 'woodbell', 122: 'temple', 124: 'eblock', 126: 'etom' };
 /* own drum patterns: a grid of sixteenths per beat, made in the pattern editor */
 const DP_ROWS = [[49, 'Crash'], [51, 'Ride'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [48, 'Tom hoch'], [45, 'Tom tief'], [38, 'Snare'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [70, 'Shaker'], [56, 'Kuhglocke']];
 // every sound the drum kit can make, for extra rows in the pattern editor
-const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Klanghölzer hoch (Claves)'], [103, 'Klanghölzer tief'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [114, 'Gong 2 (warm)'], [115, 'Pauke sehr tief'], [101, 'Pauke tief'], [102, 'Pauke hoch'], [104, 'Tabla Ge (Bass)'], [105, 'Tabla Ke (Bass, gedämpft)'], [106, 'Tabla Na'], [107, 'Tabla Te (gedämpft)'], [108, 'Tabla Tin'], [109, 'Tabla Tun'], [110, 'Log Drum hoch'], [111, 'Log Drum tief'], [112, 'Schlitztrommel hoch'], [113, 'Schlitztrommel tief']];
+const DRUM_SOUNDS = [[49, 'Crash'], [57, 'Crash 2'], [55, 'Splash'], [52, 'China'], [51, 'Ride'], [53, 'Ride-Glocke'], [46, 'Hi-Hat offen'], [42, 'Hi-Hat'], [44, 'Hi-Hat Pedal'], [50, 'Tom 1'], [48, 'Tom hoch'], [47, 'Tom mittel'], [45, 'Tom tief'], [43, 'Standtom'], [41, 'Standtom tief'], [38, 'Snare'], [40, 'Snare 2'], [37, 'Rimshot'], [39, 'Klatschen'], [36, 'Bass'], [35, 'Bass 2'], [54, 'Tamburin'], [56, 'Kuhglocke'], [60, 'Bongo hoch'], [61, 'Bongo tief'], [62, 'Conga gedämpft'], [63, 'Conga hoch'], [64, 'Conga tief'], [65, 'Timbale hoch'], [66, 'Timbale tief'], [67, 'Agogo hoch'], [68, 'Agogo tief'], [69, 'Cabasa'], [70, 'Shaker'], [82, 'Shaker 2'], [75, 'Klanghölzer hoch (Claves)'], [103, 'Klanghölzer tief'], [76, 'Holzblock hoch'], [77, 'Holzblock tief'], [100, 'Gong'], [114, 'Gong 2 (warm)'], [115, 'Pauke sehr tief'], [101, 'Pauke tief'], [102, 'Pauke hoch'], [104, 'Tabla Ge (Bass)'], [105, 'Tabla Ke (Bass, gedämpft)'], [106, 'Tabla Na'], [107, 'Tabla Te (gedämpft)'], [108, 'Tabla Tin'], [109, 'Tabla Tun'], [110, 'Log Drum hoch'], [111, 'Log Drum tief'], [112, 'Schlitztrommel hoch'], [113, 'Schlitztrommel tief'], [116, 'Holz mit Glockenschimmer hoch'], [117, 'Holz mit Glockenschimmer tief'], [118, 'Holz-Agogô hoch'], [119, 'Holz-Agogô tief'], [120, 'Kuhglocke mit Holz hoch'], [121, 'Kuhglocke mit Holz tief'], [122, 'Tempelblock hoch'], [123, 'Tempelblock tief'], [124, 'Elektronischer Holzblock hoch'], [125, 'Elektronischer Holzblock tief'], [126, 'Elektro-Tom hoch'], [127, 'Elektro-Tom tief']];
 // the drum kit on the keys, organised like a real kit seen from the stool: bass drum and snare on the left,
 // hi-hats and cymbals on the black keys above them, the toms from the big floor tom to the small high tom left to right,
 // then hand percussion from C4 on: congas, bongos, timbales, agogo, wood, shakers, each from low to high; gong, timpani and tabla at the end.
@@ -2677,8 +2693,9 @@ const KIT = {
   70: [76, 'block', 0.9], 71: [75, 'claves', 1], 72: [70, 'shaker', 1], 73: [69, 'cabasa', 1], 74: [82, 'shaker', 0.85], 75: [100, 'gong', 1.25], 76: [115, 'timpani', 1.12], 78: [114, 'gong2', 1.25], 77: [101, 'timpani', 1.12], 79: [102, 'timpani', 1.02],
   // the tabla: the big bayan on the left, the small dayan on the right, the damped strokes behind them on the black keys; then the low pair of claves
   80: [105, 'bayan', 1, 1, 'Ke'], 81: [104, 'bayan', 1.12, 0, 'Ge'], 82: [107, 'dayan', 1, 1, 'Te'], 83: [106, 'dayan', 1.12, 0, 'Na'], 84: [108, 'dayan', 1.12, 0, 'Tin'], 85: [109, 'dayan', 1, 0, 'Tun'], 86: [103, 'claves', 1.12],
-  // hollow wood: log drum and slit drum, each with the low one in front and the high one behind it
-  87: [110, 'logdrum', 1], 88: [111, 'logdrum', 1.12], 89: [113, 'slitdrum', 1.12], 90: [112, 'slitdrum', 1]
+  // hollow wood, left of the bass drum: the low one in front on the white key, the high one behind it on the black key
+  21: [111, 'logdrum', 1.12], 22: [110, 'logdrum', 1], 23: [125, 'eblock', 1.1], 24: [113, 'slitdrum', 1.12], 25: [112, 'slitdrum', 1], 26: [117, 'woodshimmer', 1.12], 27: [116, 'woodshimmer', 1],
+  28: [124, 'eblock', 0.95], 29: [121, 'woodbell', 1.12], 30: [120, 'woodbell', 1], 31: [119, 'woodagogo', 1.12], 32: [118, 'woodagogo', 1], 33: [123, 'temple', 1.12], 34: [122, 'temple', 1], 35: [127, 'etom', 1.12]
 };
 // recorded drum machines (public domain, see samples/drums/LIZENZ.md); GM note -> sample name, "*r" plays it faster or slower
 const DRUMKITS = {
@@ -2692,7 +2709,7 @@ Object.values(DRUMKITS).forEach(k => { if (!k.map) return; const m = {}; k.map.s
 const kitName = () => (DRUMKITS[settings.drumKit] || DRUMKITS.synth).name;
 const KIT_COL = { kick: '#e08a5f', floor: '#e08a5f', tom: '#e89a63', snare: '#e7cf8f', rim: '#e7cf8f', clap: '#f0b3a3', hhc: '#e6c46a', hhp: '#e6c46a', hho: '#e6c46a',
   crash: '#e9c25e', ride: '#d8b25a', bell: '#d8b25a', splash: '#f0d27a', china: '#d9a64e', tamb: '#c9b2e8', cowbell: '#a9bcd6', conga: '#c98f5e', bongo: '#d39d68',
-  timbale: '#b9c6d8', gong: '#c9954a', gong2: '#a06a3c', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8', bayan: '#b4bcc9', dayan: '#b8764a', logdrum: '#c08a52', slitdrum: '#b5713f' };
+  timbale: '#b9c6d8', gong: '#c9954a', gong2: '#a06a3c', timpani: '#c98a4e', agogo: '#a9bcd6', block: '#c4935e', claves: '#c4935e', shaker: '#8fcca6', cabasa: '#9fd0b8', bayan: '#b4bcc9', dayan: '#b8764a', logdrum: '#c08a52', slitdrum: '#b5713f', woodagogo: '#cf9655', woodshimmer: '#c98d4f', woodbell: '#b9793f', temple: '#b8452f', eblock: '#c98d4f', etom: '#d9d4c7' };
 // a hit lights the colour up towards white
 const kitLight = (hex, k) => { const n = parseInt(hex.slice(1), 16), ch = sh => { const v = (n >> sh) & 255; return Math.round(v + (255 - v) * k); }; return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 // a small picture of each instrument, standing on y with its middle at x; u is the unit size
@@ -2765,6 +2782,30 @@ function kitIcon(type, x, y, u, lit, muted, dark, label) {
       cx.beginPath(); cx.moveTo(-w / 2, yc - h / 2); cx.lineTo(w / 2 - e, yc - h / 2); cx.ellipse(w / 2 - e, yc, e, h / 2, 0, -Math.PI / 2, Math.PI / 2); cx.lineTo(-w / 2, yc + h / 2); cx.ellipse(-w / 2, yc, e, h / 2, 0, Math.PI / 2, Math.PI * 1.5); cx.closePath(); cx.fill(); cx.stroke();
       cx.save(); cx.shadowBlur = 0; ell(w / 2 - e, yc, e, h / 2); cx.fillStyle = '#ecc793'; cx.fill(); cx.stroke(); ell(w / 2 - e, yc, e * 0.55, h * 0.3); cx.fillStyle = '#3a2413'; cx.fill();
       cx.beginPath(); cx.moveTo(-w * 0.42, yc - h * 0.2); cx.lineTo(w * 0.2, yc - h * 0.2); cx.lineWidth = u * 0.13; cx.strokeStyle = '#3a2413'; cx.stroke(); cx.restore(); break; }
+    case 'woodagogo': {                         // two ridged wooden tubes, a long and a short one, on one handle
+      cx.save(); cx.shadowBlur = 0; cx.lineWidth = u * 0.2; cx.strokeStyle = '#7c4a22'; cx.beginPath(); cx.moveTo(0, -u * 0.95); cx.lineTo(0, 0); cx.stroke(); cx.restore();
+      [[-0.95, -1.3, 0.85, 0.62], [0.1, -1.24, 0.72, 0.5]].forEach(([a, b, w, h]) => {
+        cx.beginPath(); cx.rect(a * u, b * u, w * u, h * u); cx.fill(); cx.stroke();
+        cx.save(); cx.shadowBlur = 0; cx.beginPath(); for (let i = 1; i < 5; i++) { cx.moveTo((a + w * i / 5) * u, (b + 0.08) * u); cx.lineTo((a + w * i / 5) * u, (b + h - 0.08) * u); } cx.strokeStyle = '#4a2a12'; cx.stroke(); cx.restore();
+      }); break; }
+    case 'woodshimmer': {                       // a slotted block of wood with a little golden bell in front
+      cx.beginPath(); cx.rect(-u * 0.9, -u * 1.05, u * 1.45, u * 0.9); cx.fill(); cx.stroke();
+      cx.save(); cx.shadowBlur = 0; cx.beginPath(); cx.moveTo(-u * 0.68, -u * 0.76); cx.lineTo(u * 0.3, -u * 0.76); cx.lineWidth = u * 0.13; cx.strokeStyle = '#3a2413'; cx.stroke(); cx.restore();
+      cx.beginPath(); cx.moveTo(u * 0.38, -u * 0.72); cx.lineTo(u * 0.72, -u * 0.72); cx.lineTo(u * 0.92, 0); cx.lineTo(u * 0.18, 0); cx.closePath(); cx.fillStyle = lit ? '#fff3cf' : '#e9c860'; cx.fill(); cx.stroke(); break; }
+    case 'woodbell': {                          // the shape of a cowbell, made of wood, with a rim of metal
+      const at = q => u * (0.35 + 0.27 * q);
+      cx.beginPath(); cx.moveTo(-u * 0.15, -u * 1.6); cx.lineTo(-u * 0.15, -u * 1.85); cx.lineTo(u * 0.15, -u * 1.85); cx.lineTo(u * 0.15, -u * 1.6); cx.stroke();
+      cx.beginPath(); cx.moveTo(-at(0), -u * 1.6); cx.lineTo(at(0), -u * 1.6); cx.lineTo(at(1), -u * 0.1); cx.lineTo(-at(1), -u * 0.1); cx.closePath(); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.moveTo(-at(0.8), -u * 0.4); cx.lineTo(at(0.8), -u * 0.4); cx.lineTo(at(1), -u * 0.1); cx.lineTo(-at(1), -u * 0.1); cx.closePath(); cx.fillStyle = '#b9c6d8'; cx.fill(); cx.stroke(); break; }
+    case 'temple': {                            // a round lacquered block with a wide mouth
+      const r = u * 0.75; ell(0, -r, r, r); cx.fill(); cx.stroke();
+      cx.save(); cx.shadowBlur = 0; cx.beginPath(); cx.moveTo(-r * 0.86, -r * 0.95); cx.quadraticCurveTo(0, -r * 0.35, r * 0.86, -r * 0.95); cx.lineWidth = u * 0.2; cx.strokeStyle = '#2c0f0a'; cx.stroke(); cx.restore(); break; }
+    case 'eblock': {                            // a black drum pad with a wooden field and two knobs
+      cx.save(); cx.fillStyle = '#2f313b'; cx.beginPath(); cx.rect(-u * 0.9, -u * 1.15, u * 1.8, u * 1.1); cx.fill(); cx.stroke(); cx.restore();
+      cx.save(); cx.shadowBlur = 0; cx.beginPath(); cx.rect(-u * 0.72, -u * 0.98, u * 0.95, u * 0.76); cx.fill(); cx.fillStyle = '#e9c860'; ell(u * 0.56, -u * 0.8, u * 0.14, u * 0.14); cx.fill(); cx.fillStyle = '#b9c6d8'; ell(u * 0.56, -u * 0.4, u * 0.14, u * 0.14); cx.fill(); cx.restore(); break; }
+    case 'etom': {                              // the six-sided pad of an electronic drum kit
+      const hex = q => { cx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cx.lineTo(Math.cos(a) * u * q, -u * 0.8 + Math.sin(a) * u * q * 0.9); } cx.closePath(); };
+      cx.save(); cx.fillStyle = '#2f313b'; hex(0.95); cx.fill(); cx.stroke(); cx.restore(); cx.save(); cx.shadowBlur = 0; hex(0.7); cx.fill(); cx.restore(); break; }
     case 'slitdrum': {                          // a wooden box with tongues cut into its lid
       const w = u * 1.5, h = u * 0.75, d = u * 0.42;
       cx.beginPath(); cx.rect(-w / 2, -h, w, h); cx.fill(); cx.stroke();
@@ -4838,7 +4879,7 @@ function drawScore(y0, y1) {
 function fitRange() {
   if (!song) return;
   const ns = song.all.filter(n => rn(n) !== 'M'), kit = settings.sound === 'drumkit'; if (!ns.length && !kit) return;
-  let lo = Math.min(...ns.map(n => n.midi), kit ? 36 : 999), hi = Math.max(...ns.map(n => n.midi), kit ? 89 : 0);
+  let lo = Math.min(...ns.map(n => n.midi), kit ? 21 : 999), hi = Math.max(...ns.map(n => n.midi), kit ? 84 : 0);
   lo = Math.max(21, lo - 2); hi = Math.min(108, hi + 2);
   let a = WHITES.findIndex(m => m >= lo), b = WHITES.length - 1 - [...WHITES].reverse().findIndex(m => m <= hi);
   // at least two octaves, start on C or F where it fits
@@ -6542,7 +6583,7 @@ function printScore() {
   setTimeout(() => window.print(), 50);
 }
 $('#pdfBtn').onclick = printScore;
-$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (settings.sound === 'drumkit' && song && song.jam) { const p = KEY3D ? 2 : 0; setRange(WHITES.indexOf(36) - p, WHITES.indexOf(innerWidth <= 640 ? 52 : 91) + p); } else if (autoRange) fitRange(); };
+$('#soundSel').value = settings.sound; $('#soundSel').onchange = e => { settings.sound = e.target.value; saveSettings(); if (song && !song.blank) { const m = store.get('songSound', {}); m[songKey] = settings.sound; store.set('songSound', m); } if (settings.sound === 'concert') synth.loadPiano(); if (ORCH[settings.sound]) ORCH[settings.sound].layers.forEach(L => synth.loadOrch(L.dir)); soundNote(); syncInst(); if (settings.sound === 'drumkit' && song && song.jam) { const p = KEY3D ? 2 : 0; if (innerWidth <= 640) setRange(WHITES.indexOf(36) - p, WHITES.indexOf(52) + p); else setRange(0, WHITES.indexOf(86) + p); } else if (autoRange) fitRange(); };
 $('#drumSel').value = settings.drums; $('#drumSel').onchange = e => { settings.drums = e.target.value; saveSettings(); if (typeof syncInst === 'function') syncInst(); };
 soundNote();
 $('#colorSel').value = settings.color; $('#colorSel').onchange = e => { settings.color = e.target.value; saveSettings(); };
@@ -6619,6 +6660,8 @@ const INSTS = [
   ['tabla', 'Tabla', IC('<path d="M5 13c0-1.7 3-3 6.5-3s6.5 1.3 6.5 3c0 7-2 12-6.5 12S5 20 5 13z"/><ellipse cx="11.5" cy="13" rx="6.5" ry="2.6"/><ellipse cx="11.5" cy="13" rx="2.4" ry="1" fill="currentColor"/><path d="M20 9h7l-1 15c-.2 1.6-1.6 2.5-2.5 2.5s-2.3-.9-2.5-2.5z"/><ellipse cx="23.5" cy="9" rx="3.5" ry="1.4"/><circle cx="23.5" cy="9" r=".7" fill="currentColor"/><path d="M8 21l7-6M15 21l-7-6" opacity=".45"/>')],
   ['nadaswaram', 'Nadaswaram', IC('<path d="M14.5 2h3"/><path d="M15 2.5v2.5h2V2.5"/><path d="M14.6 5h2.8l1.3 17h-5.4z"/><path d="M13.3 22c-3 1-5 3.2-5 6.5h15.4c0-3.3-2-5.5-5-6.5z"/><circle cx="16" cy="9" r=".8" fill="currentColor"/><circle cx="16" cy="12" r=".8" fill="currentColor"/><circle cx="16" cy="15" r=".8" fill="currentColor"/><circle cx="16" cy="18" r=".8" fill="currentColor"/>')],
   ['logdrum', 'Log&nbsp;Drum', IC('<path d="M6 9h19M6 23h19"/><path d="M6 9c-2 0-3.500 3-3.500 7S4 23 6 23"/><ellipse cx="25" cy="16" rx="4" ry="7"/><ellipse cx="25" cy="16" rx="1.800" ry="3.600" fill="currentColor"/><path d="M7 13.500h11" stroke-width="2.200"/>')],
+  ['woodagogo', 'Holz&#8209;Agogô', IC('<rect x="2" y="8" width="14" height="10" rx="2"/><rect x="18" y="9" width="12" height="8" rx="2"/><path d="M5.500 8v10M9 8v10M12.500 8v10M21 9v8M24 9v8M27 9v8"/><path d="M17 13v15" stroke-width="2.200"/>')],
+  ['woodshimmer', 'Glocken&shy;holz', IC('<path d="M20 25H3V9h22v5"/><path d="M7 14h10" stroke-width="2.200"/><path d="M22 17h4l3 9h-10z"/><path d="M27 5l1-2M30 8l1.500-1"/>')],
   ['slitdrum', 'Schlitz&shy;trommel', IC('<path d="M3 13h26v13H3zM3 13l5-7h16l5 7"/><path d="M9.500 9.500h13M13.500 7.500v4M18.500 7.500v4"/>')],
   ['steelpan', 'Steeldrum', IC('<ellipse cx="16" cy="10" rx="12" ry="4"/><path d="M4 10v12c0 2.2 5.4 4 12 4s12-1.8 12-4V10"/><circle cx="12" cy="10" r="1.5"/><circle cx="19" cy="9.5" r="1.8"/>')],
   ['gamelan', 'Gamelan', IC('<path d="M3 24h26M6 24v4M26 24v4"/><path d="M3 16h26"/><circle cx="9" cy="13" r="3"/><circle cx="16" cy="13" r="3"/><circle cx="23" cy="13" r="3"/><path d="M9 10V9M16 10V9M23 10V9"/>')],
