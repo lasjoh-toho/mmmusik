@@ -397,7 +397,6 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-bpm { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .dp-bpm input { width: 64px; background: var(--glass); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); padding: 5px 6px; font: inherit; }
 .dp-grid { display: grid; align-content: start; gap: 3px; overflow: auto; padding-bottom: 4px; flex: 1; min-height: 120px; }
-.dp-card > .note { margin: 0; }
 .dp-row { display: grid; grid-template-columns: 120px repeat(var(--steps), minmax(20px, 1fr)); gap: 3px; align-items: center; }
 .dp-row > span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .dp-row > span:hover { color: var(--fg); }
@@ -424,14 +423,32 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-clip { font-size: 12px; color: var(--gold); background: rgba(220,185,120,.1); border: 1px solid rgba(220,185,120,.35); border-radius: 999px; padding: 4px 10px; }
 .dp-clip button { margin-left: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .dp-add select { background: var(--glass); border: 1px dashed rgba(220,185,120,.45); color: var(--gold); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 12.5px; }
-.dp-fx { position: absolute; z-index: 3; width: 320px; max-height: calc(100% - 16px); overflow-y: auto; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(22,27,40,.98); border: 1px solid rgba(220,185,120,.45); box-shadow: 0 24px 60px rgba(0,0,0,.55); transform-origin: var(--ox, 50%) var(--oy, 50%); animation: fxIn .22s cubic-bezier(.2,.9,.3,1.2); }
+.dp-fx { position: absolute; z-index: 10; width: 320px; max-height: calc(100% - 16px); overflow-y: auto; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(22,27,40,.98); border: 1px solid rgba(220,185,120,.45); box-shadow: 0 24px 60px rgba(0,0,0,.55); transform-origin: var(--ox, 50%) var(--oy, 50%); animation: fxIn .22s cubic-bezier(.2,.9,.3,1.2); }
 .dp-fx[hidden] { display: none; }
 @keyframes fxIn { from { transform: scale(.08); opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .dp-fx { animation: none; } }
 .dp-fx-head { display: flex; align-items: center; justify-content: space-between; }
 .dp-fx-head b { font-family: var(--f-display); font-size: 14px; }
-.dp-fx label { display: grid; grid-template-columns: 74px 1fr 52px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.dp-fx output { font-family: var(--f-mono); font-size: 11px; color: var(--fg); text-align: right; }
+.dp-fx { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dp-fx > :not(label) { grid-column: 1 / -1; }
+.dp-fx output { font-family: var(--f-mono); font-size: 10.5px; color: var(--fg); text-align: center; white-space: nowrap; }
+/* the controls of the pattern editors: a knob that opens as a vertical slider while it is touched */
+.dp-card label.rk { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; font-size: 11.5px; color: var(--muted); }
+.dp-card label.rk b, .dp-card label.rk output { width: auto; min-height: 14px; font: 500 10.5px/14px var(--f-mono); color: var(--fg); text-align: center; white-space: nowrap; }
+.rk-k { position: relative; width: 38px; height: 38px; border-radius: 50%; cursor: ns-resize; touch-action: none; -webkit-user-select: none; user-select: none; }
+.rk-k svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.rk-k .bg { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 3; stroke-linecap: round; }
+.rk-k .val { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+.rk-k .cap { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.14); }
+.rk-k .ptr { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
+.rk-k input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.rk-k:hover .cap, .rk-k.open .cap { stroke: var(--gold); }
+.rk-k:has(input:focus-visible) { box-shadow: 0 0 0 2px rgba(220,185,120,.6); }
+.rk-pop { position: fixed; z-index: 95; width: 78px; height: 214px; margin-left: -39px; border-radius: 18px; background: rgb(28,34,50); border: 1px solid rgba(220,185,120,.6); box-shadow: 0 18px 44px rgba(0,0,0,.6); touch-action: none; cursor: ns-resize; -webkit-user-select: none; user-select: none; }
+.rk-pop > b { position: absolute; left: 0; right: 0; top: 7px; text-align: center; font: 600 11px/14px var(--f-mono); color: var(--fg); white-space: nowrap; pointer-events: none; }
+.rk-pop .tr { position: absolute; left: 50%; top: 38px; width: 6px; height: 160px; margin-left: -3px; border-radius: 3px; background: rgba(255,255,255,.12); pointer-events: none; }
+.rk-pop .fl { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--gold); }
+.rk-pop .th { position: absolute; left: 50%; width: 26px; height: 16px; margin: -8px 0 0 -13px; border-radius: 8px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 .dp-fx-rep { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
 .dp-fx-acts { display: flex; gap: 6px; justify-content: flex-end; }
 .dp-row button.now { outline: 2px solid rgba(255,255,255,.55); outline-offset: -2px; }
@@ -467,7 +484,6 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-cfg select option { background: #1b2131; color: var(--fg); }
 .dp-fx .seg button { padding: 5px 9px; font-size: 12px; }
 #bpFx { gap: 8px; }
-@media (max-width: 560px) { #bpVeil .dp-card > .note { display: none; } }
 /* the other pattern below, on the same columns */
 .pe-strip { position: sticky; bottom: 0; z-index: 4; display: grid; gap: 2px; width: max-content; min-width: 100%; margin-top: 8px; padding: 6px 0 4px; background: rgb(16,20,31); border-top: 1px solid rgba(220,185,120,.35); }
 .dp-grid .ps-head { display: block; }
@@ -478,6 +494,9 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .ps-row .pb { background: rgba(255,255,255,.035); }
 .ps-row .pb.bar { box-shadow: inset 2px 0 0 rgba(220,185,120,.45); }
 .ps-row .ph { --c: #ffc24d; z-index: 1; background: color-mix(in oklab, var(--c) calc(18% + 82% * var(--k)), #262a37); }
+/* a sound that comes earlier or later sits further left or right in the grid: --off is in sixteenths, --len the length of the bar */
+.dp-row button.on, .bn { transform: translateX(calc(var(--off, 0) * 100% / var(--len, 1))); }
+.dp-row button.on { z-index: 1; }
 /* the dot in a bar, while it is held */
 .dp-row button.on, .bn { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .dp-row button.on.hold, .bn.hold { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; z-index: 5; cursor: move; }
@@ -1200,14 +1219,13 @@ header.bar.hide2 { display: none !important; }
         <div class="dp-cfg">
           <span class="seg" id="dpSig"><button data-dp-beats="3">3/4</button><button data-dp-beats="4">4/4</button></span>
           <span class="seg" id="dpLen"><button data-dp-bars="1">1 Takt</button><button data-dp-bars="2">2 Takte</button></span>
-          <label class="dp-bpm">Tempo <input type="number" id="dpBpm" min="40" max="220" value="100"></label>
+          <label class="dp-swing">Tempo <input type="range" id="dpBpm" min="40" max="220" step="1" value="100"><b id="dpBpmV"></b></label>
           <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="dpSwing" min="0" max="100" step="1" value="0"><b id="dpSwingV">0 %</b></label>
           <label class="dp-bpm" title="Zeigt eine Basslinie darunter und spielt sie beim Probehören mit">Bass dazu <select id="dpWith"></select></label>
           <button class="btn primary" id="dpPlay">▶ Probehören</button>
         </div>
         <div class="dp-grid" id="dpGrid"></div>
         <div class="dp-add"><select id="dpAdd" aria-label="Weiteren Sound als Spur hinzufügen"></select><span class="dp-clip" id="dpClip" hidden></span></div>
-        <p class="note">Klick auf ein leeres Feld setzt einen Schlag. Lange auf einen Schlag drücken zeigt einen Punkt: hoch und runter ziehen macht lauter und leiser, seitlich früher und später. Klick auf einen Schlag öffnet ihn groß im Effekt-Editor: Lautstärke, Timing, Tonhöhe, Ausklang, Equalizer, Echo, Rauschen und Wirbel; ein Punkt im Feld zeigt, dass es Effekte hat. „Kopieren“ merkt sich einen Schlag mit allen Effekten, Shift+Klick auf ein Feld setzt ihn dort ein. Klick auf den Namen einer Spur spielt den Klang, ✕ entfernt die Spur. Alles wird sofort gespeichert und läuft als Schlagzeug mit jedem Lied mit.</p>
         <div class="dp-fx" id="dpFx" hidden role="dialog" aria-label="Effekte für diesen Schlag">
           <div class="dp-fx-head"><b id="dpFxTitle">Schlag</b><button class="btn icon" id="dpFxClose" aria-label="Schließen">✕</button></div>
           <label>Lautstärke <input type="range" id="fxV" min="1" max="127"><output id="fxVo"></output></label>
@@ -1244,14 +1262,13 @@ header.bar.hide2 { display: none !important; }
           <label class="dp-bpm" title="Ein anderer Grundton verschiebt die ganze Basslinie mit">Grundton <select id="bpRoot"></select></label>
           <label class="dp-bpm" title="Zeigt nur die Töne dieser Tonleiter; gesetzte Noten bleiben immer sichtbar">Töne <select id="bpScale"><option value="all">alle</option><option value="dur">Dur</option><option value="moll">Moll</option><option value="penta">Moll-Pentatonik</option><option value="blues">Blues</option></select></label>
           <label class="dp-swing">Lautstärke <input type="range" id="bpVol" min="0" max="150" step="5" value="100"><b id="bpVolV">100 %</b></label>
-          <label class="dp-bpm">Tempo <input type="number" id="bpBpm" min="40" max="220" value="100"></label>
+          <label class="dp-swing">Tempo <input type="range" id="bpBpm" min="40" max="220" step="1" value="100"><b id="bpBpmV"></b></label>
           <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="bpSwing" min="0" max="100" step="1" value="0"><b id="bpSwingV">0 %</b></label>
           <label class="dp-bpm" title="Zeigt ein Schlagzeug-Pattern darunter und spielt es beim Probehören mit">Schlagzeug dazu <select id="bpWith"></select></label>
           <button class="btn primary" id="bpPlay">▶ Probehören</button>
         </div>
         <div class="dp-grid bp-grid" id="bpGrid"></div>
         <span class="dp-clip" id="bpClip" hidden style="justify-self:start;align-self:flex-start"></span>
-        <p class="note">Klick auf ein leeres Feld setzt einen Ton. Ziehen verschiebt ihn, am rechten Rand ziehen macht ihn länger. Lange drücken zeigt einen Punkt: hoch und runter für lauter und leiser, seitlich für früher und später. Klick auf einen Ton öffnet Spielweise, Übergang, Bending, Vibrato und Klang. Pfeiltasten verschieben den gewählten Ton, Shift+←/→ ändert die Länge, Entf löscht ihn. Ein Bass spielt immer nur einen Ton zugleich. Alles wird sofort gespeichert.</p>
         <div class="dp-fx" id="bpFx" hidden role="dialog" aria-label="Spielweise für diesen Ton">
           <div class="dp-fx-head"><b id="bpFxTitle">Ton</b><button class="btn icon" id="bpFxClose" aria-label="Schließen">✕</button></div>
           <div class="bp-art" id="bxArt"></div>
@@ -6160,8 +6177,8 @@ function dpBeatsPerBar(p) { return p.bar || (p.beats % 3 === 0 && p.beats !== 12
 const dpRows = p => p.rows || DP_ROWS.map(r => r[0]);
 function dpCell(x, m, i, bar) {
   const v = hv(x), o = x && typeof x === 'object' ? x : null;
-  const cls = [i % 4 === 0 ? 'beat' : '', i % (bar * 4) === 0 && i ? 'bar' : '', v ? 'on' : '', o && (o.off || o.pit || (o.dec && o.dec !== 1) || o.lo || o.mid || o.hi || o.echo || o.nz) ? 'fx' : '', o && o.rep > 1 ? 'rep' : ''].filter(Boolean).join(' ');
-  return `<button type="button" data-m="${m}" data-i="${i}" class="${cls}" style="--a:${(v / 127).toFixed(2)}" aria-label="${drumName(m)}, Schlag ${Math.floor(i / 4) + 1}, Sechzehntel ${i % 4 + 1}${v ? ', an' : ''}"></button>`;
+  const cls = [i % 4 === 0 ? 'beat' : '', i % (bar * 4) === 0 && i ? 'bar' : '', v ? 'on' : '', o && (o.pit || (o.dec && o.dec !== 1) || o.lo || o.mid || o.hi || o.echo || o.nz) ? 'fx' : '', o && o.rep > 1 ? 'rep' : ''].filter(Boolean).join(' ');
+  return `<button type="button" data-m="${m}" data-i="${i}" class="${cls}" style="--a:${(v / 127).toFixed(2)}${o && o.off ? ';--off:' + o.off : ''}" aria-label="${drumName(m)}, Schlag ${Math.floor(i / 4) + 1}, Sechzehntel ${i % 4 + 1}${v ? ', an' : ''}"></button>`;
 }
 function dpRender() {
   const p = dpGet(); if (!p) return;
@@ -6352,8 +6369,8 @@ function bassNotes(p) {
     const row = el.querySelector(`.bp-row[data-m="${n.m}"]`); if (!row) return;
     const art = BASS_ART.find(a => a[0] === (n.art || 'finger')), prev = p.notes[(p.notes.indexOf(n) - 1 + p.notes.length) % p.notes.length];
     const sign = (n.con === 'slide' ? '⟋' : n.con === 'hammer' ? (prev.m > n.m ? 'p' : 'h') : '') + (n.sl === 'in' ? '↗' : '') + art[2] + (n.bend ? '⤴' : '') + (n.vib ? '~' : '') + (n.sl === 'out' ? '↘' : '');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'bn' + (n.off || n.tone || n.drive ? ' fx' : '') + (bed.sel === n.i ? ' sel' : '');
-    b.dataset.n = n.i; b.dataset.art = art[0]; b.style.gridColumn = `${n.i + 2} / span ${n.len}`; b.style.setProperty('--a', (n.v / 127).toFixed(2));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bn' + (n.tone || n.drive ? ' fx' : '') + (bed.sel === n.i ? ' sel' : '');
+    b.dataset.n = n.i; b.dataset.art = art[0]; b.style.gridColumn = `${n.i + 2} / span ${n.len}`; b.style.setProperty('--a', (n.v / 127).toFixed(2)); b.style.setProperty('--len', n.len); if (n.off) b.style.setProperty('--off', n.off);
     b.setAttribute('aria-label', `${noteName(n.m, true)}, ${art[1]}, Schlag ${Math.floor(n.i / 4) + 1}, Länge ${n.len} Sechzehntel`);
     b.textContent = sign; b.insertAdjacentHTML('beforeend', '<i class="rz"></i>'); row.appendChild(b);
   });
@@ -6656,6 +6673,48 @@ function withBeat(kind, k, t0, spb) {
   }, true);
 });
 
+/* knobs instead of sliders. The range input stays inside, for its value, the keyboard and screen readers; touching the knob
+   opens a vertical slider that follows the finger. A tap without a move leaves the slider open until something else is touched */
+const RK_LEN = 160; let rkOpen = null;
+function rkClose() { if (!rkOpen) return; const o = rkOpen; rkOpen = null; o.pop.remove(); o.k.classList.remove('open'); if (o.v0 !== o.inp.value) o.inp.dispatchEvent(new Event('change', { bubbles: true })); }
+function rkMake(inp) {
+  const lab = inp.closest('label'), out = lab.querySelector('output, b'), k = document.createElement('span'), native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); lab.classList.add('rk'); k.className = 'rk-k';
+  const at = (f, r) => { const a = (135 + 270 * f) * Math.PI / 180; return (18 + r * Math.cos(a)).toFixed(2) + ' ' + (18 + r * Math.sin(a)).toFixed(2); }, arc = (a, b) => `M${at(a, 14.5)} A14.5 14.5 0 ${(b - a) * 270 > 180 ? 1 : 0} 1 ${at(b, 14.5)}`;
+  k.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><path class="bg" d="${arc(0, 1)}"/><path class="val"/><circle class="cap" cx="18" cy="18" r="10"/><path class="ptr"/></svg>`;
+  const name = lab.firstChild.textContent.trim(); inp.setAttribute('aria-label', name); inp.before(k); k.appendChild(inp);
+  const lo = () => +inp.min, hi = () => +inp.max, frac = v => hi() > lo() ? Math.max(0, Math.min(1, (v - lo()) / (hi() - lo()))) : 0, zero = () => lo() < 0 ? frac(0) : 0;
+  const draw = () => {
+    const f = frac(+inp.value), z = zero(), a = Math.min(f, z), b = Math.max(f, z); k.querySelector('.val').setAttribute('d', b - a > 0.004 ? arc(a, b) : ''); k.querySelector('.ptr').setAttribute('d', `M${at(f, 4)} L${at(f, 9)}`);
+    if (inp.id === 'dpBpm' || inp.id === 'bpBpm') out.textContent = inp.value;
+    if (rkOpen && rkOpen.inp === inp) { const p = rkOpen.pop; p.querySelector('.fl').style.cssText = `top:${(1 - b) * 100}%;height:${(b - a) * 100}%`; p.querySelector('.th').style.top = (1 - f) * 100 + '%'; p.querySelector('b').textContent = out.textContent; }
+  };
+  // the editors set the value themselves too: the knob then turns along
+  Object.defineProperty(inp, 'value', { configurable: true, get() { return native.get.call(inp); }, set(v) { native.set.call(inp, v); draw(); } });
+  inp.addEventListener('input', draw);
+  const drag = (el, e, jump) => {
+    e.preventDefault(); e.stopPropagation(); inp.focus({ preventScroll: true }); const y0 = e.clientY, f0 = jump === undefined ? frac(+inp.value) : jump; let moved = jump !== undefined; el.setPointerCapture(e.pointerId);
+    const set = f => { const st = +inp.step || 1, v = Math.max(lo(), Math.min(hi(), lo() + Math.round(f * (hi() - lo()) / st) * st)); if (String(v) !== inp.value) { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); } };
+    if (moved) set(f0);
+    const mv = ev => { if (ev.pointerId !== e.pointerId) return; if (!moved && Math.abs(ev.clientY - y0) < 4) return; moved = true; set(Math.max(0, Math.min(1, f0 + (y0 - ev.clientY) / RK_LEN))); };
+    const up = ev => { if (ev.pointerId !== e.pointerId) return; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); if (el === k && moved) rkClose(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  };
+  k.addEventListener('pointerdown', e => {
+    if (e.button) return; const again = rkOpen && rkOpen.inp === inp; rkClose(); if (again) { e.preventDefault(); return; }
+    const r = k.getBoundingClientRect(), pop = document.createElement('div'); pop.className = 'rk-pop'; pop.innerHTML = '<b></b><span class="tr"><span class="fl"></span><span class="th"></span></span>';
+    // the thumb lies under the finger where the window leaves room for it
+    pop.style.left = Math.max(45, Math.min(innerWidth - 45, r.left + r.width / 2)) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - 222, r.top + r.height / 2 - 38 - (1 - frac(+inp.value)) * RK_LEN)) + 'px';
+    k.closest('.dp-veil').appendChild(pop); k.classList.add('open'); rkOpen = { inp, k, pop, v0: inp.value }; draw();
+    pop.addEventListener('pointerdown', ev => { const t = pop.querySelector('.tr').getBoundingClientRect(), th = pop.querySelector('.th').getBoundingClientRect(); drag(pop, ev, ev.clientY > th.top - 8 && ev.clientY < th.bottom + 8 ? undefined : Math.max(0, Math.min(1, 1 - (ev.clientY - t.top) / RK_LEN))); });
+    pop.addEventListener('click', ev => ev.stopPropagation()); drag(k, e);
+  });
+  lab.addEventListener('click', e => e.preventDefault()); draw();
+}
+document.querySelectorAll('#dpVeil input[type=range], #bpVeil input[type=range]').forEach(rkMake);
+document.addEventListener('pointerdown', e => { if (rkOpen && !e.target.closest('.rk-pop, .rk-k')) rkClose(); }, true);
+document.addEventListener('keydown', e => { if (rkOpen && (e.key === 'Escape' || e.key === 'Enter')) { rkClose(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.querySelectorAll('.dp-card').forEach(c => c.addEventListener('scroll', rkClose, { passive: true, capture: true }));
+
 /* the dot: hold a hit or a note, then pull it up or down for its loudness, left or right for its timing */
 const HOLD = 350;
 function dotStart(el, x, y, n, cellW) {
@@ -6664,10 +6723,11 @@ function dotStart(el, x, y, n, cellW) {
   const D = { el, d, tip, x, y, v0: n.v, o0: n.off || 0, v: n.v, off: n.off || 0, cellW }; dotDraw(D); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} return D;
 }
 function dotDraw(D) {
-  const r = D.el.getBoundingClientRect();
-  D.d.style.left = Math.min(r.width - 5, D.cellW * (0.5 + D.off)) + 'px'; D.d.style.top = (12 + (1 - D.v / 127) * 76) + '%'; D.el.style.setProperty('--a', (D.v / 127).toFixed(2));
+  // the bar itself moves with the timing, the dot stays in the middle of its first sixteenth
+  D.el.style.setProperty('--off', D.off); const r = D.el.getBoundingClientRect();
+  D.d.style.left = D.cellW * 0.5 + 'px'; D.d.style.top = (12 + (1 - D.v / 127) * 76) + '%'; D.el.style.setProperty('--a', (D.v / 127).toFixed(2));
   D.tip.innerHTML = `<b>${Math.round(D.v / 1.27)} %</b> ${D.off ? Math.abs(Math.round(D.off * 100)) + ' % ' + (D.off < 0 ? 'früher' : 'später') : 'genau im Takt'}`;
-  D.tip.style.left = Math.max(80, Math.min(innerWidth - 80, r.left + D.cellW * (0.5 + D.off))) + 'px'; D.tip.style.top = Math.max(36, r.top - 10) + 'px';
+  D.tip.style.left = Math.max(80, Math.min(innerWidth - 80, r.left + D.cellW * 0.5)) + 'px'; D.tip.style.top = Math.max(36, r.top - 10) + 'px';
 }
 function dotMove(D, x, y) {
   D.v = Math.max(1, Math.min(127, Math.round(D.v0 + (D.y - y) * 1.1)));
