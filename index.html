@@ -826,17 +826,22 @@ body.cam .glass-chip.away { opacity: .85; pointer-events: auto; }
 .cam-msg small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .cam-msg a { color: var(--gold); }
 .kw-ico { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(from -15deg, #ff6b7a, #ffb454, #ffe066, #7ddc84, #4fd1c5, #5aa9ff, #a78bfa, #ff6b7a); -webkit-mask: radial-gradient(circle, transparent 28%, #000 32%); mask: radial-gradient(circle, transparent 28%, #000 32%); }
-.key-wheel { position: absolute; left: 14px; bottom: calc(var(--kbh, 120px) + var(--rise, 0px) + 56px); z-index: 11; width: min(290px, calc(100% - 28px), calc(100vh - 290px)); min-width: 190px; padding: 10px; border-radius: 24px; border: 1px solid rgba(190,220,255,.28); background: rgba(12,16,28,.94); box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+.key-wheel { position: absolute; left: 14px; z-index: 11; box-sizing: border-box; padding: 8px; border-radius: 24px; border: 1px solid rgba(190,220,255,.28); background: rgba(12,16,28,.94); box-shadow: 0 18px 44px rgba(0,0,0,.55); }
 .key-wheel[hidden] { display: none; }
 .key-wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
 .key-wheel g[role=button] { cursor: pointer; outline: none; }
 .key-wheel path, .key-wheel circle { stroke: rgba(12,16,28,.95); stroke-width: 2; transition: opacity .15s; }
-.key-wheel g[role=button] .f { opacity: .42; }
+.key-wheel g[role=button] .f { opacity: .5; }
 .key-wheel g[role=button]:hover .f { opacity: .75; }
 .key-wheel g[role=button]:focus-visible .f { opacity: .85; stroke: #fff; }
 .key-wheel g[aria-pressed=true] .f { opacity: 1; stroke: #fff; }
 .key-wheel text { fill: #fff; font: 700 15px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(10,14,24,.55); stroke-width: 3px; }
-.key-wheel .in text { font-size: 12px; font-weight: 600; }
+.key-wheel g.out[role=button] .f { opacity: .78; }
+.key-wheel g.out[role=button]:hover .f, .key-wheel g.out[aria-pressed=true] .f { opacity: 1; }
+.key-wheel path.mark { fill: none; stroke: #fff; stroke-width: 2.5; pointer-events: none; }
+.key-wheel .out text { font-size: 9.9px; font-weight: 650; dominant-baseline: auto; }
+.key-wheel .t { stroke-width: 0; opacity: .9; }
+.key-wheel path.p { fill: none; stroke: none; }
 .key-wheel .hub circle { fill: #1b2233; opacity: 1; }
 .key-wheel .hub:hover circle { fill: #2a3450; }
 .key-wheel .hub:focus-visible circle { stroke: #fff; }
@@ -3364,36 +3369,64 @@ function airKeys(found, now) {
   if (!high && !deep) K.off = 0; else if (!K.off) K.off = now; else if (now - K.off > (high && K.played ? 900 : 300)) airPlace(K, seen, now);
   cam.hands = found; return true;
 }
-/* the key of the air piano: chosen on a circle of fifths, major outside, its minor inside. The keys in the air then are only the notes of that key and
-   so much wider. The piano below keeps all its keys; the ones that belong are coloured, and a band leads from every key in the air to its real one */
+/* the key of the air piano: the inner wheel chooses the root on a circle of fifths, the outer one the scale. The keys in the air then are only the notes
+   of that key and so much wider. The piano below keeps all its keys; the ones that belong are coloured, and a band leads from every key in the air to its real one */
+// name, steps, place on the line of fifths against major (for the spelling), and the spirit: how much lighter, how much stronger the colours get.
+// Round the wheel the modes grow darker step by step and come back through the blues and the five-tone scales into the light
+const KEY_SCALES = {
+  major: ['Dur', [0, 2, 4, 5, 7, 9, 11], 0, 0.02, 1.05], mixo: ['Mixolydisch', [0, 2, 4, 5, 7, 9, 10], -1, -0.03, 1.15], dorian: ['Dorisch', [0, 2, 3, 5, 7, 9, 10], -2, -0.08, 0.8],
+  minor: ['Moll', [0, 2, 3, 5, 7, 8, 10], -3, -0.15, 0.62], phryg: ['Phrygisch', [0, 1, 3, 5, 7, 8, 10], -4, -0.2, 0.85], locr: ['Lokrisch', [0, 1, 3, 5, 6, 8, 10], -5, -0.26, 0.4],
+  hminor: ['Harm. Moll', [0, 2, 3, 5, 7, 8, 11], -3, -0.15, 1.1], spanish: ['Spanisch', [0, 1, 4, 5, 7, 8, 10], -4, -0.08, 1.4], blues: ['Blues', [0, 3, 5, 6, 7, 10], -3, -0.21, 1.1],
+  mpenta: ['Moll-Penta', [0, 3, 5, 7, 10], -3, -0.07, 0.6], penta: ['Dur-Penta', [0, 2, 4, 7, 9], 0, 0.05, 0.55], lydian: ['Lydisch', [0, 2, 4, 6, 7, 9, 11], 1, 0.09, 0.85] };
+const keyScale = k => KEY_SCALES[k.scale] ? k.scale : k.minor ? 'minor' : 'major';   // the first version only knew major and minor
+const keyTone = (scale, pc) => { const [, , , l, c] = KEY_SCALES[scale], b = isBlack(pc); return oklch(Math.max(0.36, (b ? 0.56 : 0.79) + l * (b ? 0.8 : 1)), (b ? 0.13 : 0.15) * c, HUE[pc]); };
+const keyTones = {}, airTone = m => { const pc = m % 12; if (!airTones()) return PITCH[pc]; const s = keyScale(settings.airKey); return (keyTones[s] || (keyTones[s] = [...Array(12).keys()].map(i => keyTone(s, i))))[pc]; };
 const airTones = () => !!settings.airKey && !airGlides() && settings.sound !== 'drumkit' && !edit.on;
 const airTint = () => airTones() && (cam.on || !$('#keyWheel').hidden);
-const inAirKey = m => SCALES[settings.airKey.minor ? 'minor' : 'major'][1].includes(((m - settings.airKey.root) % 12 + 12) % 12);
+const inAirKey = m => KEY_SCALES[keyScale(settings.airKey)][1].includes(((m - settings.airKey.root) % 12 + 12) % 12);
 function airLanes() {
   const out = [], all = !airTones(); for (let m = KB.lo; m <= KB.hi; m++) { const k = KB.keys[m]; if (k && (all || inAirKey(m))) out.push({ m, k, x: k.lx, w: k.lw }); }
   if (!all) out.forEach((l, i) => { l.w = W / out.length; l.x = i * l.w; });
   return out;
 }
-const KEY_NAMES = () => settings.german ? [['C', 'G', 'D', 'A', 'E', 'H', 'Fis', 'Des', 'As', 'Es', 'B', 'F'], ['a', 'e', 'h', 'fis', 'cis', 'gis', 'es', 'b', 'f', 'c', 'g', 'd']]
-  : [['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'], ['a', 'e', 'b', 'f♯', 'c♯', 'g♯', 'e♭', 'b♭', 'f', 'c', 'g', 'd']];
-const keyRoot = (i, minor) => (i * 7 + (minor ? 9 : 0)) % 12;
-function keyText() { const k = settings.airKey; if (!k) return 'Tonart'; const i = [...Array(12).keys()].find(i => keyRoot(i, k.minor) === k.root); return KEY_NAMES()[k.minor ? 1 : 0][i] + (k.minor ? '-Moll' : '-Dur'); }
-function keyWheel(open) { const el = $('#keyWheel'); if (!open && el.hidden) return; el.hidden = !open; $('#keyBtn').setAttribute('aria-expanded', !!open); if (open) keyDraw(); }
+// the root spelled the way the scale needs it: Cis in minor, Des in major
+function keyName(root, scale) {
+  const off = KEY_SCALES[scale][2]; let sig = (root * 7 + off) % 12; if (sig < 0) sig += 12; if (sig > 6) sig -= 12;
+  const line = settings.german ? ['Fes', 'Ces', 'Ges', 'Des', 'As', 'Es', 'B', 'F', 'C', 'G', 'D', 'A', 'E', 'H', 'Fis', 'Cis', 'Gis', 'Dis', 'Ais', 'Eis'] : ['F♭', 'C♭', 'G♭', 'D♭', 'A♭', 'E♭', 'B♭', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'E♯'];
+  const n = line[sig - off + 8]; return scale === 'minor' || scale === 'hminor' ? n.toLowerCase() : n;
+}
+function keyText() { const k = settings.airKey; if (!k) return 'Tonart'; const s = keyScale(k), n = keyName(k.root, s); return n + (s === 'major' || s === 'minor' ? '-' : ' ') + KEY_SCALES[s][0]; }
+function keyWheel(open) { const el = $('#keyWheel'); if (!open && el.hidden) return; el.hidden = !open; $('#keyBtn').setAttribute('aria-expanded', !!open); if (open) { keyDraw(); keyPlace(); } }
+// the wheel stands above the keys in the air, so everything it changes stays in sight; in a low window it gets smaller first
+function keyPlace() {
+  const el = $('#keyWheel'); if (el.hidden) return; const low = H - airLineY() + 24, room = Math.max(200, H - low - 10), b = Math.min(low, H - 210) + 'px', w = Math.min(340, W - 28, room) + 'px';
+  if (el.style.bottom !== b) el.style.bottom = b; if (el.style.width !== w) el.style.width = w;
+}
 function keySync() { $('#keyTxt').textContent = keyText(); $('#keyBtn').setAttribute('aria-pressed', !!settings.airKey); }
+let keyLast = { root: 0, scale: 'major' };   // while every note is on, the wheel still knows what a tap on one ring means for the other
 function keyDraw() {
-  const at = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), D = Math.PI / 12, names = KEY_NAMES(), sel = settings.airKey;
-  const seg = (i, minor) => {
-    const [a, b] = minor ? [44, 84] : [86, 132], m = i * 2 * D, root = keyRoot(i, minor), n = names[minor ? 1 : 0][i], on = !!sel && sel.root === root && !!sel.minor === minor, [x, y] = at((a + b) / 2, m).split(' ');
-    return `<g role="button" tabindex="0" class="${minor ? 'in' : 'out'}" data-root="${root}" data-minor="${minor ? 1 : 0}" aria-pressed="${on}" aria-label="${n}-${minor ? 'Moll' : 'Dur'}"><path class="f" fill="${PITCH[root]}" d="M${at(a, m - D)}L${at(b, m - D)}A${b} ${b} 0 0 1 ${at(b, m + D)}L${at(a, m + D)}A${a} ${a} 0 0 0 ${at(a, m - D)}Z"/><text x="${x}" y="${y}">${n}</text></g>`;
-  };
-  let h = ''; for (const minor of [false, true]) for (let i = 0; i < 12; i++) h += seg(i, minor);
-  $('#keyWheel').innerHTML = `<svg viewBox="-136 -136 272 272">${h}<g role="button" tabindex="0" class="hub" aria-pressed="${!sel}" aria-label="Alle Töne"><circle r="41"/><text y="-8">alle</text><text y="8">Töne</text></g></svg>`;
+  const at = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), D = Math.PI / 12, sel = settings.airKey; if (sel) keyLast = { root: sel.root, scale: keyScale(sel) };
+  const { root: R, scale: S } = keyLast, ring = (a, b, m, d) => `M${at(a, m - d)}L${at(b, m - d)}A${b} ${b} 0 0 1 ${at(b, m + d)}L${at(a, m + d)}A${a} ${a} 0 0 0 ${at(a, m - d)}Z`; let h = '';
+  // outside the scales: each in the colour of the root as this scale paints it, and on the rim its notes, from the root upwards
+  Object.entries(KEY_SCALES).forEach(([id, [n, steps]], i) => {
+    const m = i * 2 * D, low = i > 3 && i < 9, q = low ? 117 : 109, w = 2 * D / steps.length;
+    const rim = steps.map((st, j) => `<path class="t" fill="${keyTone(id, (R + st) % 12)}" d="${ring(130, 137, m - D + (j + 0.5) * w, w / 2)}"/>`).join('');
+    h += `<g role="button" tabindex="0" class="out" data-scale="${id}" aria-pressed="${!!sel && id === S}" aria-label="Tonleiter ${n}"><path class="f" fill="${keyTone(id, R)}" d="${ring(96, 130, m, D)}"/>${rim}`
+      + `<path id="kwp${i}" class="p" d="M${at(q, m + (low ? D : -D))}A${q} ${q} 0 0 ${low ? 0 : 1} ${at(q, m + (low ? -D : D))}"/><text${n.length > 10 ? ' style="font-size:9px"' : ''}><textPath href="#kwp${i}" startOffset="50%">${n}</textPath></text></g>`;
+  });
+  // inside the roots, already in the colours of the chosen scale
+  for (let i = 0; i < 12; i++) {
+    const m = i * 2 * D, root = i * 7 % 12, n = keyName(root, S), [x, y] = at(70, m).split(' ');
+    h += `<g role="button" tabindex="0" class="in" data-root="${root}" aria-pressed="${!!sel && root === R}" aria-label="Grundton ${n}"><path class="f" fill="${keyTone(S, root)}" d="${ring(46, 93, m, D)}"/><text x="${x}" y="${y}">${n}</text></g>`;
+  }
+  $('#keyWheel').innerHTML = `<svg viewBox="-140 -140 280 280">${h}<g role="button" tabindex="0" class="hub" aria-pressed="${!sel}" aria-label="Alle Töne"><circle r="43"/><text y="-8">alle</text><text y="8">Töne</text></g>${sel ? `<path class="mark" d="${ring(96, 137, Object.keys(KEY_SCALES).indexOf(S) * 2 * D, D)}"/><path class="mark" d="${ring(46, 93, R * 7 % 12 * 2 * D, D)}"/>` : ''}</svg>`;
 }
 function keyPick(g) {
   // a tone that sounds right now ends, because its key in the air moves away
   if (cam.keys) cam.keys.hands.forEach(h => h.tips.forEach(airLift));
-  settings.airKey = g.classList.contains('hub') ? null : { root: +g.dataset.root, minor: g.dataset.minor === '1' }; saveSettings(); keySync();
-  document.querySelectorAll('#keyWheel g[role=button]').forEach(o => o.setAttribute('aria-pressed', o === g));
+  settings.airKey = g.classList.contains('hub') ? null : { root: g.dataset.root ? +g.dataset.root : keyLast.root, scale: g.dataset.scale || keyLast.scale }; saveSettings(); keySync();
+  const same = g.dataset.root ? `[data-root="${g.dataset.root}"]` : g.dataset.scale ? `[data-scale="${g.dataset.scale}"]` : '.hub', had = g.contains(document.activeElement);
+  keyDraw(); if (had) $('#keyWheel ' + same).focus();
 }
 $('#keyBtn').onclick = () => keyWheel($('#keyWheel').hidden);
 $('#keyWheel').onclick = e => { const g = e.target.closest('g[role=button]'); if (g) keyPick(g); };
@@ -3404,7 +3437,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#keyWh
 function drawAirKey() {
   if (!airTint()) return; const { keys, top, h } = KB, BH = h * 0.62; cx.save();
   for (let m = KB.lo; m <= KB.hi; m++) {
-    const k = keys[m]; if (!k || !inAirKey(m)) continue; const c = a => PITCH[m % 12].replace(/[\d.]+\)$/, a + ')'), end = k.black ? BH - 3 : h - 2, g = cx.createLinearGradient(0, top, 0, top + end);
+    const k = keys[m]; if (!k || !inAirKey(m)) continue; const c = a => airTone(m).replace(/[\d.]+\)$/, a + ')'), end = k.black ? BH - 3 : h - 2, g = cx.createLinearGradient(0, top, 0, top + end);
     g.addColorStop(0, c(1)); g.addColorStop(0.45, c(0.85)); g.addColorStop(1, c(k.black ? 0.5 : 0.28)); cx.fillStyle = g; cx.beginPath();
     if (k.black) cx.rect(k.x + 1.5, top, k.w - 3, end); else { const l = keys[m - 1], n = keys[m + 1], x0 = l && l.black ? l.x + l.w + 0.5 : k.x + 1.5, x1 = n && n.black ? n.x - 0.5 : k.x + k.w - 1.5; cx.rect(x0, top, x1 - x0, BH); cx.rect(k.x + 1.5, top + BH, k.w - 3, h - BH - 2); }
     cx.fill();
@@ -3416,7 +3449,7 @@ function drawAirKey() {
 function drawAirBands(lanes, y, a) {
   cx.save(); cx.globalAlpha = a;
   for (const { m, k, x, w } of lanes) {
-    const c = v => PITCH[m % 12].replace(/[\d.]+\)$/, v + ')'), on = airHolds(m), g = cx.createLinearGradient(0, y, 0, KB.top); g.addColorStop(0, c(on ? 0.7 : 0.2)); g.addColorStop(1, c(on ? 1 : 0.7));
+    const c = v => airTone(m).replace(/[\d.]+\)$/, v + ')'), on = airHolds(m), g = cx.createLinearGradient(0, y, 0, KB.top); g.addColorStop(0, c(on ? 0.7 : 0.2)); g.addColorStop(1, c(on ? 1 : 0.7));
     cx.beginPath(); cx.moveTo(x + 1, y); cx.lineTo(x + w - 1, y); cx.lineTo(k.lx + k.lw - 0.5, KB.top); cx.lineTo(k.lx + 0.5, KB.top); cx.closePath(); cx.fillStyle = g; cx.fill();
     cx.strokeStyle = c(on ? 1 : 0.55); cx.lineWidth = 1; cx.stroke();
   }
@@ -3428,7 +3461,7 @@ function airStrike(f, speed) {
   f.ready = false; const lane = airLanes().find(l => f.x >= l.x && f.x < l.x + l.w); if (!lane) return; const m = lane.m;
   f.vel = Math.round(24 + 100 * Math.max(0, Math.min(1, Math.log(Math.max(0.7, speed) / 0.7) / Math.log(18)))); f.t0 = performance.now();
   const tr = settings.transp | 0; if (airHolds(m)) noteOff(m - tr); f.m = m; cam.keys.played = true; synth.ensure(); noteOn(m - tr, f.vel);
-  airWaves.push({ x: f.x, c: PITCH[m % 12], v: f.vel / 124, t0: f.t0 }); if (airWaves.length > 24) airWaves.shift();
+  airWaves.push({ x: f.x, c: airTone(m), v: f.vel / 124, t0: f.t0 }); if (airWaves.length > 24) airWaves.shift();
 }
 function airLift(f) { if (f.m === null) return; const m = f.m; f.m = null; if (!airHolds(m)) noteOff(m - (settings.transp | 0)); }
 function airKeysEnd() { const K = cam.keys; if (K) K.hands.forEach(h => h.tips.forEach(airLift)); cam.keys = null; cam.flat = cam.pan = 0; }
@@ -3448,7 +3481,7 @@ function drawAirWaves() {
 function drawAirLine() {
   const a = 1, y = airLineY(), h = 9, lanes = airLanes();
   if (airTones()) drawAirBands(lanes, y + h, a);
-  const keys = lanes.map(l => [{ lx: l.x, lw: l.w }, PITCH[l.m % 12], airHolds(l.m), l.k.black]); cx.save();
+  const keys = lanes.map(l => [{ lx: l.x, lw: l.w }, airTone(l.m), airHolds(l.m), l.k.black]); cx.save();
   // first all the light, then the pieces on top of it, so no glow lies over the piece next door
   for (const [k, c, on] of keys) {
     const r = on ? 46 : 20, col = v => c.replace(/[\d.]+\)$/, v + ')'), g = cx.createLinearGradient(0, y - r, 0, y + h + r), e = r / (h + 2 * r);
@@ -3921,6 +3954,7 @@ function render(now) {
   $('#score').hidden = settings.mode === 'free' || (view !== 'score' && view !== 'page');
   KEY3D = null;
   if (view === 'road' && settings.road > 0 && settings.keys3d && !theoryOn() && !airTint()) drawKeys3d(now); else { drawKeyboard(now); drawTheoryKeys(); drawAirKey(); }
+  keyPlace();
   if (cam.on) drawCam(now);
   drawGlassTrails(now); drawBand();
   kitLayer(now);
