@@ -462,6 +462,10 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dock .dp-card > .pe-track { grid-row: 5; }
 .dock .dp-card > .dp-add, .dock .dp-card > #bpClip, .dock .dp-card > .dp-acts { grid-row: 4; }
 .dock .dp-grid { min-height: 0; } .dock .dp-row button[data-m] { height: 21px; }
+/* flat controls and rows, so that more of the pattern is in sight; where it is still tight, the other pattern scrolls along at the end */
+.dock .dp-card label.rk { flex-direction: row; gap: 6px; min-width: 0; } .dock .dp-card label.rk b { min-width: 5ch; text-align: left; } .dock .rk-k { width: 32px; height: 32px; } .dock .dp-cfg select { max-width: 140px; }
+.dock .bp-row .bc, .dock .bn { height: 19px; } .dock .bn { line-height: 17px; }
+.dock.low .pe-strip { position: static; }
 body.patdock .view-chip { display: none; }
 body.patdock .metro-mini { transform: scale(.66); transform-origin: 100% 100%; } .dock .dp-cfg { gap: 6px 12px; }
 .dp-size svg { width: 16px; height: 16px; } body.patsmall .dp-size { display: none; }
@@ -513,6 +517,14 @@ body.patdock:not(.pick) .band { visibility: hidden; }
 /* the dot in a bar, while it is held */
 .dp-row button.on, .bn { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .dp-row button.on.hold, .bn.hold { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; z-index: 5; cursor: move; }
+.pe-ghost { position: fixed !important; z-index: 89; margin: 0; translate: calc(var(--dx) * -1) calc(var(--dy) * -1); scale: 1.06; border-radius: 6px; border: 1px solid rgba(255,255,255,.6); background: color-mix(in oklab, #ffc24d calc(16% + 84% * var(--k, .8)), #2b2e3a); box-shadow: 0 8px 20px rgba(0,0,0,.55); pointer-events: none; }
+.pe-ghost.bn { background: var(--t); } .pe-ghost { --k: clamp(0, (var(--a) - .2) * 1.35, 1); }
+.pe-ghost.out { background: #d6455a; border-color: #ffb3bd; opacity: .85; }
+.pe-ghost[hidden], .vt-tip[hidden] { display: none; }
+.dp-row button.on.gone { opacity: .25; } .dp-row button.drop { outline: 2px solid #fff; outline-offset: -1px; }
+.dp-hint { font-size: 11.5px; color: var(--muted); }
+.dock .dp-card > .dp-hint { grid-column: 1; grid-row: 4; align-self: center; } #bpClip:not([hidden]) ~ .dp-hint, #dpClip:not([hidden]) ~ .dp-hint { display: none; }
+@media (max-width: 1100px) { .dock .dp-hint { display: none; } }
 .vt-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; border: 2px solid #1b2130; box-shadow: 0 0 0 2px rgba(255,255,255,.35); pointer-events: none; }
 .vt-tip { position: fixed; z-index: 90; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 999px; background: rgb(28,34,50); border: 1px solid rgba(220,185,120,.6); color: var(--fg); font: 500 12px Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .vt-tip b { color: var(--gold); margin-right: 4px; }
@@ -1276,7 +1288,7 @@ header.bar.hide2 { display: none !important; }
           <button class="btn primary" id="dpPlay">▶ Probehören</button>
         </div>
         <div class="dp-grid" id="dpGrid"></div>
-        <div class="dp-add"><select id="dpAdd" aria-label="Weiteren Sound als Spur hinzufügen"></select><span class="dp-clip" id="dpClip" hidden></span></div>
+        <div class="dp-add"><select id="dpAdd" aria-label="Weiteren Sound als Spur hinzufügen"></select><span class="dp-clip" id="dpClip" hidden></span><span class="dp-hint">Ziehen verschiebt, rausziehen löscht, kurz halten: Lautstärke und Timing</span></div>
         <div class="dp-fx" id="dpFx" hidden role="dialog" aria-label="Effekte für diesen Schlag">
           <div class="dp-fx-head"><b id="dpFxTitle">Schlag</b><button class="btn icon" id="dpFxClose" aria-label="Schließen">✕</button></div>
           <label>Lautstärke <input type="range" id="fxV" min="1" max="127"><output id="fxVo"></output></label>
@@ -1341,6 +1353,7 @@ header.bar.hide2 { display: none !important; }
           <label>in <select id="bpTS"></select></label>
           <button type="button" class="btn primary" id="bpTGo">Einsetzen</button><span id="bpTN"></span>
         </div>
+        <span class="dp-hint">Ziehen verschiebt, rausziehen löscht, kurz halten: Lautstärke und Timing</span>
         <div class="dp-acts"><button class="btn pe-tr" id="bpTr">Zum Track hinzufügen</button><button class="btn" id="bpDel">Pattern löschen</button><button class="btn" id="bpCopy">Kopie</button><button class="btn primary" id="bpDone">Fertig</button></div>
       </div>
     </div>
@@ -6838,7 +6851,10 @@ function bassShow(back) {
   withPick('bass', back); $('#bpTrack').hidden = true; trackRow('bass'); bassRender();
   // the notes sit low, so the view starts at the lowest one
   const g = $('#bpGrid'), low = g.querySelector(`.bp-row[data-m="${Math.min(...p.notes.map(n => n.m), BASS_HI)}"]`);
-  if (low) g.scrollTop = low.offsetTop - g.offsetTop - g.clientHeight + 90 + ((g.querySelector('.pe-strip') || {}).offsetHeight || 0);
+  dockLow('bass'); if (!low) return;
+  // the whole range of the line in the middle, or, if it is too wide, its lower end
+  const strip = g.querySelector('.pe-strip'), room = g.clientHeight - (strip && getComputedStyle(strip).position === 'sticky' ? strip.offsetHeight : 0), high = g.querySelector(`.bp-row[data-m="${Math.max(...p.notes.map(n => n.m), BASS_LO)}"]`) || low;
+  const a = high.offsetTop - g.offsetTop, z = low.offsetTop + low.offsetHeight - g.offsetTop; g.scrollTop = z - a < room ? (a + z - room) / 2 : z + 24 - room;
 }
 function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; clipLeave('bass'); copyTidy('bass'); renderBassList(); syncInst(); }
 // keep the line playable: sorted, inside the pattern, and one note at a time (a note ends where the next one begins)
@@ -6906,15 +6922,20 @@ $('#bpGrid').onclick = e => {
 $('#bpGrid').addEventListener('pointerdown', e => {
   const b = e.target.closest('.bn'); if (!b || e.button) return;
   const p = bassGet(), n = p.notes.find(x => x.i === +b.dataset.n); if (!n) return;
-  const cell = bassCell(e); bed.drag = { p, n0: clone(n), size: !!e.target.closest('.rz'), grab: cell ? cell.i - n.i : 0, x: e.clientX, y: e.clientY, moved: false, m: n.m };
+  const cell = bassCell(e); bed.drag = { p, n0: clone(n), size: !!e.target.closest('.rz'), grab: cell ? cell.i - n.i : 0, x: e.clientX, y: e.clientY, moved: false, m: n.m, el: b };
   $('#bpGrid').setPointerCapture(e.pointerId);
   const d = bed.drag; if (!d.size) d.t = setTimeout(() => { if (bed.drag !== d || d.moved) return; bxClose(); d.dot = dotStart(b, d.x, d.y, n, b.offsetWidth / n.len); }, HOLD);
 });
 function bassCell(e) { const c = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('bc')); return c ? { m: +c.dataset.m, i: +c.dataset.i } : null; }
-$('#bpGrid').addEventListener('pointermove', e => {
+const bassDrag = e => {
   const d = bed.drag; if (!d) return; if (d.dot) { dotMove(d.dot, e.clientX, e.clientY); return; }
   if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
-  if (!d.moved) { d.moved = true; bxClose(); }
+  if (!d.moved) { d.moved = true; clearTimeout(d.t); bxClose(); if (!d.size) { d.G = ghostStart(d.el, d.x, d.y); edgeScroll($('#bpGrid'), d, bassDrag); } }
+  if (d.G) {
+    // pulled out of the grid the note is gone, back inside it is there again
+    d.e = e; d.out = gridOut($('#bpGrid'), e.clientX, e.clientY); ghostMove(d.G, e.clientX, e.clientY, d.out, d.out);
+    if (d.out) { const p = clone(d.p); p.notes = p.notes.filter(x => x.i !== d.n0.i); d.now = p; bed.sel = null; bassNotes(p); return; }
+  }
   const c = bassCell(e); if (!c) return;
   // always from the line as it was, so notes that are only passed over stay as they are
   const p = clone(d.p), n = p.notes.find(x => x.i === d.n0.i);
@@ -6922,11 +6943,12 @@ $('#bpGrid').addEventListener('pointermove', e => {
   else { const i = Math.max(0, Math.min(p.beats * 4 - 1, c.i - d.grab)); p.notes = p.notes.filter(x => x === n || x.i !== i); n.i = i; n.m = c.m; const on = p.notes.find(x => x !== n && x.i < i && x.i + x.len > i); if (on) on.len = i - on.i; }
   bassFix(p); d.now = p; bed.sel = n.i; bassNotes(p);
   if (!d.size && n.m !== d.m) { d.m = n.m; bassTry(p, n); }
-});
-$('#bpGrid').addEventListener('pointerup', e => { const d = bed.drag; bed.drag = null; if (!d) return; clearTimeout(d.t);
+};
+$('#bpGrid').addEventListener('pointermove', bassDrag);
+$('#bpGrid').addEventListener('pointerup', e => { const d = bed.drag; bed.drag = null; if (!d) return; clearTimeout(d.t); clearInterval(d.roll); ghostEnd(d.G);
   if (d.dot) { dotEnd(d.dot); const p = bassChange(q => { const n = q.notes.find(x => x.i === d.n0.i); n.v = d.dot.v; if (d.dot.off) n.off = d.dot.off; else delete n.off; }); bassTry(p, p.notes.find(x => x.i === d.n0.i)); return; }
   if (!d.moved) { const i = d.n0.i; if (tapTwice('b' + i, e)) { bxOpen(i); return; } bxClose(); bed.sel = i; const p = bassGet(); bassNotes(p); bassTry(p, bassSel(p)); return; } if (d.now) bassPut(d.now); });
-$('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { clearTimeout(d.t); if (d.dot) dotEnd(d.dot); bed.sel = null; bassRender(); } });
+$('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { clearTimeout(d.t); clearInterval(d.roll); ghostEnd(d.G); if (d.dot) dotEnd(d.dot); bed.sel = null; bassRender(); } });
 /* how one note is played */
 $('#bxArt').innerHTML = BASS_ART.map(([k, nm]) => `<button type="button" data-art="${k}">${nm}</button>`).join('');
 function bxOpen(i) {
@@ -7164,6 +7186,7 @@ function dockSync(kind) {
   if (el.classList.contains('dock') !== on || !b.title) { el.classList.toggle('dock', on); fxClose(); bxClose(); b.title = on ? 'Großes Fenster' : 'Ins Hauptfenster, über die Tasten'; b.setAttribute('aria-label', b.title); }
   b.hidden = !!ED[kind].st.clip; return on;
 }
+function dockLow(kind) { const v = $('#' + ED[kind].k + 'Veil'), low = v.classList.contains('dock') && $(ED[kind].grid).clientHeight < 250; if (v.classList.contains('low') !== low) v.classList.toggle('low', low); }
 function dockOpen(kind) {
   const o = ED[ED[kind].other]; if (!$('#' + o.k + 'Veil').hidden) o.close();
   if (document.body.classList.contains('pick')) bandPick(false);
@@ -7185,7 +7208,7 @@ let dockCol = -1, dockL = 0;
 function dockTick() {
   const kind = !$('#dpVeil').hidden ? 'drum' : !$('#bpVeil').hidden ? 'bass' : null, cl = document.body.classList; if (!kind) { if (cl.contains('patdock')) cl.remove('patdock'); dockCol = -1; return; }
   const on = dockSync(kind), E = ED[kind]; cl.toggle('patdock', on); cl.toggle('patsmall', !dockRoom()); $('#' + E.k + 'Play').disabled = !!rec;
-  if (!on) return;
+  dockLow(kind); if (!on) return;
   const l = drawerOpen() ? $('#trDrawer').offsetWidth : 0; if (l !== dockL) stage.style.setProperty('--dl', (dockL = l) + 'px');
   if (E.st.timer) { if (playing) kind === 'drum' ? dpStop() : bassStop(); return; }
   let col = -1; const p = E.get(), B = song && song.beats;
@@ -7317,17 +7340,55 @@ function dotMove(D, x, y) {
   D.v = Math.max(1, Math.min(127, Math.round(D.v0 + (D.y - y) * 1.1)));
   let o = D.o0 + (x - D.x) / Math.max(24, D.cellW); o = Math.max(-0.5, Math.min(0.5, Math.round(o * 100) / 100)); D.off = Math.abs(o) < 0.05 ? 0 : o; dotDraw(D);
 }
+// a hit or a note on its way to another place: a picture of it follows the finger; outside the grid it turns red, and letting go deletes it
+function ghostStart(el, x, y) {
+  const r = el.getBoundingClientRect(), g = el.cloneNode(true); g.classList.remove('sel', 'now', 'hold'); g.classList.add('pe-ghost'); g.removeAttribute('data-i'); g.removeAttribute('data-n'); g.setAttribute('aria-hidden', 'true');
+  g.style.cssText += `;width:${r.width}px;height:${r.height}px;--dx:${x - r.left}px;--dy:${y - r.top}px`; document.body.appendChild(g);
+  const tip = document.createElement('div'); tip.className = 'vt-tip'; tip.innerHTML = 'Loslassen <b>löscht</b>'; tip.hidden = true; document.body.appendChild(tip); return { g, tip };
+}
+function ghostMove(G, x, y, out, show = true) {
+  G.g.hidden = !show; G.g.style.left = x + 'px'; G.g.style.top = y + 'px'; G.g.classList.toggle('out', out);
+  G.tip.hidden = !out; G.tip.style.left = Math.max(80, Math.min(innerWidth - 80, x)) + 'px'; G.tip.style.top = Math.max(36, y - 26) + 'px';
+}
+function ghostEnd(G) { if (G) { G.g.remove(); G.tip.remove(); } }
+// outside: above, below or beside the grid, or over the names on the left. At its upper or lower edge the grid first scrolls along, as far as it can
+function gridOut(grid, x, y) {
+  const r = grid.getBoundingClientRect(), name = grid.querySelector('.dp-row > span, .bp-row > span'), left = name ? name.getBoundingClientRect().right : r.left;
+  const up = grid.scrollTop > 1, down = grid.scrollTop + grid.clientHeight < grid.scrollHeight - 1;
+  return x < left - 12 || x > r.right + 12 || y < r.top - (up ? 44 : 12) || y > r.bottom + (down ? 44 : 12);
+}
+// while something is dragged at the edge the grid keeps scrolling, also when the finger rests there; move takes over the new place
+function edgeScroll(grid, D, move) {
+  D.e = null; D.roll = setInterval(() => {
+    const e = D.e; if (!e) return; const r = grid.getBoundingClientRect(), y = e.clientY, dy = y < r.top + 14 && y > r.top - 44 ? -5 : y > r.bottom - 14 && y < r.bottom + 44 ? 5 : 0;
+    if (!dy || D.out) return; const was = grid.scrollTop; grid.scrollTop += dy; if (grid.scrollTop !== was) move(e);
+  }, 30);
+}
 function dotEnd(D) { D.tip.remove(); D.d.remove(); D.el.classList.remove('hold'); }
 {
   let H = null, skip = false; const g = $('#dpGrid');
   g.addEventListener('pointerdown', e => {
     const b = e.target.closest('button.on[data-m]'); skip = false; if (!b || e.button || e.shiftKey) return;
-    H = { b, m: b.dataset.m, i: +b.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, D: null };
+    if (H) return; H = { b, m: b.dataset.m, i: +b.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, D: null };
     H.t = setTimeout(() => { const x = (dpGet().steps[H.m] || [])[H.i]; fxClose(); H.D = dotStart(b, H.x, H.y, typeof x === 'object' ? x : { v: x }, b.offsetWidth); try { g.setPointerCapture(H.id); } catch (err) {} }, HOLD);
   });
-  g.addEventListener('pointermove', e => { if (!H || e.pointerId !== H.id) return; if (H.D) dotMove(H.D, e.clientX, e.clientY); else if (Math.hypot(e.clientX - H.x, e.clientY - H.y) > 8) { clearTimeout(H.t); H = null; } });
+  const move = e => { if (!H || e.pointerId !== H.id) return; 
+    if (H.D) { dotMove(H.D, e.clientX, e.clientY); return; }
+    // moved right away, the hit goes to another place; held still first, it opens the dot
+    if (!H.G) { if (Math.hypot(e.clientX - H.x, e.clientY - H.y) < 8) return; clearTimeout(H.t); fxClose(); H.G = ghostStart(H.b, H.x, H.y); H.b.classList.add('gone'); H.to = H.b; edgeScroll(g, H, move); try { g.setPointerCapture(H.id); } catch (err) {} }
+    H.e = e; H.out = gridOut(g, e.clientX, e.clientY); ghostMove(H.G, e.clientX, e.clientY, H.out);
+    const at = document.elementFromPoint(e.clientX, e.clientY), c = H.out ? null : at && at.closest('#dpGrid button[data-m]') || H.to || H.b;
+    if (c === H.to) return; if (H.to) H.to.classList.remove('drop'); if (c) { c.classList.add('drop'); if (c.dataset.m !== H.last && !dp.timer && !playing) { synth.ensure(); synth.drum(+c.dataset.m, 90); } H.last = c.dataset.m; } H.to = c;
+  };
+  g.addEventListener('pointermove', move);
+  const drop = (h, ok) => {
+    ghostEnd(h.G); h.b.classList.remove('gone'); if (h.to) h.to.classList.remove('drop'); if (!ok || h.to === h.b) return;
+    const p = dpGet(), bar = dpBeatsPerBar(p), x = p.steps[h.m][h.i]; p.steps[h.m][h.i] = 0; h.b.outerHTML = dpCell(0, h.m, h.i, bar);
+    if (h.to) { const m = h.to.dataset.m, i = +h.to.dataset.i; (p.steps[m] || (p.steps[m] = new Array(p.beats * 4).fill(0)))[i] = x; h.to.outerHTML = dpCell(x, m, i, bar); }
+    dpPut(p);
+  };
   const up = ok => e => {
-    if (!H) return; clearTimeout(H.t); const h = H; H = null; if (!h.D) return; dotEnd(h.D); skip = true; setTimeout(() => { skip = false; }, 80);
+    if (!H || e.pointerId !== H.id) return; clearTimeout(H.t); clearInterval(H.roll); const h = H; H = null; if (h.G) { skip = true; setTimeout(() => { skip = false; }, 80); drop(h, ok); return; } if (!h.D) return; dotEnd(h.D); skip = true; setTimeout(() => { skip = false; }, 80);
     const p = dpGet(), row = p.steps[h.m], x0 = row[h.i], x = typeof x0 === 'object' ? { ...x0 } : { v: x0 };
     if (ok) { x.v = h.D.v; if (h.D.off) x.off = h.D.off; else delete x.off; row[h.i] = Object.keys(x).length > 1 ? x : x.v; dpPut(p); if (!dp.timer) { synth.ensure(); synth.drum(+h.m, x.v, 0, x); } }
     h.b.outerHTML = dpCell(row[h.i], h.m, h.i, dpBeatsPerBar(p));
