@@ -466,6 +466,33 @@ input[type=range] { accent-color: var(--gold); width: 100%; min-width: 0; }
 .dp-fx .seg button { padding: 5px 9px; font-size: 12px; }
 #bpFx { gap: 8px; }
 @media (max-width: 560px) { #bpVeil .dp-card > .note { display: none; } }
+/* the other pattern below, on the same columns */
+.pe-strip { position: sticky; bottom: 0; z-index: 4; display: grid; gap: 2px; width: max-content; min-width: 100%; margin-top: 8px; padding: 6px 0 4px; background: rgb(16,20,31); border-top: 1px solid rgba(220,185,120,.35); }
+.dp-grid .ps-head { display: block; }
+.ps-head button { position: sticky; left: 0; width: auto; height: auto; padding: 1px 4px; border: 0; background: none; color: var(--gold); font: 600 11.5px Inter, system-ui, sans-serif; cursor: pointer; }
+.ps-head button:hover { text-decoration: underline; }
+.pe-strip .ps-row > span { grid-row: 1; grid-column: 1; position: sticky; left: 0; z-index: 2; font-size: 9.5px; line-height: 11px; background: rgb(16,20,31); cursor: default; }
+.ps-row i { grid-row: 1; height: 11px; border-radius: 3px; }
+.ps-row .pb { background: rgba(255,255,255,.035); }
+.ps-row .pb.bar { box-shadow: inset 2px 0 0 rgba(220,185,120,.45); }
+.ps-row .ph { --c: rgb(240,200,121); z-index: 1; background: var(--c); opacity: calc(.3 + .7 * var(--a)); }
+/* the dot in a bar, while it is held */
+.dp-row button.on, .bn { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.dp-row button.on.hold, .bn.hold { outline: 2px solid #fff; outline-offset: 1px; opacity: 1; z-index: 5; cursor: move; }
+.vt-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; border: 2px solid #1b2130; box-shadow: 0 0 0 2px rgba(255,255,255,.35); pointer-events: none; }
+.vt-tip { position: fixed; z-index: 90; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 999px; background: rgb(28,34,50); border: 1px solid rgba(220,185,120,.6); color: var(--fg); font: 500 12px Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.vt-tip b { color: var(--gold); margin-right: 4px; }
+/* put a pattern into the track */
+.pe-track { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(220,185,120,.4); background: rgba(220,185,120,.06); font-size: 12.5px; color: var(--muted); }
+.pe-track[hidden], .pe-track label[hidden] { display: none; }
+.pe-track label { display: inline-flex; align-items: center; gap: 6px; }
+.pe-track input, .pe-track select { background: var(--glass); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); padding: 5px 6px; font: inherit; }
+.pe-track input { width: 58px; }
+.pe-track select option, .pe-track select optgroup, .dp-cfg select optgroup { background: #1b2131; color: var(--fg); }
+.pe-track .seg button { padding: 4px 10px; font-size: 12px; }
+.dp-acts .pe-tr { margin-right: auto; border-color: rgba(220,185,120,.5); color: var(--gold); }
+.dp-cfg select { max-width: 190px; }
+@media (max-width: 700px) { .dp-card { overflow-y: auto; } .dp-card > * { flex-shrink: 0; } .dp-grid { flex: none; height: 360px; } }
 .rhy-panel [data-rtab][hidden] { display: none; }
 .rhy-panel [data-rtab] { display: grid; gap: 10px; }
 /* the instrument picker opens in the middle of the window, below the header (the header is its containing block) */
@@ -1173,11 +1200,12 @@ header.bar.hide2 { display: none !important; }
           <span class="seg" id="dpLen"><button data-dp-bars="1">1 Takt</button><button data-dp-bars="2">2 Takte</button></span>
           <label class="dp-bpm">Tempo <input type="number" id="dpBpm" min="40" max="220" value="100"></label>
           <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="dpSwing" min="0" max="100" step="1" value="0"><b id="dpSwingV">0 %</b></label>
+          <label class="dp-bpm" title="Zeigt eine Basslinie darunter und spielt sie beim Probehören mit">Bass dazu <select id="dpWith"></select></label>
           <button class="btn primary" id="dpPlay">▶ Probehören</button>
         </div>
         <div class="dp-grid" id="dpGrid"></div>
         <div class="dp-add"><select id="dpAdd" aria-label="Weiteren Sound als Spur hinzufügen"></select><span class="dp-clip" id="dpClip" hidden></span></div>
-        <p class="note">Klick auf ein leeres Feld setzt einen Schlag. Klick auf einen Schlag öffnet ihn groß im Effekt-Editor: Lautstärke, Timing, Tonhöhe, Ausklang, Equalizer, Echo, Rauschen und Wirbel; ein Punkt im Feld zeigt, dass es Effekte hat. „Kopieren“ merkt sich einen Schlag mit allen Effekten, Shift+Klick auf ein Feld setzt ihn dort ein. Klick auf den Namen einer Spur spielt den Klang, ✕ entfernt die Spur. Alles wird sofort gespeichert und läuft als Schlagzeug mit jedem Lied mit.</p>
+        <p class="note">Klick auf ein leeres Feld setzt einen Schlag. Lange auf einen Schlag drücken zeigt einen Punkt: hoch und runter ziehen macht lauter und leiser, seitlich früher und später. Klick auf einen Schlag öffnet ihn groß im Effekt-Editor: Lautstärke, Timing, Tonhöhe, Ausklang, Equalizer, Echo, Rauschen und Wirbel; ein Punkt im Feld zeigt, dass es Effekte hat. „Kopieren“ merkt sich einen Schlag mit allen Effekten, Shift+Klick auf ein Feld setzt ihn dort ein. Klick auf den Namen einer Spur spielt den Klang, ✕ entfernt die Spur. Alles wird sofort gespeichert und läuft als Schlagzeug mit jedem Lied mit.</p>
         <div class="dp-fx" id="dpFx" hidden role="dialog" aria-label="Effekte für diesen Schlag">
           <div class="dp-fx-head"><b id="dpFxTitle">Schlag</b><button class="btn icon" id="dpFxClose" aria-label="Schließen">✕</button></div>
           <label>Lautstärke <input type="range" id="fxV" min="1" max="127"><output id="fxVo"></output></label>
@@ -1195,7 +1223,13 @@ header.bar.hide2 { display: none !important; }
           <div class="dp-fx-acts dp-fx-cp"><button class="btn" id="fxCopy" title="Diesen Schlag mit allen Effekten merken (Strg+C)">Kopieren</button><button class="btn" id="fxPaste" title="Gemerkten Schlag hier einsetzen (Strg+V)" disabled>Einsetzen</button></div>
           <div class="dp-fx-acts"><button class="btn" id="fxDel">Entfernen</button><button class="btn" id="fxTry">▶ Anhören</button><button class="btn primary" id="fxDone">Fertig</button></div>
         </div>
-        <div class="dp-acts"><button class="btn" id="dpDel">Pattern löschen</button><button class="btn" id="dpCopy">Kopie</button><button class="btn primary" id="dpDone">Fertig</button></div>
+        <div class="pe-track" id="dpTrack" hidden>
+          <label>von Takt <input type="number" id="dpTA" min="1" max="400" inputmode="numeric"></label><label>bis <input type="number" id="dpTB" min="1" max="400" inputmode="numeric"></label>
+          <label title="Wiederholungen klingen leicht anders: andere Lautstärken, kleine Zusätze, alle vier Takte ein Übergang">Variationen <span class="seg" id="dpTV"><button type="button" data-var="0">keine</button><button type="button" data-var="1">leicht</button><button type="button" data-var="2">mehr</button></span></label>
+          <label>in <select id="dpTS"></select></label>
+          <button type="button" class="btn primary" id="dpTGo">Einsetzen</button><span id="dpTN"></span>
+        </div>
+        <div class="dp-acts"><button class="btn pe-tr" id="dpTr">Zum Track hinzufügen</button><button class="btn" id="dpDel">Pattern löschen</button><button class="btn" id="dpCopy">Kopie</button><button class="btn primary" id="dpDone">Fertig</button></div>
       </div>
     </div>
     <div class="dp-veil" id="bpVeil" hidden>
@@ -1204,18 +1238,18 @@ header.bar.hide2 { display: none !important; }
         <div class="dp-cfg">
           <span class="seg" id="bpSig"><button data-bp-beats="3">3/4</button><button data-bp-beats="4">4/4</button></span>
           <span class="seg" id="bpLen"><button data-bp-bars="1">1 Takt</button><button data-bp-bars="2">2 Takte</button><button data-bp-bars="4">4 Takte</button></span>
-          <label class="dp-bpm">Klang <select id="bpSound"><option value="ebass">E-Bass</option><option value="upright">Kontrabass</option><option value="moogbass">Synth-Bass</option></select></label>
+          <label class="dp-bpm">Klang <select id="bpSound"></select></label>
           <label class="dp-bpm" title="Ein anderer Grundton verschiebt die ganze Basslinie mit">Grundton <select id="bpRoot"></select></label>
           <label class="dp-bpm" title="Zeigt nur die Töne dieser Tonleiter; gesetzte Noten bleiben immer sichtbar">Töne <select id="bpScale"><option value="all">alle</option><option value="dur">Dur</option><option value="moll">Moll</option><option value="penta">Moll-Pentatonik</option><option value="blues">Blues</option></select></label>
           <label class="dp-swing">Lautstärke <input type="range" id="bpVol" min="0" max="150" step="5" value="100"><b id="bpVolV">100 %</b></label>
           <label class="dp-bpm">Tempo <input type="number" id="bpBpm" min="40" max="220" value="100"></label>
           <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="bpSwing" min="0" max="100" step="1" value="0"><b id="bpSwingV">0 %</b></label>
-          <label class="dp-bpm" title="Spielt beim Probehören den gewählten Rhythmus mit (ohne Auswahl: Pop)"><input type="checkbox" id="bpDrums" checked style="width:auto"> mit Schlagzeug</label>
+          <label class="dp-bpm" title="Zeigt ein Schlagzeug-Pattern darunter und spielt es beim Probehören mit">Schlagzeug dazu <select id="bpWith"></select></label>
           <button class="btn primary" id="bpPlay">▶ Probehören</button>
         </div>
         <div class="dp-grid bp-grid" id="bpGrid"></div>
         <span class="dp-clip" id="bpClip" hidden style="justify-self:start;align-self:flex-start"></span>
-        <p class="note">Klick auf ein leeres Feld setzt einen Ton. Ziehen verschiebt ihn, am rechten Rand ziehen macht ihn länger. Klick auf einen Ton öffnet Spielweise, Übergang, Bending, Vibrato und Klang. Pfeiltasten verschieben den gewählten Ton, Shift+←/→ ändert die Länge, Entf löscht ihn. Ein Bass spielt immer nur einen Ton zugleich. Alles wird sofort gespeichert.</p>
+        <p class="note">Klick auf ein leeres Feld setzt einen Ton. Ziehen verschiebt ihn, am rechten Rand ziehen macht ihn länger. Lange drücken zeigt einen Punkt: hoch und runter für lauter und leiser, seitlich für früher und später. Klick auf einen Ton öffnet Spielweise, Übergang, Bending, Vibrato und Klang. Pfeiltasten verschieben den gewählten Ton, Shift+←/→ ändert die Länge, Entf löscht ihn. Ein Bass spielt immer nur einen Ton zugleich. Alles wird sofort gespeichert.</p>
         <div class="dp-fx" id="bpFx" hidden role="dialog" aria-label="Spielweise für diesen Ton">
           <div class="dp-fx-head"><b id="bpFxTitle">Ton</b><button class="btn icon" id="bpFxClose" aria-label="Schließen">✕</button></div>
           <div class="bp-art" id="bxArt"></div>
@@ -1231,7 +1265,13 @@ header.bar.hide2 { display: none !important; }
           <div class="dp-fx-acts dp-fx-cp"><button class="btn" id="bxCopy" title="Diesen Ton mit seiner Spielweise merken (Strg+C)">Kopieren</button><button class="btn" id="bxPaste" title="Gemerkte Spielweise auf diesen Ton übertragen (Strg+V)" disabled>Spielweise einsetzen</button></div>
           <div class="dp-fx-acts"><button class="btn" id="bxDel">Entfernen</button><button class="btn" id="bxTry">▶ Anhören</button><button class="btn primary" id="bxDone">Fertig</button></div>
         </div>
-        <div class="dp-acts"><button class="btn" id="bpDel">Pattern löschen</button><button class="btn" id="bpCopy">Kopie</button><button class="btn primary" id="bpDone">Fertig</button></div>
+        <div class="pe-track" id="bpTrack" hidden>
+          <label>von Takt <input type="number" id="bpTA" min="1" max="400" inputmode="numeric"></label><label>bis <input type="number" id="bpTB" min="1" max="400" inputmode="numeric"></label>
+          <label title="Wiederholungen klingen leicht anders: andere Lautstärken, kleine Zusätze, alle vier Takte ein Übergang">Variationen <span class="seg" id="bpTV"><button type="button" data-var="0">keine</button><button type="button" data-var="1">leicht</button><button type="button" data-var="2">mehr</button></span></label>
+          <label>in <select id="bpTS"></select></label>
+          <button type="button" class="btn primary" id="bpTGo">Einsetzen</button><span id="bpTN"></span>
+        </div>
+        <div class="dp-acts"><button class="btn pe-tr" id="bpTr">Zum Track hinzufügen</button><button class="btn" id="bpDel">Pattern löschen</button><button class="btn" id="bpCopy">Kopie</button><button class="btn primary" id="bpDone">Fertig</button></div>
       </div>
     </div>
   </main>
@@ -2111,6 +2151,14 @@ const synth = {
       }
     };
   },
+  // bowed and blown recordings differ a lot in loudness from note to note: this makes them even, measured on the part that is heard
+  even(buf, rate) {
+    const all = this._even || (this._even = new WeakMap()), key = Math.round(rate * 20); let by = all.get(buf); if (!by) all.set(buf, by = new Map());
+    if (!by.has(key)) { const d = buf.getChannelData(0), a = Math.floor(0.04 * rate * buf.sampleRate), z = Math.min(d.length, Math.floor((0.04 + 0.8 * rate) * buf.sampleRate)); let q = 0, pk = 0; for (let i = a; i < z; i++) { q += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } by.set(key, Math.min(12, 0.17 / (Math.sqrt(q / Math.max(1, z - a)) || 1), 0.62 / (pk || 1))); }
+    return by.get(key);
+  },
+  // the recordings a bass instrument needs
+  loadBass(kind) { const S = BASS_SND[kind]; if (!S || !this.ensure()) return; if (S.dir) this.loadOrch(S.dir); else if (S.piano) this.loadPiano(); },
   // one note of the bass line. n: how it is played (art), from (the pitch it is bound to by hammer-on, pull-off or slide),
   // sl (slides in from below / falls off at the end), bend (semitones), vib, tone (-1 dark … 1 bright), drive
   bass(kind, m, vel, at, dur, n = {}, gainMul = 1) {
@@ -2120,25 +2168,28 @@ const synth = {
     const G = x => { const g = c.createGain(); g.gain.value = x; return g; };
     const F = (type, fq, q, db) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = Math.min(16000, fq); if (q) b.Q.value = q; if (db) b.gain.value = db; return b; };
     const nodes = [], pitched = [], pre = G(1), out = G(0);   // pitched: [parameter, its value at the written pitch]
-    out.connect(this.bus.acc);
+    out.connect(this.bus[n.bus] || this.bus.acc);
     // the string: a recording, the plucked-string model, or oscillators
-    let lvl = Math.pow(vv, 1.3), sharp = 1;
-    if (kind === 'moogbass') {
-      [['sawtooth', 1.003, 0.5], ['sawtooth', 0.997, 0.5], ['square', 0.5, 0.45]].forEach(([type, r, a]) => { const o = c.createOscillator(); o.type = type; o.connect(G(a)).connect(pre); pitched.push([o.frequency, f * r]); nodes.push([o, 0]); });
-      lvl *= 0.24; sharp = 0.8;
+    const S = BASS_SND[kind] || BASS_SND.ebass, sharp = S.sharp || 1; let lvl = Math.pow(vv, 1.3);
+    if (S.osc) {
+      const os = S.osc.map(([type, r, a]) => { const o = c.createOscillator(); o.type = type; o.connect(G(a)).connect(pre); pitched.push([o.frequency, f * r]); nodes.push([o, 0]); return o; });
+      if (S.fm) { const mo = c.createOscillator(), mg = G(0), ix = f * S.fm[1] * (0.4 + 0.8 * vv); pitched.push([mo.frequency, f * S.fm[0]]); mg.gain.setValueAtTime(bound ? ix * 0.4 : ix, t0); mg.gain.exponentialRampToValueAtTime(ix * 0.12, t0 + S.fm[2]); mo.connect(mg); mg.connect(os[0].frequency); nodes.push([mo, 0]); }
+      lvl *= S.g;
     } else {
-      const set = kind === 'ebass' ? this.loadOrch('bass-electric') : null, src = c.createBufferSource(); let rate = harm ? 2 : 1;
+      const src = c.createBufferSource(), set = S.dir ? this.loadOrch(S.dir) : S.piano ? (this.piano.state === 'idle' && this.loadPiano(), this.piano) : null; let rate = harm ? 2 : 1, off = 0.09;
       if (set && set.state === 'ready') {
         let best = null; set.buf.forEach((_, k) => { if (best === null || Math.abs(k - m) < Math.abs(best - m)) best = k; });
-        src.buffer = set.buf.get(best); rate *= Math.pow(2, (m - best) / 12); lvl *= ORCH.ebass.layers[0].g || 1;
+        src.buffer = set.buf.get(best); rate *= Math.pow(2, (m - best) / 12); lvl *= S.att ? this.even(src.buffer, rate) : S.dir ? OL(S.dir).g * (S.g || 1) : 1.3; if (S.att) off = 0.12;
+        const lo = set.loop && set.loop.get(best); if (lo) { src.loop = true; src.loopStart = lo[0]; src.loopEnd = lo[1]; off = 0.3; }
       } else { src.buffer = this.pluck('upright', m); lvl *= 0.28; }
       // a bound note has no new attack: it starts behind the pluck in the recording
-      src.connect(pre); pitched.push([src.playbackRate, rate]); nodes.push([src, bound ? 0.09 : 0]);
-      if (kind === 'upright') { const b = F('peaking', 98, 2, 6), d = F('peaking', 205, 1.6, 3); pre._out = d; pre.connect(b).connect(d); }
+      src.connect(pre); pitched.push([src.playbackRate, rate]); nodes.push([src, bound ? off : 0]);
+      if (S.pluck) { const b = F('peaking', 98, 2, 6), d = F('peaking', 205, 1.6, 3); pre._out = d; pre.connect(b).connect(d); }
     }
+    if (S.decay) { pre.gain.setValueAtTime(1, t0); pre.gain.exponentialRampToValueAtTime(0.001, t0 + S.decay); }
     // the pitch over time, in semitones around the written note
-    const pts = [[t0, bound ? n.from - m : n.sl === 'in' ? -4 : 0]];
-    if (pts[0][1]) pts.push([t0 + Math.min(dur * 0.6, bound && n.con === 'hammer' ? 0.012 : 0.05 + Math.min(0.13, Math.abs(pts[0][1]) * 0.014)), 0]);
+    const pts = [[t0, bound ? n.from - m : n.sl === 'in' ? -4 : S.drop || 0]];
+    if (pts[0][1]) pts.push([t0 + Math.min(dur * 0.6, bound && n.con === 'hammer' ? 0.012 : S.drop && !bound && n.sl !== 'in' ? 0.045 : 0.05 + Math.min(0.13, Math.abs(pts[0][1]) * 0.014)), 0]);
     if (n.bend) { const a = Math.max(pts[pts.length - 1][0], t0 + dur * 0.12); pts.push([a, 0], [a + Math.min(0.35, dur * 0.45), n.bend]); }
     if (n.sl === 'out') { const last = pts[pts.length - 1], a = Math.max(last[0], t1 - Math.min(0.28, dur * 0.45)); pts.push([a, last[1]], [t1 + 0.05, last[1] - 8]); }
     pitched.forEach(([p, base]) => {
@@ -2147,7 +2198,8 @@ const synth = {
     if (n.vib) { const l = c.createOscillator(); l.frequency.value = 5.4; nodes.push([l, 0]); pitched.forEach(([p, base]) => { const g = G(0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(base * 0.03 * n.vib, t0 + Math.min(0.25, dur * 0.4)); l.connect(g).connect(p); }); }
     // the playing hand: [filter at the attack, filter afterwards, seconds until then, how long it rings]
     const H = { finger: [1100 + 3200 * vv, 1000, 0.3, 0], pick: [2600 + 5000 * vv, 1900, 0.35, 0], slap: [5200 + 5000 * vv, 2300, 0.28, 0], pop: [7000 + 5000 * vv, 3200, 0.22, 0], mute: [520 + 900 * vv, 320, 0.09, 0.24], ghost: [900, 420, 0.04, 0.07], harm: [6500, 3800, 0.5, 0] }[art];
-    const br = Math.pow(2, (n.tone || 0) * 1.6) * sharp, lp = F('lowpass', 1000, kind === 'moogbass' ? 4 : 0.8);
+    const br = Math.pow(2, (n.tone || 0) * 1.6) * sharp, lp = F('lowpass', 1000, S.q || 0.8);
+    if (S.sweep) { H[0] = f * S.sweep[0] * (0.3 + 0.7 * vv); H[1] = f * S.sweep[1]; H[2] = S.sweep[2]; }
     lp.frequency.setValueAtTime(Math.min(16000, Math.max(120, (bound ? H[1] * 1.3 : H[0]) * br)), t0); lp.frequency.exponentialRampToValueAtTime(Math.min(16000, Math.max(f * 1.2, H[1] * br)), t0 + H[2]);
     let x = (pre._out || pre).connect(lp); const chain = b => { x = x.connect(b); };
     if (art === 'slap') { chain(F('peaking', 600, 0.9, -8)); chain(F('lowshelf', 110, 0, 4)); chain(F('highshelf', 2800, 0, 6)); }
@@ -2164,9 +2216,9 @@ const synth = {
     }
     x.connect(out);
     const peak = lvl * gainMul * (bound ? 0.8 : 1) * ({ slap: 1.1, pop: 0.95, ghost: 0.75, mute: 1.15, harm: 0.8 }[art] || 1), end = H[3] ? Math.min(t1, t0 + H[3]) : t1;
-    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(peak, t0 + (bound ? 0.014 : 0.003));
+    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(peak, t0 + Math.min(dur * 0.5, bound ? 0.014 : S.att || 0.003));
     if (H[3]) out.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.05), Math.max(t0 + 0.02, end));
-    out.gain.setTargetAtTime(0, Math.max(t0 + 0.02, end), n.sl === 'out' ? 0.04 : 0.02);
+    out.gain.setTargetAtTime(0, Math.max(t0 + 0.02, end), n.sl === 'out' ? 0.04 : S.rel || 0.02);
     nodes.forEach(([s, offset]) => { if (s.buffer) s.start(t0, offset); else s.start(t0); s.stop(t1 + 0.3); });
     const v = { stop: when => { const q = Math.max(when || 0, c.currentTime); holdAt(out.gain, q); out.gain.setTargetAtTime(0, q, 0.02); nodes.forEach(([s]) => { try { s.stop(q + 0.15); } catch (e) {} }); } };
     this.auto.add(v); setTimeout(() => { this.auto.delete(v); out.disconnect(); }, (t1 - c.currentTime + 0.6) * 1000);
@@ -2835,6 +2887,20 @@ function grooveHits(b0, b1, speed, at0) {
 const BASS_LO = 28, BASS_HI = 55;   // open E string up to G on the G string
 const BASS_ART = [['finger', 'Finger', ''], ['pick', 'Plektrum', '▾'], ['slap', 'Slap', 'S'], ['pop', 'Pop', 'P'], ['mute', 'Palm Mute', 'PM'], ['ghost', 'Ghost', '×'], ['harm', 'Flageolett', '◇']];
 const BASS_SCALES = { dur: [0, 2, 4, 5, 7, 9, 11], moll: [0, 2, 3, 5, 7, 8, 10], penta: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10] };
+// what can play the bass line. app: the app's own instrument closest to it (picture, keys and tracks); dir: recordings; osc: [wave, ratio, loudness]
+const BASS_SND = {
+  ebass: { n: 'E-Bass', grp: 'Saiten', app: 'ebass', dir: 'bass-electric' }, upright: { n: 'Kontrabass gezupft', grp: 'Saiten', app: 'upright', pluck: 'upright', g: 0.28 },
+  contrabass: { n: 'Kontrabass gestrichen', grp: 'Saiten', app: 'contrabass', dir: 'contrabass', att: 0.05, rel: 0.06, sharp: 1.6 }, cello: { n: 'Cello', grp: 'Saiten', app: 'cello', dir: 'cello', att: 0.05, rel: 0.07, sharp: 2 },
+  guitar: { n: 'Gitarre', grp: 'Saiten', app: 'guitar', dir: 'guitar-nylon', sharp: 1.7 },
+  tuba: { n: 'Tuba', grp: 'Bläser', app: 'tuba', dir: 'tuba', att: 0.03, rel: 0.05, sharp: 1.2 }, trombone: { n: 'Posaune', grp: 'Bläser', app: 'trombone', dir: 'trombone', att: 0.03, rel: 0.04, sharp: 1.8 },
+  sax: { n: 'Baritonsax', grp: 'Bläser', app: 'sax', dir: 'saxophone', att: 0.02, rel: 0.04, sharp: 1.8 }, clarinet: { n: 'Bassklarinette', grp: 'Bläser', app: 'clarinet', dir: 'clarinet', att: 0.03, rel: 0.04, sharp: 1.6 },
+  piano: { n: 'Klavier (linke Hand)', grp: 'Tasten', app: 'concert', piano: 1, sharp: 1.8, rel: 0.05 }, pedal: { n: 'Orgelpedal', grp: 'Tasten', app: 'organ', osc: [['sine', 1, 1], ['sine', 2, 0.45], ['sine', 3, 0.12], ['sine', 4, 0.16]], att: 0.012, g: 0.3, rel: 0.03, sharp: 1.5 },
+  epiano: { n: 'E-Piano', grp: 'Tasten', app: 'epiano', osc: [['sine', 1, 1]], fm: [1, 1.8, 0.7], decay: 3, g: 0.42, sharp: 2 }, clav: { n: 'Clavinet', grp: 'Tasten', app: 'clav', osc: [['sawtooth', 1, 0.5], ['square', 1.001, 0.35]], decay: 1.6, g: 0.4, q: 2, sharp: 1.9 },
+  marimba: { n: 'Marimba', grp: 'Tasten', app: 'marimba', osc: [['sine', 1, 1], ['sine', 3.93, 0.25]], decay: 0.9, g: 0.5, sharp: 1.6 },
+  moogbass: { n: 'Analog-Bass', grp: 'Synthesizer', app: 'moogbass', osc: [['sawtooth', 1.003, 0.5], ['sawtooth', 0.997, 0.5], ['square', 0.5, 0.45]], g: 0.24, q: 4, sharp: 0.8 }, sub808: { n: '808', grp: 'Synthesizer', app: 'moogbass', osc: [['sine', 1, 1], ['triangle', 1, 0.12]], drop: 14, decay: 2.2, g: 0.55, rel: 0.05 },
+  acid: { n: 'Acid', grp: 'Synthesizer', app: 'moogbass', osc: [['sawtooth', 1, 0.8]], q: 13, sweep: [16, 3, 0.2], g: 0.2 }, reese: { n: 'Reese', grp: 'Synthesizer', app: 'moogbass', osc: [['sawtooth', 1.009, 0.5], ['sawtooth', 0.991, 0.5], ['sawtooth', 1.0035, 0.3], ['sine', 0.5, 0.4]], g: 0.26, q: 1.5, sharp: 0.8 },
+  fm: { n: 'FM-Bass', grp: 'Synthesizer', app: 'moogbass', osc: [['sine', 1, 1]], fm: [2, 3.2, 0.18], decay: 2.4, g: 0.42, sharp: 2.4 }
+};
 const bassLine = (name, root, sound, bars, list) => ({ name, root, sound, beats: bars * 4, bar: 4, swing: 0, scale: 'all', vol: 100, notes: list.map(([i, len, m, v, o]) => ({ i, len, m, v, ...o })) });
 const BASSLINES = {
   rock: bassLine('Achtel-Rock', 9, 'ebass', 1, [0, 2, 4, 6, 8, 10, 12, 14].map((i, k) => [i, 2, k < 6 ? 33 : k === 6 ? 31 : 32, k % 2 ? 84 : 106, { art: 'pick' }])),
@@ -2842,7 +2908,10 @@ const BASSLINES = {
   disco: bassLine('Disco-Oktaven', 9, 'ebass', 1, [0, 2, 4, 6, 8, 10, 12, 14].map((i, k) => [i, k % 2 ? 1 : 2, k % 2 ? 45 : 33, k % 2 ? 90 : 108, {}])),
   walking: bassLine('Walking Bass', 0, 'upright', 2, [[0, 4, 36, 104, {}], [4, 3, 40, 96, {}], [7, 1, 40, 60, { art: 'ghost', off: -0.33 }], [8, 4, 43, 102, {}], [12, 4, 45, 96, {}], [16, 4, 46, 104, {}], [20, 4, 45, 96, {}], [24, 3, 43, 102, {}], [27, 1, 43, 60, { art: 'ghost', off: -0.33 }], [28, 4, 40, 96, {}]]),
   reggae: bassLine('Reggae', 9, 'ebass', 1, [[0, 3, 33, 112, { tone: -0.6 }], [4, 2, 33, 96, { tone: -0.6 }], [6, 2, 36, 100, { tone: -0.6 }], [10, 2, 40, 104, { tone: -0.6 }], [12, 3, 38, 100, { tone: -0.6, con: 'slide' }]]),
-  sub: bassLine('Hip-Hop Synth', 9, 'moogbass', 1, [[0, 5, 33, 114, { tone: -0.5 }], [6, 2, 33, 92, { tone: -0.5 }], [10, 3, 36, 108, { tone: -0.5, con: 'slide' }], [13, 3, 31, 100, { tone: -0.5, con: 'slide' }]])
+  polka: bassLine('Polka-Tuba', 0, 'tuba', 2, [[0, 3, 36, 110, {}], [4, 2, 31, 88, {}], [8, 3, 36, 104, {}], [12, 2, 31, 88, {}], [16, 3, 31, 108, {}], [20, 2, 38, 90, {}], [24, 2, 31, 100, {}], [26, 2, 33, 92, {}], [28, 3, 35, 98, {}]]),
+  boogie: bassLine('Boogie-Klavier', 0, 'piano', 1, [36, 40, 43, 45, 46, 45, 43, 40].map((m, k) => [k * 2, 2, m, k % 2 ? 84 : 104, {}])),
+  acid: bassLine('Acid', 9, 'acid', 1, [[0, 1, 33, 112, {}], [2, 1, 33, 84, {}], [3, 1, 45, 104, {}], [4, 2, 33, 92, { con: 'slide' }], [6, 1, 36, 108, {}], [8, 1, 33, 88, {}], [10, 1, 33, 112, { tone: 0.5 }], [11, 2, 43, 100, { con: 'slide' }], [14, 1, 40, 92, {}], [15, 1, 31, 84, {}]]),
+  sub: bassLine('Hip-Hop 808', 9, 'sub808', 1, [[0, 5, 33, 114, { tone: -0.5 }], [6, 2, 33, 92, { tone: -0.5 }], [10, 3, 36, 108, { tone: -0.5, con: 'slide' }], [13, 3, 31, 100, { tone: -0.5, con: 'slide' }]])
 };
 const bassPats = () => store.get('bassPats', []);
 const bassOf = v => typeof v !== 'string' ? null : v.startsWith('b:') ? bassPats().find(x => 'b:' + x.id === v) : BASSLINES[v] || null;
@@ -3233,6 +3302,12 @@ function drawSeq() {
     }
   };
   song.parts.forEach((p, i) => { if (!rows[i]) return; sx.globalAlpha = p.vol === 0 ? 0.25 : 1; lane(rows[i], p.notes, null); sx.globalAlpha = 1; });
+  // the patterns in the tracks: a frame with the name; a click opens the pattern
+  for (const { c, pi, a, b } of clipBoxes()) {
+    if (!rows[pi]) continue; const r = rows[pi].getBoundingClientRect(), y = r.top - dTop, x1 = xOf(a) + 1, x2 = xOf(b) - 1; if (x2 < 0 || x1 > w) continue;
+    sx.fillStyle = 'rgba(220,185,120,.09)'; sx.strokeStyle = 'rgba(220,185,120,.6)'; sx.lineWidth = 1; rr2(x1, y + 2, Math.max(3, x2 - x1), r.height - 5, 5); sx.fill(); sx.stroke();
+    const txt = c.pat.name + ' ✎'; sx.font = '600 10px Inter, system-ui, sans-serif'; sx.textBaseline = 'top'; const tw = sx.measureText(txt).width; if (tw + 12 < x2 - x1) { const tx = Math.max(x1, 0); sx.fillStyle = 'rgba(16,20,31,.8)'; rr2(tx + 3, y + 4, tw + 8, 13, 4); sx.fill(); sx.fillStyle = '#e8cd96'; sx.fillText(txt, tx + 7, y + 6); }
+  }
   if (rec && rec.overdub && rows[song.parts.length]) {
     // what you are playing right now, held keys growing to the playhead
     lane(rows[song.parts.length], tempNotes() || [], '#ff6b7a', true);
@@ -3279,13 +3354,13 @@ seqCv.addEventListener('pointerdown', e => {
   seqDrag = { pi, a: tm, x: e.clientX, moved: false }; seqCv.setPointerCapture(e.pointerId);
 });
 seqCv.addEventListener('pointermove', e => {
-  if (!seqDrag) return;
+  if (!seqDrag) { const c = song && seqGeo && !rec && song.clips ? clipAt(seqLane(e), seqTime(e)) : null; seqCv.title = c ? `${c.pat.name}, Takt ${c.from}–${c.to}: klicken öffnet das Pattern` : ''; return; }
   if (Math.abs(e.clientX - seqDrag.x) > 6 && seqDrag.pi >= 0) seqDrag.moved = true;
   if (seqDrag.moved) { const a = snapBeat(seqDrag.a), b = snapBeat(seqTime(e)); seqSel = { pi: seqDrag.pi, a: Math.min(a, b), b: Math.max(a, b) }; cutBarSync(); }
 });
 seqCv.addEventListener('pointerup', e => {
   if (!seqDrag) return; const d = seqDrag; seqDrag = null;
-  if (!d.moved) { seqSel = null; cutBarSync(); seek(seqTime(e), true); return; }
+  if (!d.moved) { seqSel = null; cutBarSync(); const c = clipAt(d.pi, seqTime(e)); if (c) clipOpen(c); else seek(seqTime(e), true); return; }
   if (seqSel && seqSel.b - seqSel.a < 0.05) { seqSel = null; } cutBarSync();
 });
 function cutBarSync() {
@@ -3303,9 +3378,9 @@ function cutEdit(op) {
   const S = seqSel; if (!S) return;
   const parts = song.parts.map(p => ({ ...p, notes: p.notes.map(n => ({ ...n })) })), p = parts[S.pi], len = S.b - S.a;
   const inside = n => n.start >= S.a - 1e-6 && n.start < S.b - 1e-6;
-  if (op === 'copy') { seqClip = { len, notes: p.notes.filter(inside).map(n => ({ ...n, start: n.start - S.a, end: Math.min(n.end, S.b) - S.a })) }; cutBarSync(); return; }
+  if (op === 'copy') { seqClip = { len, notes: p.notes.filter(inside).map(n => ({ ...n, c: undefined, start: n.start - S.a, end: Math.min(n.end, S.b) - S.a })) }; cutBarSync(); return; }
   if (op === 'del') { p.notes = p.notes.filter(n => !inside(n)); p.notes.forEach(n => { if (n.start < S.a && n.end > S.a) n.end = S.a; }); }
-  if (op === 'dup') { const add = p.notes.filter(inside).map(n => ({ ...n, start: n.start + len, end: Math.min(n.end, S.b) + len })); p.notes = p.notes.filter(n => !(n.start >= S.b - 1e-6 && n.start < S.b + len - 1e-6)).concat(add); seqSel = { ...S, a: S.b, b: S.b + len }; }
+  if (op === 'dup') { const add = p.notes.filter(inside).map(n => ({ ...n, c: undefined, start: n.start + len, end: Math.min(n.end, S.b) + len })); p.notes = p.notes.filter(n => !(n.start >= S.b - 1e-6 && n.start < S.b + len - 1e-6)).concat(add); seqSel = { ...S, a: S.b, b: S.b + len }; }
   if (op === 'paste') { if (!seqClip) return; const at = snapBeat(t); p.notes = p.notes.filter(n => !(n.start >= at - 1e-6 && n.start < at + seqClip.len - 1e-6)).concat(seqClip.notes.map(n => ({ ...n, start: n.start + at, end: n.end + at }))); seqSel = { ...S, a: at, b: at + seqClip.len }; }
   if (!p.notes.length && parts.length > 1 && op === 'del') { /* an emptied track stays, so it can be filled again */ }
   p.notes.sort((x, y) => x.start - y.start || x.midi - y.midi);
@@ -4289,10 +4364,11 @@ function advance(dt) {
     const n = song.all[audIdx++];
     if (n.start < t - 0.05) continue;
     const role = rn(n), when = audioAt(n.start);
-    if (role === 'M') { if (settings.drums !== 'off' && !waitish() && n.part.drum && n.part.vol !== 0) synth.drum(n.midi, Math.round(n.vel * (n.part.vol ?? 100) / 100), when); continue; }
+    if (role === 'M') { if (settings.drums !== 'off' && !waitish() && n.part.drum && n.part.vol !== 0) { if (n.x && n.x.echo && song.beats[1]) synth._spb = (song.beats[1].time - song.beats[0].time) / sp; synth.drum(n.midi, Math.max(1, Math.round(n.vel * (n.part.vol ?? 100) / 100)), when, n.x); } continue; }
     const dur = (n.end - n.start) / sp;
     const bus = (handRole(role) && (settings.mode === 'watch' || youRole(role))) ? 'guide' : 'acc';
-    if ((bus === 'acc' || settings.volGuide > 0) && n.part.vol !== 0) synth.at(when, () => synth.playAuto(n.midi, n.vel, dur, (n.part.vol ?? 100) / 100, bus, n.part.sound));
+    if ((bus === 'acc' || settings.volGuide > 0) && n.part.vol !== 0) { if (n.x && n.x.b && BASS_SND[n.x.s] && n.part.sound === BASS_SND[n.x.s].app) synth.bass(n.x.s, n.midi, n.vel, when, dur, { ...n.x, bus }, (n.x.g ?? 1) * (n.part.vol ?? 100) / 100);
+      else synth.at(when, () => synth.playAuto(n.midi, n.vel, dur, (n.part.vol ?? 100) / 100, bus, n.part.sound)); }
   }
   while (autoIdx < song.all.length && song.all[autoIdx].start < nt) {
     const n = song.all[autoIdx++];
@@ -5007,8 +5083,8 @@ function mergeParts(i, j) {
 $('#tdMergeGo').onclick = () => { const i = tdIdx, j = +$('#tdMerge').value; tdClose(); mergeParts(i, j); };
 // a second click within 3 s really deletes (no browser dialogs)
 function confirmDel(b) { if (b.dataset.armed) return true; b.dataset.armed = 1; b.textContent = '?'; b.title = 'Zum Löschen noch einmal klicken'; setTimeout(() => { delete b.dataset.armed; b.textContent = '✕'; }, 3000); return false; }
-// a stored note: pitch, start, end, velocity, track, and if set its hand (R/L) and finger (1–5)
-function noteRow(n, pi) { const r = [n.midi, +n.start.toFixed(3), +n.end.toFixed(3), n.vel, pi]; if (n.h || n.f) r.push(n.h || 0, n.f || 0); return r; }
+// a stored note: pitch, start, end, velocity, track, and if set its hand (R/L), finger (1–5), pattern clip and way of playing
+function noteRow(n, pi) { const r = [n.midi, +n.start.toFixed(3), +n.end.toFixed(3), n.vel, pi]; if (n.h || n.f || n.c || n.x) r.push(n.h || 0, n.f || 0); if (n.c || n.x) r.push(n.c || 0, n.x || 0); return r; }
 // a new piece is called after the moment it was recorded; a click on the title gives it a name
 const recName = (d = new Date()) => 'Aufnahme vom ' + d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 function songItem(parts) {
@@ -5018,6 +5094,8 @@ function songItem(parts) {
   if (!item) { item = { id: Date.now(), name: song.blank ? song.title : (song.title.replace(/ \((bearbeitet|mehrspurig)\)$/, '') + ' (mehrspurig)').slice(0, 40) }; if (song.blank) Object.assign(item, song.blank); list.unshift(item); }
   item.notes = []; parts.forEach((p, pi) => p.notes.forEach(n => item.notes.push(noteRow(n, pi))));
   item.parts = parts.map(p => ({ name: p.name, role: p.role, program: p.program || 0, drum: !!p.drum, sound: p.sound, vol: p.vol }));
+  // the patterns in the tracks, as long as notes of them are left
+  { const has = new Set(parts.flatMap(p => p.notes.map(n => n.c))); item.clips = (song.clips || []).filter(c => has.has(c.id)); if (!item.clips.length) delete item.clips; } if (song.sound) item.sound = song.sound;
   item.meta = { spell: song.spell, swing: song.swing, keySf: song.keySf, split: song.split };
   if (!item.bpm) item.beats = song.beats.map(b => [+b.time.toFixed(3), b.bar ? 1 : 0, b.n, b.d]);
   store.set('recordings', list.slice(0, 60));
@@ -5784,11 +5862,11 @@ function loadRecording(item) {
   if (item.parts) {
     // an edited version keeps its hands and its bars
     const parts = item.parts.map(p => ({ name: p.name, ch: 0, program: p.program || 0, drum: !!p.drum, role: p.role, sound: p.sound, vol: p.vol, notes: [] }));
-    item.notes.forEach(([midi, start, end, vel, pi, h, f]) => { const n = { midi, start, end, vel }; if (h) n.h = h; if (f) n.f = f; (parts[pi] || parts[0]).notes.push(n); });
+    item.notes.forEach(([midi, start, end, vel, pi, h, f, c, x]) => { const n = { midi, start, end, vel }; if (h) n.h = h; if (f) n.f = f; if (c) n.c = c; if (x) n.x = x; (parts[pi] || parts[0]).notes.push(n); });
     parts.forEach(p => p.notes.sort((a, b) => a.start - b.start || a.midi - b.midi));
     if (item.bpm && !beats.length) { const spb = 60 / item.bpm, [n, d] = item.sig, end = item.notes.reduce((m, x) => Math.max(m, x[2]), 0) + spb * n; for (let i = 0; i * spb <= end; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d }); }
     const s = makeSongFinal(item.name, parts.filter(p => p.notes.length), beats, (item.meta && item.meta.keySf) || 0, { spell: item.meta && item.meta.spell, swing: item.meta && item.meta.swing });
-    s.source = 'Eigene Version'; s.recId = item.id; s.metro = !!item.bpm; if (item.meta && item.meta.split != null) s.split = item.meta.split;
+    s.source = 'Eigene Version'; s.recId = item.id; s.metro = !!item.bpm; if (item.clips) s.clips = clone(item.clips); if (item.sound) s.sound = item.sound; if (item.meta && item.meta.split != null) s.split = item.meta.split;
     if (item.blank) s.source = 'Eigene Aufnahme · ' + item.blank.bpm + ' BPM, ' + item.blank.sig.join('/');
     loadSong(s); return;
   }
@@ -5983,17 +6061,17 @@ $('#instGrid').innerHTML = [...$('#soundSel').querySelectorAll('optgroup')].map(
 }).join('');
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /* ---------- drum pattern editor ---------- */
-const dp = { id: null, timer: 0, a0: 0, next: 0, spb: 0.6 };
-function dpGet() { return drumPats().find(x => x.id === dp.id); }
-function dpPut(p) { const list = drumPats(), i = list.findIndex(x => x.id === p.id); if (i < 0) list.push(p); else list[i] = p; store.set('drumPats', list); }
+const dp = { id: null, tmp: null, clip: null, with: null, vary: 0, timer: 0, a0: 0, next: 0, spb: 0.6 };
+function dpGet() { return dp.tmp || drumPats().find(x => x.id === dp.id); }
+function dpPut(p) { if (dp.tmp && p.id === dp.tmp.id) { dp.tmp = p; return; } const list = drumPats(), i = list.findIndex(x => x.id === p.id); if (i < 0) list.push(p); else list[i] = p; store.set('drumPats', list); }
 function dpNew() {
-  const n = drumPats().length + 1, steps = {};
+  const steps = {};
   DP_ROWS.forEach(([m]) => steps[m] = new Array(16).fill(0));
   [0, 8].forEach(i => steps[36][i] = 127); [4, 12].forEach(i => steps[38][i] = 100); for (let i = 0; i < 16; i += 2) steps[42][i] = i % 4 ? 60 : 100;
-  return { id: Date.now().toString(36), name: 'Mein Pattern ' + n, beats: 4, steps, rows: DP_ROWS.map(r => r[0]), swing: 0 };
+  return { id: Date.now().toString(36), name: patName('Pop', 'drum'), beats: 4, steps, rows: DP_ROWS.map(r => r[0]), swing: 0 };
 }
 // a built-in groove as a pattern of its own: every hit goes to the nearest sixteenth and keeps its exact time as a timing shift
-function dpFromGroove(k) {
+function dpFromGroove(k, name) {
   const G = GROOVES[k], bar = k === 'waltz' ? 3 : 4, d = DRUMS.find(x => x[0] === k), steps = {};
   const row = m => steps[m] || (steps[m] = new Array(bar * 4).fill(0)); DP_ROWS.forEach(([m]) => row(m));
   for (let b = 0; b < bar; b++) G(b, bar, b).forEach(([fr, m, v]) => {
@@ -6003,19 +6081,21 @@ function dpFromGroove(k) {
     const r = hv(row(m)[i]) && m === 42 ? row(44) : row(m); r[i] = off ? { v, off } : v;
   });
   const order = m => DRUM_SOUNDS.findIndex(x => x[0] === m);
-  return { id: Date.now().toString(36), name: ('Mein ' + (d ? d[1].replace('&amp;', '&') : k)).slice(0, 24), beats: bar, bar, steps, rows: Object.keys(steps).map(Number).sort((a, b) => order(a) - order(b)), swing: 0 };
+  return { id: Date.now().toString(36), name: name || patName(d ? d[1].replace('&amp;', '&') : k, 'drum'), beats: bar, bar, steps, rows: Object.keys(steps).map(Number).sort((a, b) => order(a) - order(b)), swing: 0 };
 }
-function dpOpen(id) {
+function dpOpen(id, back) {
   let p = id ? drumPats().find(x => x.id === id) : null;
   if (!p) { p = dpNew(); dpPut(p); }
-  dp.id = p.id; settings.drums = 'p:' + p.id; saveSettings(); renderDrumLists(); syncInst();
-  document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
-  if (document.activeElement) document.activeElement.blur();
+  dp.id = p.id; settings.drums = 'p:' + p.id; saveSettings(); renderDrumLists(); syncInst(); dpShow(back);
+}
+function dpShow(back) {
+  const p = dpGet(); document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
+  if (document.activeElement) document.activeElement.blur(); if (playing) setPlaying(false);
   $('#dpVeil').hidden = false; $('#dpName').value = p.name;
   $('#dpBpm').value = song && song.beats.length > 1 ? Math.round(60 / (song.beats[1].time - song.beats[0].time)) : 100;
-  dpRender();
+  withPick('drum', back); { const q = patBy('bass', dp.with); if (q) synth.loadBass(q.sound); } $('#dpTrack').hidden = true; trackRow('drum'); dpRender();
 }
-function dpClose() { fxClose(); dpStop(); $('#dpVeil').hidden = true; renderDrumLists(); syncInst(); }
+function dpClose() { fxClose(); dpStop(); $('#dpVeil').hidden = true; clipLeave('drum'); renderDrumLists(); syncInst(); }
 function dpBeatsPerBar(p) { return p.bar || (p.beats % 3 === 0 && p.beats !== 12 ? 3 : 4); }
 const dpRows = p => p.rows || DP_ROWS.map(r => r[0]);
 function dpCell(x, m, i, bar) {
@@ -6033,6 +6113,7 @@ function dpRender() {
     Array.from({ length: steps }, (_, i) => dpCell((p.steps[m] || [])[i], m, i, bar)).join('') + '</div>').join('');
   const have = new Set(dpRows(p));
   $('#dpAdd').innerHTML = '<option value="">＋ Sound als Spur hinzufügen …</option>' + DRUM_SOUNDS.filter(([m]) => !have.has(m)).map(([m, nm]) => `<option value="${m}">${nm}</option>`).join('');
+  withStrip('drum');
 }
 function dpResize(bar, bars) {
   const p = dpGet(); if (!p) return;
@@ -6123,7 +6204,7 @@ $('#fxDel').onclick = () => { const p = dpGet(); p.steps[fx.m][fx.i] = 0; dpPut(
 $('#dpName').oninput = e => { const p = dpGet(); if (!p) return; p.name = e.target.value.trim() || 'Pattern'; dpPut(p); };
 $('#dpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(+b.dataset.dpBeats, p.beats / dpBeatsPerBar(p) >= 2 ? 2 : 1); };
 $('#dpLen').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(dpBeatsPerBar(p), +b.dataset.dpBars); };
-function dpStop() { clearInterval(dp.timer); dp.timer = 0; $('#dpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#dpGrid .now').forEach(x => x.classList.remove('now')); }
+function dpStop() { clearInterval(dp.timer); if (dp.timer) synth.stopAuto(); dp.timer = 0; $('#dpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#dpGrid .now').forEach(x => x.classList.remove('now')); }
 $('#dpPlay').onclick = () => {
   if (dp.timer) { dpStop(); return; }
   if (!synth.ensure()) return;
@@ -6134,7 +6215,7 @@ $('#dpPlay').onclick = () => {
     const spb = 60 / Math.max(40, Math.min(220, +$('#dpBpm').value || 100)), st = spb / 4, steps = p.beats * 4;
     // a whole beat at a time, so swing and timing shifts land where they belong
     while (dp.a0 + dp.next * spb < c.currentTime + 0.2) {
-      synth._spb = spb; const t0 = dp.a0 + dp.next * spb; patHits(p, dp.next % p.beats).forEach(([fr, m, v, f]) => synth.drum(m, v, t0 + fr * spb, f));
+      synth._spb = spb; const t0 = dp.a0 + dp.next * spb; patHits(p, dp.next % p.beats).forEach(([fr, m, v, f]) => synth.drum(m, v, t0 + fr * spb, f)); withBeat('drum', dp.next, t0, spb);
       dp.next++;
     }
     // the column that sounds now
@@ -6145,36 +6226,42 @@ $('#dpPlay').onclick = () => {
 $('#dpBpm').onchange = () => { if (dp.timer) { dpStop(); $('#dpPlay').click(); } };
 $('#dpDone').onclick = dpClose; $('#dpClose').onclick = dpClose;
 $('#dpVeil').addEventListener('pointerdown', e => { if (e.target === $('#dpVeil')) dpClose(); });
-$('#dpCopy').onclick = () => { const p = dpGet(); if (!p) return; const q = JSON.parse(JSON.stringify(p)); q.id = Date.now().toString(36); q.name = (p.name + ' (Kopie)').slice(0, 24); dpPut(q); dpOpen(q.id); };
+$('#dpCopy').onclick = () => { const p = dpGet(); if (!p) return; const q = clone(p); q.id = Date.now().toString(36); q.name = patName(p.name, 'drum'); dpPut(q); if (dp.clip) { $('#dpCopy').textContent = 'Gespeichert: ' + q.name; return; } dpOpen(q.id); };
 $('#dpDel').onclick = () => {
-  const b = $('#dpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Pattern löschen'; }, 3000); return; }
+  const b = $('#dpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; const was = b.textContent; b.textContent = 'Wirklich?'; setTimeout(() => { if (b.dataset.armed) b.textContent = was; delete b.dataset.armed; }, 3000); return; }
   delete b.dataset.armed; b.textContent = 'Pattern löschen';
+  if (dp.clip) { const c = dp.clip; dp.clip = null; dp.tmp = null; dpClose(); clipDrop(c); return; }
   store.set('drumPats', drumPats().filter(x => x.id !== dp.id)); settings.drums = 'file'; saveSettings(); $('#drumSel').value = 'file'; dpClose();
 };
 /* ---------- bass pattern editor ---------- */
-const bed = { id: null, sel: null, clip: null, timer: 0, a0: 0, next: 0, drag: null };
+const bed = { id: null, tmp: null, clip: null, with: null, vary: 0, sel: null, clip: null, timer: 0, a0: 0, next: 0, drag: null };
 const clone = x => JSON.parse(JSON.stringify(x));
-function bassGet() { return bassPats().find(x => x.id === bed.id); }
-function bassPut(p) { const list = bassPats(), i = list.findIndex(x => x.id === p.id); if (i < 0) list.push(p); else list[i] = p; store.set('bassPats', list); }
+function bassGet() { return bed.tmp || bassPats().find(x => x.id === bed.id); }
+function bassPut(p) { if (bed.tmp && p.id === bed.tmp.id) { bed.tmp = p; return; } const list = bassPats(), i = list.findIndex(x => x.id === p.id); if (i < 0) list.push(p); else list[i] = p; store.set('bassPats', list); }
 function bassNew() {
-  return { ...bassLine('Mein Bass ' + (bassPats().length + 1), 0, 'ebass', 1, [[0, 3, 36, 108, {}], [4, 1, 36, 60, { art: 'ghost' }], [6, 2, 36, 96, {}], [8, 3, 31, 104, {}], [12, 2, 34, 96, {}], [14, 2, 35, 96, { con: 'hammer' }]]), id: Date.now().toString(36) };
+  // called after the rhythm it is made for
+  const d = patOf(settings.drums) || (GROOVES[settings.drums] && { name: DRUMS.find(x => x[0] === settings.drums)[1].replace('&amp;', '&') });
+  return { ...bassLine(patName(d ? d.name.replace(/ \d\d?$/, '') + '-Bass' : 'Basslinie', 'bass'), 0, 'ebass', 1, [[0, 3, 36, 108, {}], [4, 1, 36, 60, { art: 'ghost' }], [6, 2, 36, 96, {}], [8, 3, 31, 104, {}], [12, 2, 34, 96, {}], [14, 2, 35, 96, { con: 'hammer' }]]), id: Date.now().toString(36) };
 }
-function bassOpen(id) {
+function bassOpen(id, back) {
   let p = id ? bassPats().find(x => x.id === id) : null;
   if (!p) { p = bassNew(); bassPut(p); }
-  bed.id = p.id; bed.sel = null; settings.bass = 'b:' + p.id; saveSettings(); renderBassList(); syncInst();
+  bed.id = p.id; settings.bass = 'b:' + p.id; saveSettings(); renderBassList(); syncInst(); bassShow(back);
+}
+function bassShow(back) {
+  const p = bassGet(); bed.sel = null;
   document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
   if (document.activeElement) document.activeElement.blur();
   if (playing) setPlaying(false);
   $('#bpVeil').hidden = false; $('#bpName').value = p.name;
   $('#bpBpm').value = song && song.beats.length > 1 ? Math.max(40, Math.min(220, Math.round(60 / (song.beats[1].time - song.beats[0].time)))) : 100;
-  if (synth.ensure() && p.sound === 'ebass') synth.loadOrch('bass-electric');
-  bassRender();
+  synth.loadBass(p.sound);
+  withPick('bass', back); $('#bpTrack').hidden = true; trackRow('bass'); bassRender();
   // the notes sit low, so the view starts at the lowest one
   const g = $('#bpGrid'), low = g.querySelector(`.bp-row[data-m="${Math.min(...p.notes.map(n => n.m), BASS_HI)}"]`);
-  if (low) g.scrollTop = low.offsetTop - g.offsetTop - g.clientHeight + 90;
+  if (low) g.scrollTop = low.offsetTop - g.offsetTop - g.clientHeight + 90 + ((g.querySelector('.pe-strip') || {}).offsetHeight || 0);
 }
-function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; renderBassList(); syncInst(); }
+function bassClose() { bxClose(); bassStop(); $('#bpVeil').hidden = true; clipLeave('bass'); renderBassList(); syncInst(); }
 // keep the line playable: sorted, inside the pattern, and one note at a time (a note ends where the next one begins)
 function bassFix(p) {
   const steps = p.beats * 4; p.notes = p.notes.filter(n => n.i < steps).sort((a, b) => a.i - b.i);
@@ -6195,7 +6282,7 @@ function bassRender() {
     h += `<div class="bp-row${deg ? '' : ' root'}${[1, 3, 6, 8, 10].includes(m % 12) ? ' dark' : ''}" data-m="${m}" style="--c:${bassTint(m)}"><span data-try="${m}" title="Anhören">${noteName(m, true)}<small>${STR[m] || ''}</small></span>`
       + Array.from({ length: steps }, (_, i) => `<button type="button" tabindex="-1" class="bc${i % 4 ? '' : ' beat'}${i && i % (p.bar * 4) === 0 ? ' bar' : ''}" style="grid-column:${i + 2}" data-m="${m}" data-i="${i}" aria-label="${noteName(m, true)}, Schlag ${Math.floor(i / 4) + 1}, Sechzehntel ${i % 4 + 1}"></button>`).join('') + '</div>';
   }
-  el.innerHTML = h; bassNotes(p);
+  el.innerHTML = h; bassNotes(p); withStrip('bass');
 }
 // the app's octave colours, muted: mixed with a warm grey so the grid stays calm
 const bassTint = m => `color-mix(in oklab, ${PITCH[m % 12]} 58%, #a09c98)`;
@@ -6242,10 +6329,11 @@ $('#bpGrid').addEventListener('pointerdown', e => {
   const p = bassGet(), n = p.notes.find(x => x.i === +b.dataset.n); if (!n) return;
   const cell = bassCell(e); bed.drag = { p, n0: clone(n), size: !!e.target.closest('.rz'), grab: cell ? cell.i - n.i : 0, x: e.clientX, y: e.clientY, moved: false, m: n.m };
   $('#bpGrid').setPointerCapture(e.pointerId);
+  const d = bed.drag; if (!d.size) d.t = setTimeout(() => { if (bed.drag !== d || d.moved) return; bxClose(); d.dot = dotStart(b, d.x, d.y, n, b.offsetWidth / n.len); }, HOLD);
 });
 function bassCell(e) { const c = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('bc')); return c ? { m: +c.dataset.m, i: +c.dataset.i } : null; }
 $('#bpGrid').addEventListener('pointermove', e => {
-  const d = bed.drag; if (!d) return;
+  const d = bed.drag; if (!d) return; if (d.dot) { dotMove(d.dot, e.clientX, e.clientY); return; }
   if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
   if (!d.moved) { d.moved = true; bxClose(); }
   const c = bassCell(e); if (!c) return;
@@ -6256,8 +6344,10 @@ $('#bpGrid').addEventListener('pointermove', e => {
   bassFix(p); d.now = p; bed.sel = n.i; bassNotes(p);
   if (!d.size && n.m !== d.m) { d.m = n.m; bassTry(p, n); }
 });
-$('#bpGrid').addEventListener('pointerup', () => { const d = bed.drag; bed.drag = null; if (!d) return; if (!d.moved) { bxOpen(d.n0.i); return; } if (d.now) bassPut(d.now); });
-$('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { bed.sel = null; bassRender(); } });
+$('#bpGrid').addEventListener('pointerup', () => { const d = bed.drag; bed.drag = null; if (!d) return; clearTimeout(d.t);
+  if (d.dot) { dotEnd(d.dot); const p = bassChange(q => { const n = q.notes.find(x => x.i === d.n0.i); n.v = d.dot.v; if (d.dot.off) n.off = d.dot.off; else delete n.off; }); bassTry(p, p.notes.find(x => x.i === d.n0.i)); return; }
+  if (!d.moved) { bxOpen(d.n0.i); return; } if (d.now) bassPut(d.now); });
+$('#bpGrid').addEventListener('pointercancel', () => { const d = bed.drag; bed.drag = null; if (d) { clearTimeout(d.t); if (d.dot) dotEnd(d.dot); bed.sel = null; bassRender(); } });
 /* how one note is played */
 $('#bxArt').innerHTML = BASS_ART.map(([k, nm]) => `<button type="button" data-art="${k}">${nm}</button>`).join('');
 function bxOpen(i) {
@@ -6323,7 +6413,8 @@ function bassKey(e) {
 $('#bpName').oninput = e => bassChange(p => { p.name = e.target.value.trim() || 'Bass'; });
 $('#bpSwing').oninput = e => { bassChange(p => { p.swing = +e.target.value; }); $('#bpSwingV').textContent = e.target.value + ' %'; };
 $('#bpVol').oninput = e => { bassChange(p => { p.vol = +e.target.value; }); $('#bpVolV').textContent = e.target.value + ' %'; };
-$('#bpSound').onchange = e => { const p = bassChange(q => { q.sound = e.target.value; }); if (p.notes.length) bassTry(p, p.notes[0]); };
+$('#bpSound').innerHTML = [...new Set(Object.values(BASS_SND).map(x => x.grp))].map(g => `<optgroup label="${g}">` + Object.entries(BASS_SND).filter(([, x]) => x.grp === g).map(([k, x]) => `<option value="${k}">${x.n}</option>`).join('') + '</optgroup>').join('');
+$('#bpSound').onchange = e => { synth.loadBass(e.target.value); const p = bassChange(q => { q.sound = e.target.value; }); if (p.notes.length) bassTry(p, p.notes[0]); };
 $('#bpScale').onchange = e => { bxClose(); bassChange(p => { p.scale = e.target.value; }, true); };
 $('#bpRoot').onchange = e => {
   bxClose(); bassChange(p => {
@@ -6355,7 +6446,7 @@ $('#bpPlay').onclick = () => {
     while (bed.a0 + bed.next * spb < c.currentTime + 0.2) {
       const t0 = bed.a0 + bed.next * spb, k = bed.next++;
       bassHits(p, k % p.beats).forEach(([fr, len, n, from]) => bassPlay(p, n, from, t0 + fr * spb, len * spb));
-      if ($('#bpDrums').checked) { synth._spb = spb; (grooveOf(settings.drums) || GROOVES[p.bar === 3 ? 'waltz' : 'pop'])(k % p.bar, p.bar, k).forEach(([fr, m, v, f]) => { if (v > 0) synth.drum(m, v, t0 + fr * spb, f); }); }
+      withBeat('bass', k, t0, spb);
     }
     const cur = Math.floor((c.currentTime - bed.a0) / spb * 4) % steps;
     if (cur !== shown && cur >= 0) { shown = cur; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); document.querySelectorAll(`#bpGrid .bc[data-i="${cur}"]`).forEach(x => x.classList.add('now')); }
@@ -6364,11 +6455,12 @@ $('#bpPlay').onclick = () => {
 $('#bpBpm').onchange = () => { if (bed.timer) { bassStop(); $('#bpPlay').click(); } };
 $('#bpDone').onclick = bassClose; $('#bpClose').onclick = bassClose;
 $('#bpVeil').addEventListener('pointerdown', e => { if (e.target === $('#bpVeil')) bassClose(); });
-function bassCopyOf(p, name) { const q = clone(p); q.id = Date.now().toString(36); q.name = name.slice(0, 24); bassPut(q); bxClose(); bassStop(); bassOpen(q.id); }
-$('#bpCopy').onclick = () => { const p = bassGet(); if (p) bassCopyOf(p, p.name + ' (Kopie)'); };
+function bassCopyOf(p, name, back) { const q = clone(p); q.id = Date.now().toString(36); q.name = name; bassPut(q); bxClose(); bassStop(); bassOpen(q.id, back); }
+$('#bpCopy').onclick = () => { const p = bassGet(); if (!p) return; const name = patName(p.name, 'bass'); if (bed.clip) { bassPut({ ...clone(p), id: Date.now().toString(36), name }); $('#bpCopy').textContent = 'Gespeichert: ' + name; return; } bassCopyOf(p, name); };
 $('#bpDel').onclick = () => {
-  const b = $('#bpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Pattern löschen'; }, 3000); return; }
+  const b = $('#bpDel'); if (!b.dataset.armed) { b.dataset.armed = 1; const was = b.textContent; b.textContent = 'Wirklich?'; setTimeout(() => { if (b.dataset.armed) b.textContent = was; delete b.dataset.armed; }, 3000); return; }
   delete b.dataset.armed; b.textContent = 'Pattern löschen';
+  if (bed.clip) { const c = bed.clip; bed.clip = null; bed.tmp = null; bassClose(); clipDrop(c); return; }
   store.set('bassPats', bassPats().filter(x => x.id !== bed.id)); settings.bass = 'off'; saveSettings(); bassClose();
 };
 /* the bass lines in the rhythm menu */
@@ -6382,9 +6474,9 @@ $('#bassChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.bpnew) { bassOpen(null); return; }
   const v = b.dataset.bass;
-  if (v !== 'off' && settings.bass === v) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else bassCopyOf(BASSLINES[v], 'Mein ' + BASSLINES[v].name); return; }
+  if (v !== 'off' && settings.bass === v) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else bassCopyOf(BASSLINES[v], patName(BASSLINES[v].name, 'bass')); return; }
   settings.bass = v; saveSettings(); syncInst(); synth.stopAuto();
-  const p = bassOf(v); if (p && p.sound === 'ebass' && synth.ensure()) synth.loadOrch('bass-electric');
+  const p = bassOf(v); if (p) synth.loadBass(p.sound);
   if (song && song.jam && settings.mode === 'free') { const go = !!p || !['off', 'file'].includes(settings.drums); if (go !== playing) togglePlay(); }
 };
 $('#rhyTab').onclick = e => {
@@ -6433,6 +6525,243 @@ $('#kitChips').onclick = e => {
   // the kit is chosen: the column closes, and so does the orchestra opened from the instrument button
   if (b.closest('.band-kit')) { kitCol(false); if (document.body.classList.contains('pick')) bandPick(false); }
 };
+/* ---------- what both pattern editors share: names, the other pattern shown along, the dot in the bar, and patterns in the track ---------- */
+// a copy is called after the rhythm it is based on: Trap, Trap 2, Trap 3 …
+function patName(base, kind, not) {
+  base = base.replace(/ \d\d?$/, '').slice(0, 20);
+  const have = new Set([...(kind === 'drum' ? drumPats() : bassPats()).filter(p => p.id !== not).map(p => p.name), ...(kind === 'drum' ? DRUMS.map(d => d[1].replace('&amp;', '&')) : Object.values(BASSLINES).map(p => p.name))]);
+  if (!have.has(base)) return base; let k = 2; while (have.has(base + ' ' + k)) k++; return base + ' ' + k;
+}
+// copies made before were called "Mein Trap": they get the new names too
+{
+  const fix = (key, list, kind, names) => { let ch = false; list.forEach(p => { const b = /^Mein (.+)$/.exec(p.name); if (b && names.includes(b[1])) { p.name = patName(b[1], kind, p.id); ch = true; store.set(key, list); } }); return ch; };
+  fix('drumPats', drumPats(), 'drum', DRUMS.map(d => d[1].replace('&amp;', '&'))); fix('bassPats', bassPats(), 'bass', Object.values(BASSLINES).map(p => p.name));
+}
+const ED = {
+  drum: { k: 'dp', st: dp, get: () => dpGet(), put: p => dpPut(p), render: () => dpRender(), close: () => dpClose(), grid: '#dpGrid', other: 'bass', name: 'Schlagzeug' },
+  bass: { k: 'bp', st: bed, get: () => bassGet(), put: p => bassPut(p), render: () => bassRender(), close: () => bassClose(), grid: '#bpGrid', other: 'drum', name: 'Bass' }
+};
+const clipOf = id => song && (song.clips || []).find(c => c.id === id);
+// a pattern by its key: a built-in one, "p:"/"b:" + id for an own one, "c:" + id for one in the track
+function patBy(kind, v) {
+  if (!v || v === 'off' || v === 'file') return null;
+  if (v.startsWith('c:')) { const c = clipOf(v.slice(2)); return c && c.kind === kind ? c.pat : null; }
+  return kind === 'bass' ? bassOf(v) : patOf(v) || (GROOVES[v] ? dpFromGroove(v, DRUMS.find(d => d[0] === v)[1].replace('&amp;', '&')) : null);
+}
+// the list of patterns the other editor can show along with this one
+function withList(kind) {
+  const o = ED[kind].other, E = ED[kind], opt = (v, n) => `<option value="${v}">${esc(n)}</option>`;
+  const inTrack = song && !song.jam ? (song.clips || []).filter(c => c.kind === o) : [], own = o === 'drum' ? drumPats() : bassPats();
+  $(`#${E.k}With`).innerHTML = opt('off', 'aus') + (inTrack.length ? '<optgroup label="Im Track">' + inTrack.map(c => opt('c:' + c.id, `${c.pat.name} · Takt ${c.from}–${c.to}`)).join('') + '</optgroup>' : '')
+    + (own.length ? '<optgroup label="Eigene">' + own.map(p => opt((o === 'drum' ? 'p:' : 'b:') + p.id, p.name)).join('') + '</optgroup>' : '')
+    + '<optgroup label="Fertige">' + (o === 'drum' ? DRUMS.filter(d => GROOVES[d[0]]).map(d => opt(d[0], d[1].replace('&amp;', '&'))) : Object.entries(BASSLINES).map(([k, p]) => opt(k, p.name))).join('') + '</optgroup>';
+  $(`#${E.k}With`).value = E.st.with || 'off'; if (!$(`#${E.k}With`).value) { E.st.with = 'off'; $(`#${E.k}With`).value = 'off'; }
+}
+// which one that is at the start: the one in the track at the same bars, else the accompaniment that is switched on
+function withPick(kind, given) {
+  const o = ED[kind].other, c = clipOf(ED[kind].st.clip), near = c && song.clips.find(x => x.kind === o && x.from <= c.to && x.to >= c.from), cur = settings[o === 'drum' ? 'drums' : 'bass'];
+  ED[kind].st.with = given || (near ? 'c:' + near.id : patBy(o, cur) ? cur : 'off'); withList(kind);
+}
+// the other pattern under this one, on the same columns
+function withStrip(kind) {
+  const E = ED[kind], el = $(E.grid), p = E.get(), o = E.other, q = patBy(o, E.st.with); el.querySelectorAll('.pe-strip').forEach(x => x.remove()); if (!q) return;
+  const steps = p.beats * 4, qs = q.beats * 4, box = document.createElement('div'), cls = kind === 'bass' ? 'bp-row' : 'dp-row'; box.className = 'pe-strip';
+  const cell = (i, len, style, txt, off) => `<i class="ph" style="grid-column:${i + 2} / span ${len};${style};transform:translateX(${Math.round((off || 0) * 100 / len)}%)">${txt || ''}</i>`;
+  const back = Array.from({ length: p.beats }, (_, b) => `<i class="pb${b && b % dpBeatsPerBar(p) === 0 ? ' bar' : ''}" style="grid-column:${b * 4 + 2} / span 4"></i>`).join('');
+  let h = `<div class="${cls} ps-head"><button type="button" data-with-open="1" title="Dieses Pattern im Editor öffnen">${ED[o].name}: ${esc(q.name)} <b>✎</b></button></div>`;
+  if (o === 'drum') h += dpRows(q).filter(m => (q.steps[m] || []).some(x => hv(x))).map(m => `<div class="${cls} ps-row"><span>${drumName(m)}</span>${back}` + Array.from({ length: steps }, (_, i) => { const x = (q.steps[m] || [])[i % qs], v = hv(x); return v ? cell(i, 1, `--a:${(v / 127).toFixed(2)}`, '', x.off) : ''; }).join('') + '</div>').join('');
+  else {
+    const ms = [...new Set(q.notes.map(n => n.m))].sort((a, b) => b - a);
+    h += ms.map(m => { let r = `<div class="${cls} ps-row"><span>${noteName(m, true)}</span>${back}`; for (let a = 0; a < steps; a += qs) q.notes.forEach(n => { if (n.m === m && a + n.i < steps) r += cell(a + n.i, Math.min(n.len, steps - a - n.i), `--c:${bassTint(m)};--a:${(n.v / 127).toFixed(2)}`, '', n.off); }); return r + '</div>'; }).join('');
+  }
+  box.innerHTML = h; el.appendChild(box);
+}
+// its sound for one beat of the preview
+function withBeat(kind, k, t0, spb) {
+  const o = ED[kind].other, q = patBy(o, ED[kind].st.with); if (!q) return;
+  if (o === 'drum') { synth._spb = spb; patHits(q, k % q.beats).forEach(([fr, m, v, f]) => synth.drum(m, v, t0 + fr * spb, f)); }
+  else bassHits(q, k % q.beats).forEach(([fr, len, n, from]) => bassPlay(q, n, from, t0 + fr * spb, len * spb));
+}
+['drum', 'bass'].forEach(kind => {
+  const E = ED[kind], $k = id => $('#' + E.k + id);
+  $k('With').onchange = e => { E.st.with = e.target.value; const s = (patBy(E.other, E.st.with) || {}).sound; if (s) synth.loadBass(s); withStrip(kind); };
+  // over to the other editor, which then shows this pattern along
+  $(E.grid).addEventListener('click', e => {
+    if (!e.target.closest('[data-with-open]')) return; e.stopImmediatePropagation();
+    const to = E.st.with, back = E.st.clip ? 'c:' + E.st.clip : (kind === 'drum' ? 'p:' : 'b:') + E.st.id; E.close();
+    if (to.startsWith('c:')) { const c = clipOf(to.slice(2)); if (c) clipOpen(c, back); }
+    else if (E.other === 'bass') { if (to.startsWith('b:')) bassOpen(to.slice(2), back); else bassCopyOf(BASSLINES[to], patName(BASSLINES[to].name, 'bass'), back); }
+    else if (to.startsWith('p:')) dpOpen(to.slice(2), back); else { const p = dpFromGroove(to); dpPut(p); dpOpen(p.id, back); }
+  }, true);
+});
+
+/* the dot: hold a hit or a note, then pull it up or down for its loudness, left or right for its timing */
+const HOLD = 350;
+function dotStart(el, x, y, n, cellW) {
+  el.classList.add('hold'); const d = document.createElement('i'); d.className = 'vt-dot'; el.appendChild(d);
+  const tip = document.createElement('div'); tip.className = 'vt-tip'; document.body.appendChild(tip);
+  const D = { el, d, tip, x, y, v0: n.v, o0: n.off || 0, v: n.v, off: n.off || 0, cellW }; dotDraw(D); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} return D;
+}
+function dotDraw(D) {
+  const r = D.el.getBoundingClientRect();
+  D.d.style.left = Math.min(r.width - 5, D.cellW * (0.5 + D.off)) + 'px'; D.d.style.top = (12 + (1 - D.v / 127) * 76) + '%'; D.el.style.setProperty('--a', (D.v / 127).toFixed(2));
+  D.tip.innerHTML = `<b>${Math.round(D.v / 1.27)} %</b> ${D.off ? Math.abs(Math.round(D.off * 100)) + ' % ' + (D.off < 0 ? 'früher' : 'später') : 'genau im Takt'}`;
+  D.tip.style.left = Math.max(80, Math.min(innerWidth - 80, r.left + D.cellW * (0.5 + D.off))) + 'px'; D.tip.style.top = Math.max(36, r.top - 10) + 'px';
+}
+function dotMove(D, x, y) {
+  D.v = Math.max(1, Math.min(127, Math.round(D.v0 + (D.y - y) * 1.1)));
+  let o = D.o0 + (x - D.x) / Math.max(24, D.cellW); o = Math.max(-0.5, Math.min(0.5, Math.round(o * 100) / 100)); D.off = Math.abs(o) < 0.05 ? 0 : o; dotDraw(D);
+}
+function dotEnd(D) { D.tip.remove(); D.d.remove(); D.el.classList.remove('hold'); }
+{
+  let H = null, skip = false; const g = $('#dpGrid');
+  g.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button.on[data-m]'); skip = false; if (!b || e.button || e.shiftKey) return;
+    H = { b, m: b.dataset.m, i: +b.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, D: null };
+    H.t = setTimeout(() => { const x = (dpGet().steps[H.m] || [])[H.i]; fxClose(); H.D = dotStart(b, H.x, H.y, typeof x === 'object' ? x : { v: x }, b.offsetWidth); try { g.setPointerCapture(H.id); } catch (err) {} }, HOLD);
+  });
+  g.addEventListener('pointermove', e => { if (!H || e.pointerId !== H.id) return; if (H.D) dotMove(H.D, e.clientX, e.clientY); else if (Math.hypot(e.clientX - H.x, e.clientY - H.y) > 8) { clearTimeout(H.t); H = null; } });
+  const up = ok => e => {
+    if (!H) return; clearTimeout(H.t); const h = H; H = null; if (!h.D) return; dotEnd(h.D); skip = true; setTimeout(() => { skip = false; }, 80);
+    const p = dpGet(), row = p.steps[h.m], x0 = row[h.i], x = typeof x0 === 'object' ? { ...x0 } : { v: x0 };
+    if (ok) { x.v = h.D.v; if (h.D.off) x.off = h.D.off; else delete x.off; row[h.i] = Object.keys(x).length > 1 ? x : x.v; dpPut(p); if (!dp.timer) { synth.ensure(); synth.drum(+h.m, x.v, 0, x); } }
+    h.b.outerHTML = dpCell(row[h.i], h.m, h.i, dpBeatsPerBar(p));
+  };
+  g.addEventListener('pointerup', up(true)); g.addEventListener('pointercancel', up(false));
+  g.addEventListener('click', e => { if (skip) { skip = false; e.stopImmediatePropagation(); } }, true);
+  [g, $('#bpGrid')].forEach(x => x.addEventListener('contextmenu', e => { if (e.target.closest('button.on, .bn, .vt-dot')) e.preventDefault(); }));
+}
+
+/* patterns in the track. A clip is a pattern laid over bars from–to of a track; its notes know the clip (n.c) and how they are played (n.x),
+   so they can be cut and moved like all others, and a click on the clip brings its pattern back into the editor */
+// the same dice for the same clip, so a variation stays as it is when the pattern is edited
+function dice(seed) { let a = seed | 0; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+// the r-th repetition of a pattern, varied a little (1) or more (2); the first one is always the pattern itself
+function patVary(kind, pat, r, vary, seed) {
+  if (!vary || !r) return pat;
+  const p = clone(pat), rnd = dice(seed * 1000 + r), steps = p.beats * 4, bar = dpBeatsPerBar(p), soft = v => Math.max(1, Math.min(127, Math.round(v * (1 + (rnd() - 0.5) * 0.16 * vary)))), pick = a => a[Math.floor(rnd() * a.length)];
+  const phrase = ((r + 1) * p.beats / bar) % 4 < p.beats / bar;   // this one ends a phrase of four bars
+  if (kind === 'drum') {
+    const row = m => p.steps[m] || (p.steps[m] = new Array(steps).fill(0)), hit = (m, i, v) => { if (!hv(row(m)[i])) row(m)[i] = v; };
+    Object.values(p.steps).forEach(a => a.forEach((x, i) => { const v = hv(x); if (v) a[i] = typeof x === 'object' ? { ...x, v: soft(v) } : soft(v); }));
+    const kick = hv((p.steps[35] || []).find(x => hv(x)) || 0) ? 35 : 36, odd = Array.from({ length: steps }, (_, i) => i).filter(i => i % 2 && !hv(row(38)[i]) && !hv(row(kick)[i]));
+    for (let j = 0; j < vary; j++) if (odd.length && rnd() < 0.75) { const i = pick(odd); if (rnd() < 0.55) hit(38, i, 26 + Math.round(rnd() * 16)); else hit(kick, i, 72 + Math.round(rnd() * 20)); }
+    if (vary > 1) { const hats = row(42).map((x, i) => hv(x) && i % 4 ? i : -1).filter(i => i > 0); if (hats.length) { const i = pick(hats), x = row(42)[i]; row(42)[i] = 0; if (rnd() < 0.5) hit(46, i, hv(x)); } }
+    if (phrase) {
+      const a = steps - (vary > 1 ? 4 : 2), toms = [[38, 48, 47, 45], [48, 48, 45, 43], [38, 38, 48, 45]][Math.floor(rnd() * 3)];
+      [42, 46, 44, 51].forEach(m => { if (p.steps[m]) for (let i = a; i < steps; i++) p.steps[m][i] = 0; });
+      for (let i = a; i < steps; i++) hit(toms[i - a], i, 74 + (i - a) * 12);
+    }
+    return p;
+  }
+  p.notes.sort((a, b) => a.i - b.i); p.notes.forEach(n => { n.v = soft(n.v); });
+  for (let j = 0; j < vary; j++) {
+    const roll = rnd(), late = p.notes.filter(n => n.i);
+    if (roll < 0.4 && late.length) { const n = pick(late); if (n.m + 12 <= BASS_HI && n.len <= 2) n.m += 12; else if (n.m - 12 >= BASS_LO) n.m -= 12; }
+    else if (roll < 0.8) { const free = p.notes.filter(n => n.i && !p.notes.some(o => o !== n && o.i <= n.i - 1 && o.i + o.len > n.i - 1)); if (free.length) { const n = pick(free); p.notes.push({ i: n.i - 1, len: 1, m: n.m, v: 58, art: 'ghost' }); } }
+    else if (late.length) { const n = pick(late), k = p.notes.indexOf(n); if (n.i % 2 === 0 && p.notes[k - 1] && Math.abs(p.notes[k - 1].m - n.m) > 0 && Math.abs(p.notes[k - 1].m - n.m) < 6) n.con = 'slide'; }
+  }
+  if (phrase && p.notes.length) { const first = p.notes.find(n => n.i === Math.min(...p.notes.map(x => x.i))); p.notes = p.notes.filter(n => n.i !== steps - 1); p.notes.forEach(n => { if (n.i + n.len > steps - 1) n.len = steps - 1 - n.i; }); p.notes.push({ i: steps - 1, len: 1, m: first.m > BASS_LO ? first.m - 1 : first.m + 1, v: 92 }); }
+  bassFix(p); return p;
+}
+const barIx = () => { const o = []; song.beats.forEach((b, i) => { if (b.bar) o.push(i); }); return o; };
+// the song gets as many bars as are needed
+function needBars(n) {
+  const B = song.beats; let since = 0; for (let j = B.length - 1; j >= 0 && !B[j].bar; j--) since++;
+  while (barIx().length < n + 1) { const l = B[B.length - 1], sp = B.length > 1 ? l.time - B[B.length - 2].time : 0.5; since++; const bar = since % (l.n || 4) === 0; if (bar) since = 0; B.push({ time: l.time + sp, bar, n: l.n, d: l.d }); }
+}
+const beatLen = i => { const B = song.beats; return B[i + 1] ? B[i + 1].time - B[i].time : B[i].time - B[i - 1].time; };
+// the notes of a clip; c.o: how many beats of it were cut away at the front
+function clipNotes(c) {
+  const ix = barIx(), a = ix[c.from - 1], z = ix[c.to], p = c.pat, end = song.beats[z].time, out = [], vary = new Map();
+  for (let i = a; i < z; i++) {
+    const k = i - a + (c.o || 0), r = Math.floor(k / p.beats), t0 = song.beats[i].time, spb = beatLen(i);
+    if (!vary.has(r)) vary.set(r, patVary(c.kind, p, r, c.vary, c.seed)); const q = vary.get(r);
+    if (c.kind === 'drum') patHits(q, k % p.beats).forEach(([fr, m, v, f]) => {
+      const start = Math.max(0, t0 + fr * spb), n = { midi: m, start, end: start + Math.min(0.12, spb / 4), vel: v, c: c.id }; if (start >= end) return;
+      if (f) { const x = { ...f }; delete x.v; delete x.off; delete x.rep; if (Object.keys(x).length) n.x = x; } out.push(n); });
+    else bassHits(q, k % p.beats).forEach(([fr, len, b, from]) => {
+      const start = Math.max(0, t0 + fr * spb); if (start >= end) return; const x = { ...b, b: 1, s: p.sound, g: (p.vol ?? 100) / 100 }; delete x.i; delete x.len; delete x.m; delete x.v; delete x.off;
+      if (from !== null && (i > a || fr > 0.3)) x.from = from; out.push({ midi: b.m, start, end: Math.min(end, start + len * spb), vel: b.v, c: c.id, x }); });
+  }
+  return out;
+}
+// makes room for bars from–to in a track: clips that reach in are shortened, one that reaches over it falls into two
+function clipCarve(part, clips, from, to) {
+  const ix = barIx(), eps = beatLen(ix[from - 1]) * 0.13, A = song.beats[ix[from - 1]].time - eps, Z = song.beats[ix[to]].time - eps, mine = new Set(part.notes.map(n => n.c).filter(Boolean));
+  part.notes = part.notes.filter(n => n.start < A || n.start >= Z); part.notes.forEach(n => { if (n.start < A && n.end > A + eps) n.end = A + eps; });
+  return clips.flatMap(c => {
+    if (!mine.has(c.id) || c.to < from || c.from > to) return [c]; const out = [];
+    if (c.from < from) out.push({ ...c, to: from - 1 });
+    if (c.to > to) { const r = { ...c, from: to + 1, o: (c.o || 0) + ix[to] - ix[c.from - 1] }; if (out.length) { r.id = clipId(); part.notes.forEach(n => { if (n.c === c.id && n.start >= Z) n.c = r.id; }); } out.push(r); }
+    return out;
+  });
+}
+const clipId = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+const partOfClip = id => song.parts.findIndex(p => p.notes.some(n => n.c === id));
+// puts a clip into the song (target: a track number, or -1 for a new track); a clip with a known id takes the place of the old one
+function clipPut(c, target) {
+  needBars(c.to); if (song.sound === undefined) song.sound = settings.sound;
+  let clips = clone(song.clips || []); const parts = song.parts.map(p => ({ ...p, notes: p.notes.map(n => ({ ...n })) }));
+  parts.forEach(p => { p.notes = p.notes.filter(n => n.c !== c.id); }); clips = clips.filter(x => x.id !== c.id);
+  let p = parts[target]; const app = c.kind === 'bass' ? (BASS_SND[c.pat.sound] || BASS_SND.ebass).app : null;
+  if (p) { clips = clipCarve(p, clips, c.from, c.to); if (app && !p.notes.length) p.sound = app; }
+  else { p = { name: c.pat.name, ch: 0, program: c.kind === 'bass' ? 33 : 0, drum: c.kind === 'drum', role: c.kind === 'drum' ? 'M' : 'A', sound: app || undefined, notes: [] }; parts.push(p); }
+  p.notes = p.notes.concat(clipNotes(c)).sort((x, y) => x.start - y.start || x.midi - y.midi); clips.push(c); clipSave(parts, clips);
+}
+function clipSave(parts, clips) {
+  const rest = parts.filter(p => p.notes.length); song.scorePart = null;
+  if (!rest.length) { store.set('recordings', store.get('recordings', []).filter(x => x.id !== song.recId)); renderRecs(); blankSong(); renderDrawer(); return; }
+  song.clips = clips; if (playing) setPlaying(false); tracksRebuild(rest);
+}
+function clipDrop(id) { clipSave(song.parts.map(p => ({ ...p, notes: p.notes.filter(n => n.c !== id).map(n => ({ ...n })) })), clone(song.clips || []).filter(c => c.id !== id)); }
+/* the row "Zum Track hinzufügen" at the bottom of both editors */
+function trackRow(kind) {
+  const E = ED[kind], c = clipOf(E.st.clip), $k = id => $('#' + E.k + id), p = E.get(), real = song && !song.jam, ix = real ? barIx() : [];
+  $k('Tr').textContent = c ? `Im Track: Takt ${c.from}–${c.to}` : 'Zum Track hinzufügen'; $k('TGo').textContent = c ? 'Übernehmen' : 'Einsetzen';
+  $k('Copy').textContent = c ? 'Als eigenes Pattern speichern' : 'Kopie'; $k('Del').textContent = c ? 'Aus dem Track nehmen' : 'Pattern löschen'; $k('Del').parentNode.parentNode.querySelector('.dp-head > b').textContent = (kind === 'drum' ? 'Drum-Pattern' : 'Bass-Pattern') + (c ? ' im Track' : '');
+  const total = real && song.parts.length ? Math.max(1, ix.filter(i => song.beats[i].time < song.duration - 0.05).length) : 8, len = p.beats / dpBeatsPerBar(p);
+  $k('TA').value = c ? c.from : 1; $k('TB').value = c ? c.to : Math.max(len, total); $k('TN').textContent = real && song.parts.length ? `Das Lied hat ${total} ${total === 1 ? 'Takt' : 'Takte'}.` : 'Es entsteht ein neues Stück.';
+  E.st.vary = c ? c.vary || 0 : E.st.vary || 0; trackVary(kind);
+  // tracks that can take it: drums to drums, a bass to one with the same instrument
+  const app = kind === 'bass' ? (BASS_SND[p.sound] || BASS_SND.ebass).app : null, fit = real ? song.parts.map((q, i) => [q, i]).filter(([q]) => kind === 'drum' ? q.drum : !q.drum && q.sound === app) : [];
+  const at = c ? partOfClip(c.id) : (fit.find(([q]) => q.notes.some(n => n.c)) || [0, -1])[1];
+  $k('TS').innerHTML = '<option value="-1">neue Spur</option>' + fit.map(([q, i]) => `<option value="${i}">${esc(q.name)}</option>`).join(''); $k('TS').value = fit.some(([, i]) => i === at) ? at : -1; $k('TS').parentNode.hidden = !!c;
+}
+function trackVary(kind) { document.querySelectorAll(`#${ED[kind].k}TV button`).forEach(b => b.setAttribute('aria-pressed', +b.dataset.var === ED[kind].st.vary)); }
+function trackGo(kind) {
+  const E = ED[kind], $k = id => $('#' + E.k + id), int = id => Math.max(1, Math.min(400, Math.round(+$k(id).value) || 1)), a = int('TA'), z = int('TB'), from = Math.min(a, z), to = Math.max(a, z), old = clipOf(E.st.clip), pat = clone(E.get()), bpm = +$k('Bpm').value;
+  if (rec) return; delete pat.id; let target = +$k('TS').value;
+  if (kind === 'bass' && !pat.notes.length || kind === 'drum' && !Object.values(pat.steps).some(r => r.some(x => hv(x)))) { $k('TN').textContent = 'Das Pattern ist noch leer.'; return; }
+  const c = { id: old ? old.id : clipId(), kind, from, to, vary: E.st.vary || 0, seed: old ? old.seed : Math.floor(Math.random() * 1e6), pat }; if (old && old.o && old.from === from) c.o = old.o;
+  if (old) target = partOfClip(old.id); E.st.clip = null; E.st.tmp = null; E.close();
+  // without a song a new piece begins, in the tempo and time of the pattern
+  if (!song || song.jam) { settings.metroBpm = Math.max(40, Math.min(208, Math.round(bpm) || 100)); settings.metroSig = dpBeatsPerBar(pat) + '/4'; saveSettings(); metroLayout(); syncMetroSegs(); blankSong(); if (settings.mode === 'free') setModeTo('watch'); target = -1; }
+  clipPut(c, target);
+  // from now on the track plays it, not the accompaniment as well
+  if (!old) { if (kind === 'drum') settings.drums = 'file'; else settings.bass = 'off'; } if (kind === 'drum' && settings.drums === 'off') settings.drums = 'file';
+  saveSettings(); $('#drumSel').value = settings.drums; renderDrumLists(); renderBassList(); syncInst(); if (kind === 'bass') synth.loadBass(pat.sound); if (!drawerOpen()) setDrawer(true); seek(Math.max(0, song.beats[barIx()[from - 1]].time - 0.01), true);
+}
+// a click on a clip in the lanes
+function clipOpen(c, back) {
+  const E = ED[c.kind]; if (playing) setPlaying(false); E.st.clip = c.id; E.st.tmp = clone(c.pat); E.st.tmp.id = c.id; E.st.id = c.id; E.st.was = JSON.stringify(E.st.tmp); E.show(back);
+}
+// closing keeps what was changed, like everywhere in the editors
+function clipLeave(kind) { const s = ED[kind].st, c = clipOf(s.clip), tmp = s.tmp, was = s.was; s.clip = null; s.tmp = null; if (c && tmp && JSON.stringify(tmp) !== was) { const pat = clone(tmp); delete pat.id; clipPut({ ...clone(c), pat }, partOfClip(c.id)); } }
+function clipAt(pi, tm) { if (!song || !song.clips || pi < 0) return null; const ix = barIx(); return song.clips.find(c => song.beats[ix[c.from - 1]] && tm >= song.beats[ix[c.from - 1]].time && tm < (song.beats[ix[c.to]] ? song.beats[ix[c.to]].time : Infinity) && partOfClip(c.id) === pi) || null; }
+// the clips with their track and times, for drawing; made once per version of the song
+function clipBoxes() {
+  if (!song.clips || !song.clips.length) return []; if (song._cb) return song._cb; const ix = barIx(), B = song.beats, at = i => B[i] ? B[i].time : B[B.length - 1].time;
+  return song._cb = song.clips.map(c => ({ c, pi: partOfClip(c.id), a: at(ix[c.from - 1]), b: at(ix[c.to] ?? B.length - 1) })).filter(x => x.pi >= 0);
+}
+['drum', 'bass'].forEach(kind => {
+  const E = ED[kind], $k = id => $('#' + E.k + id);
+  E.show = kind === 'drum' ? dpShow : bassShow;
+  $k('Tr').onclick = () => { const r = $k('Track'); r.hidden = !r.hidden; if (!r.hidden) trackRow(kind); };
+  $k('TV').onclick = e => { const b = e.target.closest('button'); if (b) { E.st.vary = +b.dataset.var; trackVary(kind); } };
+  $k('TGo').onclick = () => trackGo(kind);
+  $k('Track').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); trackGo(kind); } });
+});
 function kitNote() {
   const el = $('#kitNote'); if (!el) return;
   const set = synth.kits.get(settings.drumKit), st = set ? set.state : '';
@@ -6510,7 +6839,7 @@ function durName(n) { const q = quarters(n), hit = DUR_NAMES.find(([v]) => Math.
 function setDur(n, q) { const len = q * quarterAt(n.start); n.end = n.start + len - Math.min(0.03, len * 0.04); }
 const HAND_NAMES = { R: 'rechte Hand', L: 'linke Hand', A: 'Begleitung', M: 'Schlagzeug', P: 'beide Hände' };
 function editOk() { if (edit.song !== song) { edit.song = song; edit.undo = []; edit.sel = null; } if (edit.sel && !song.all.includes(edit.sel)) edit.sel = null; }
-function pushUndo() { editOk(); edit.undo.push(song.parts.map(p => p.notes.map(n => [n.midi, n.start, n.end, n.vel, n.h, n.f]))); if (edit.undo.length > 100) edit.undo.shift(); }
+function pushUndo() { editOk(); edit.undo.push(song.parts.map(p => p.notes.map(n => [n.midi, n.start, n.end, n.vel, n.h, n.f, n.c, n.x]))); if (edit.undo.length > 100) edit.undo.shift(); }
 function editDone() {
   song.parts.forEach(p => p.notes.sort((a, b) => a.start - b.start || a.midi - b.midi));
   song.all = song.parts.flatMap(p => p.notes).sort((a, b) => a.start - b.start || a.midi - b.midi);
@@ -6538,6 +6867,7 @@ function editSave() {
     item.notes = song.all.map(n => noteRow(n, parts.indexOf(n.part)));
     item.parts = parts.map(p => ({ name: p.name, role: p.role, program: p.program, drum: p.drum, sound: p.sound, vol: p.vol }));
     item.meta = { spell: song.spell, swing: song.swing, keySf: song.keySf, split: song.split };
+    { const has = new Set(song.all.map(n => n.c)); item.clips = (song.clips || []).filter(c => has.has(c.id)); if (!item.clips.length) delete item.clips; } if (song.sound) item.sound = song.sound;
     if (!item.bpm) item.beats = song.beats.map(b => [+b.time.toFixed(3), b.bar ? 1 : 0, b.n, b.d]);
     store.set('recordings', list.slice(0, 60)); renderRecs();
   }, 400);
@@ -6635,7 +6965,7 @@ function moveInTime(n, dir) {
 function editUndo() {
   const snap = edit.undo.pop(); if (!snap) return;
   const pi = edit.sel ? song.parts.indexOf(edit.sel.part) : -1, st = edit.sel ? edit.sel.start : t;
-  snap.forEach((arr, i) => { const p = song.parts[i]; if (p) p.notes = arr.map(([midi, start, end, vel, h, f]) => { const o = { midi, start, end, vel, part: p, state: 0 }; if (h) o.h = h; if (f) o.f = f; return o; }); song.hv = (song.hv || 0) + 1; });
+  snap.forEach((arr, i) => { const p = song.parts[i]; if (p) p.notes = arr.map(([midi, start, end, vel, h, f, c, x]) => { const o = { midi, start, end, vel, part: p, state: 0 }; if (h) o.h = h; if (f) o.f = f; if (c) o.c = c; if (x) o.x = x; return o; }); song.hv = (song.hv || 0) + 1; });
   edit.sel = pi >= 0 ? song.parts[pi].notes.reduce((b, o) => !b || Math.abs(o.start - st) < Math.abs(b.start - st) ? o : b, null) : null;
   editDone();
 }
