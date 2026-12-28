@@ -539,7 +539,7 @@ body.patdock:not(.pick) .band { visibility: hidden; }
 .pe-track select option, .pe-track select optgroup, .dp-cfg select optgroup { background: #1b2131; color: var(--fg); }
 .pe-track .seg button { padding: 4px 10px; font-size: 12px; }
 .dp-acts .pe-tr { margin-right: auto; border-color: rgba(220,185,120,.5); color: var(--gold); }
-.dp-cfg select { max-width: 190px; }
+.dp-cfg select { max-width: 190px; } .dp-cfg select.vsel { padding: 0 26px 0 11px; background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3abbd' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center / 10px 6px; }
 @media (max-width: 700px) { .dp-card { overflow-y: auto; } .dp-card > * { flex-shrink: 0; } .dp-grid { flex: none; height: 360px; } }
 .rhy-panel [data-rtab][hidden] { display: none; }
 .rhy-panel [data-rtab] { display: grid; gap: 10px; }
@@ -1146,7 +1146,7 @@ header.bar.hide2 { display: none !important; }
       <span class="k-lbl" id="rhyLbl">Rhythmus</span>
       <div class="pop-panel down inst-panel rhy-panel">
         <div class="rhy-top rhy-all" title="Tempo und Takt gelten für Metronom, Schlagzeug und Bass zusammen, beim freien Spielen und für neue Stücke"><div class="rf"><h4>Tempo</h4><span class="bpm-box"><button type="button" id="rBpmDown" aria-label="Langsamer">−</button><b id="rBpm">90</b><small>BPM</small><button type="button" id="rBpmUp" aria-label="Schneller">+</button></span></div>
-          <div class="rf"><h4>Takt</h4><span class="seg" id="rSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div></div>
+          <div class="rf"><h4>Takt</h4><span class="seg" id="rSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="5/4">5/4</button><button data-metro-sig="7/4">7/4</button><button data-metro-sig="6/8">6/8</button><button data-metro-sig="7/8">7/8</button><button data-metro-sig="9/8">9/8</button><button data-metro-sig="11/8">11/8</button></span></div></div>
         <div class="rhy-cards" id="rhyCards">
           <div class="rhy-card" data-rc="metro"><button type="button" class="rc-on" data-ron="metro" aria-pressed="false"><i class="rc-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h8l5 24H7z"/><path d="M8.500 21h15"/><path d="M16 21l7-14"/><circle cx="20.500" cy="12" r="1.600" fill="currentColor"/></svg></i><b>Metronom</b><small></small></button><button type="button" class="rc-more" data-rmore="metro" aria-expanded="false" aria-label="Metronom: Auswahl zeigen" title="Auswahl zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="rhy-card" data-rc="drums"><button type="button" class="rc-on" data-ron="drums" aria-pressed="false"><i class="rc-ic"></i><b>Schlagzeug</b><small></small></button><button type="button" class="rc-more" data-rmore="drums" aria-expanded="false" aria-label="Schlagzeug: Auswahl zeigen" title="Auswahl zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -1277,7 +1277,7 @@ header.bar.hide2 { display: none !important; }
           <div class="m-f">Hände<span class="seg" id="mHandSeg"><button data-rec-hand="P" title="Eine Spur für beide Hände; die Noten teilt die Trennlinie auf">Beide</button><button data-rec-hand="R">Rechte</button><button data-rec-hand="L">Linke</button><button data-rec-hand="A">Begleitung</button></span></div>
           <div class="m-f">Instrument<button class="btn mini" id="mInst" title="Instrument wählen">Flügel</button></div>
           <div class="m-f" id="mWithF" hidden>Dazu<span class="seg" id="mWithSeg"><button data-metro-with="metro" title="Nur das Metronom">Metronom</button><button data-metro-with="tracks" title="Das geladene Lied mit seinen Spuren spielt mit, du nimmst eine neue Spur dazu auf">Spuren</button></span></div>
-          <div class="m-f m-only" hidden>Takt<span class="seg" id="mSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="6/8">6/8</button></span></div>
+          <div class="m-f m-only" hidden>Takt<span class="seg" id="mSigSeg"><button data-metro-sig="2/4">2/4</button><button data-metro-sig="3/4">3/4</button><button data-metro-sig="4/4">4/4</button><button data-metro-sig="5/4">5/4</button><button data-metro-sig="7/4">7/4</button><button data-metro-sig="6/8">6/8</button><button data-metro-sig="7/8">7/8</button><button data-metro-sig="9/8">9/8</button><button data-metro-sig="11/8">11/8</button></span></div>
           <div class="m-f m-only" hidden>Einzählen<span class="seg" id="mCountSeg"><button data-metro-count="0">Aus</button><button data-metro-count="1">1 Takt</button><button data-metro-count="2">2 Takte</button></span></div>
         </div>
         <button class="btn m-keep" id="mKeep" hidden title="Was du zuletzt eingespielt hast, als neue Spur anlegen">＋ Letzte Aufnahme als Spur hinzufügen</button>
@@ -1309,7 +1309,7 @@ header.bar.hide2 { display: none !important; }
       <div class="dp-card" role="dialog" aria-label="Eigenes Schlagzeug-Pattern">
         <div class="dp-head"><b>Drum-Pattern</b><input id="dpName" maxlength="24" aria-label="Name des Patterns"><button class="btn icon dp-size" data-psize="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button class="btn icon" id="dpClose" title="Schließen" aria-label="Schließen">✕</button></div>
         <div class="dp-cfg">
-          <span class="seg" id="dpSig"><button data-dp-beats="3">3/4</button><button data-dp-beats="4">4/4</button></span>
+          <span class="seg" id="dpSig"><button data-dp-sig="3/4">3/4</button><button data-dp-sig="4/4">4/4</button><button data-dp-sig="5/4">5/4</button><button data-dp-sig="7/4">7/4</button><button data-dp-sig="7/8">7/8</button><button data-dp-sig="9/8">9/8</button><button data-dp-sig="11/8">11/8</button></span>
           <span class="seg" id="dpLen"><button data-dp-bars="1">1 Takt</button><button data-dp-bars="2">2 Takte</button></span>
           <label class="dp-swing">Tempo <input type="range" id="dpBpm" min="40" max="220" step="1" value="100"><b id="dpBpmV"></b></label>
           <label class="dp-swing" title="Swing: jedes zweite Sechzehntel kommt etwas später, bis hin zum Triolen-Gefühl">Swing <input type="range" id="dpSwing" min="0" max="100" step="1" value="0"><b id="dpSwingV">0 %</b></label>
@@ -1348,7 +1348,7 @@ header.bar.hide2 { display: none !important; }
       <div class="dp-card" role="dialog" aria-label="Eigenes Bass-Pattern">
         <div class="dp-head"><b>Bass-Pattern</b><input id="bpName" maxlength="24" aria-label="Name des Bass-Patterns"><button class="btn icon dp-size" data-psize="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button class="btn icon" id="bpClose" title="Schließen" aria-label="Schließen">✕</button></div>
         <div class="dp-cfg">
-          <span class="seg" id="bpSig"><button data-bp-beats="3">3/4</button><button data-bp-beats="4">4/4</button></span>
+          <span class="seg" id="bpSig"><button data-bp-sig="3/4">3/4</button><button data-bp-sig="4/4">4/4</button><button data-bp-sig="5/4">5/4</button><button data-bp-sig="7/4">7/4</button><button data-bp-sig="7/8">7/8</button><button data-bp-sig="9/8">9/8</button><button data-bp-sig="11/8">11/8</button></span>
           <span class="seg" id="bpLen"><button data-bp-bars="1">1 Takt</button><button data-bp-bars="2">2 Takte</button><button data-bp-bars="4">4 Takte</button></span>
           <label class="dp-bpm">Klang <select id="bpSound"></select></label>
           <label class="dp-bpm" title="Ein anderer Grundton verschiebt die ganze Basslinie mit">Grundton <select id="bpRoot"></select></label>
@@ -1652,7 +1652,7 @@ header.bar.hide2 { display: none !important; }
       <p class="note" id="soundNote" hidden></p>
       <button class="btn" id="pianoSave" hidden title="Die aus dem Internet geladenen Flügel-Aufnahmen in den Programmordner legen, damit sie ohne Internet klingen">Flügel-Aufnahmen im Programmordner speichern</button>
       <label for="drumSel">Schlagzeug zur Begleitung</label>
-      <select id="drumSel"><option value="off">Aus</option><option value="file">Nur aus der MIDI-Datei</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="swing">Swing (Besen-Ride)</option><option value="shuffle">Shuffle / Blues</option><option value="bossa">Bossa Nova</option><option value="waltz">Walzer</option><option value="latin">Percussion (Conga, Shaker, Cowbell)</option><option value="clave">Klanghölzer (Son-Clave)</option><option value="keherwa">Tabla Keherwa</option><option value="dadra">Tabla Dadra (3/4)</option><option value="tintal">Tabla Tintal</option><option value="hiphop">Hip-Hop</option><option value="trap">Trap</option><option value="dubstep">Dubstep</option><option value="house">House</option><option value="techno">Techno</option><option value="dnb">Drum &amp; Bass</option><option value="funk">Funk</option><option value="disco">Disco</option><option value="reggae">Reggae (One Drop)</option></select>
+      <select id="drumSel"><option value="off">Aus</option><option value="file">Nur aus der MIDI-Datei</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="swing">Swing (Besen-Ride)</option><option value="shuffle">Shuffle / Blues</option><option value="bossa">Bossa Nova</option><option value="waltz">Walzer</option><option value="five">Fünfer-Jazz (5/4)</option><option value="fiverock">Fünfer-Rock (5/4)</option><option value="seven">Siebener-Rock (7/4)</option><option value="ratscheniza">Ratscheniza (7/8)</option><option value="kalamatianos">Kalamatianos (7/8)</option><option value="karsilama">Karsilama (9/8)</option><option value="kopaniza">Kopaniza (11/8)</option><option value="latin">Percussion (Conga, Shaker, Cowbell)</option><option value="clave">Klanghölzer (Son-Clave)</option><option value="keherwa">Tabla Keherwa</option><option value="dadra">Tabla Dadra (3/4)</option><option value="rupak">Tabla Rupak (7/4)</option><option value="tintal">Tabla Tintal</option><option value="hiphop">Hip-Hop</option><option value="trap">Trap</option><option value="dubstep">Dubstep</option><option value="house">House</option><option value="techno">Techno</option><option value="dnb">Drum &amp; Bass</option><option value="funk">Funk</option><option value="disco">Disco</option><option value="reggae">Reggae (One Drop)</option></select>
       <p class="note">Das Schlagzeug folgt Takt und Tempo des Liedes und läuft über den Regler „Begleitung“. Schlagzeugspuren aus MIDI-Dateien spielen immer mit, außer bei „Aus“. Beim Üben im Wartemodus pausiert es.</p>
       <label for="vol">Gesamtlautstärke</label>
       <input type="range" id="vol" min="0" max="100" value="70">
@@ -2685,11 +2685,31 @@ const GROOVES = {
   keherwa: (b) => [[[0, 106, 108], [0, 104, 110], [0.5, 104, 76]], [[0, 106, 88], [0.5, 108, 78]], [[0, 106, 96], [0.5, 105, 66]], [[0, 108, 90], [0, 104, 100], [0.5, 106, 84]]][b % 4],
   // Dadra has six: Dha Dhin Na | Dha Tin Na, two to a beat in 3/4
   dadra: (b) => [[[0, 106, 108], [0, 104, 110], [0.5, 108, 86], [0.5, 104, 88]], [[0, 106, 84], [0.5, 106, 96], [0.5, 105, 60]], [[0, 108, 82], [0.5, 106, 84]]][b % 3],
+  // odd bars. Fünfer-Jazz, 3+2: a brush-like ride that skips, cross-stick and hi-hat pedal answer the bass drum
+  five: (b) => [[0, 51, b % 5 === 0 || b % 5 === 3 ? 92 : 74], ...[[[0, 36, 88]], [[2 / 3, 51, 58], [0, 44, 72]], [[2 / 3, 51, 62], [0, 37, 58]], [[0, 36, 78], [2 / 3, 38, 40]], [[2 / 3, 51, 60], [0, 44, 74], [0, 37, 66]]][b % 5]],
+  // Fünfer-Rock: the first three beats halved by the bass drum (1½ + 1½), then two straight ones
+  fiverock: (b) => [[0, 42, 88], [0.5, 42, 62], ...[[[0, 36, 118]], [[0.5, 36, 100]], [[0, 38, 112]], [[0, 36, 114], [0.5, 36, 84]], [[0, 38, 116], [0.75, 38, 36]]][b % 5]],
+  // Siebener-Rock, 4+3: like a rock bar whose last beat is missing the second time
+  seven: (b) => [[0, 42, 88], [0.5, 42, 62], ...[[[0, 36, 118]], [[0, 38, 110]], [[0, 36, 106], [0.5, 36, 92]], [[0, 38, 112]], [[0, 36, 114]], [[0, 38, 110], [0.5, 36, 88]], [[0, 38, 104], [0.5, 38, 58]]][b % 7]],
+  // dances from the Balkans, Greece and Turkey, one beat is an eighth: short steps of two and one long step of three
+  ratscheniza: (b) => [[0, 42, [92, 54, 84, 54, 90, 54, 62][b % 7]], ...[[[0, 36, 116]], [[0.5, 38, 26]], [[0, 38, 92]], [], [[0, 36, 112]], [[0, 38, 58]], [[0, 38, 100]]][b % 7]],
+  kalamatianos: (b) => [[0, 54, [88, 44, 60, 80, 44, 80, 44][b % 7]], ...[[[0, 36, 116]], [], [[0, 38, 66]], [[0, 38, 100]], [], [[0, 36, 88], [0, 38, 92]], [[0, 38, 48]]][b % 7]],
+  karsilama: (b) => [[0, 54, [84, 42, 76, 42, 82, 42, 78, 58, 64][b % 9]], ...[[[0, 36, 116]], [], [[0, 38, 96]], [], [[0, 36, 110]], [], [[0, 38, 104]], [[0, 38, 66]], [[0, 38, 84]]][b % 9]],
+  kopaniza: (b) => [[0, 42, [92, 52, 82, 52, 92, 56, 66, 82, 52, 84, 52][b % 11]], ...[[[0, 36, 116]], [], [[0, 38, 88]], [], [[0, 36, 114]], [[0, 38, 50]], [[0, 38, 92]], [[0, 36, 96]], [], [[0, 38, 102]], [[0.5, 38, 34]]][b % 11]],
+  // Rupak tal, 3+2+2, begins without the bass: Tin Tin Na | Dhin Na | Dhin Na, with soft strokes in between
+  rupak: (b) => [[[0, 108, 98]], [[0, 108, 86], [0.5, 107, 46]], [[0, 106, 94], [0.5, 107, 52]], [[0, 108, 94], [0, 104, 108]], [[0, 106, 90], [0.5, 107, 48]], [[0, 108, 92], [0, 104, 102]], [[0, 106, 92], [0.5, 106, 60], [0.75, 107, 44]]][b % 7],
   // Tintal, sixteen beats as sixteenths: Dha Dhin Dhin Dha, twice, then Dha Tin Tin Na without the bass, and Dhin comes back at the end
   tintal: (b) => [0, 1, 2, 3].flatMap(i => { const at = i / 4, k = b % 4 * 4 + i, edge = i === 0 || i === 3, bass = k < 9 || k > 12; return [[at, edge ? 106 : 108, i === 0 ? 106 : 84], ...(bass ? [[at, 104, i === 0 ? 104 : 78]] : [])]; })
 };
-// the built-in grooves in 3/4, all others are in 4/4
-const GROOVE3 = new Set(['waltz', 'dadra']);
+// the time signature of the built-in grooves, all others are in 4/4; and where the groups inside an odd bar begin
+const GROOVE_SIG = { waltz: '3/4', dadra: '3/4', five: '5/4', fiverock: '5/4', seven: '7/4', rupak: '7/4', ratscheniza: '7/8', kalamatianos: '7/8', karsilama: '9/8', kopaniza: '11/8' };
+const GROOVE_ACC = { five: [3], fiverock: [3], seven: [4], rupak: [3, 5], ratscheniza: [2, 4], kalamatianos: [3, 5], karsilama: [2, 4, 6], kopaniza: [2, 4, 7, 9] };
+// the beats that get a small accent of their own in a bar of n: those of the rhythm that plays, else the usual ones
+const barGroups = n => { const k = settings.drums; return GROOVE_ACC[k] && parseInt(GROOVE_SIG[k]) === n ? GROOVE_ACC[k] : { 5: [3], 6: [3], 7: [4], 9: [3, 6], 11: [2, 4, 7, 9] }[n] || []; };
+// the tempo counts quarters. In odd bars of eighths a beat is an eighth, so two of them fit in one; 6/8 counts its eighths, as it always did
+const sigScale = (n, d) => d === 8 && n !== 6 ? 2 : 1;
+const metroSpb = () => { const { n, d } = metroSig(); return 60 / settings.metroBpm / sigScale(n, d); };
+const songBpm = () => { const B = song && song.beats; return B && B.length > 1 ? Math.max(40, Math.min(220, Math.round(60 / (B[1].time - B[0].time) / sigScale(B[0].n, B[0].d)))) : 100; };
 // hollow wood (see synth.wood). f: the pitch it is made for; p: partials [ratio, loudness, fading time, starts higher by, falls within, wave];
 // n: the stick [pitch ratio, loudness, fading time, how narrow]; g: evens out the loudness on the keys; hit: [high, low, loudness] in the drum kit
 const WOOD = {
@@ -3709,8 +3729,15 @@ const patOf = style => typeof style === 'string' && style.startsWith('p:') ? dru
 function grooveOf(style) {
   if (GROOVES[style]) return GROOVES[style];
   const p = patOf(style); if (!p) return null;
-  // b = beat counted from the first bar of the song, so two-bar patterns stay in step
-  return (b, n, abs) => patHits(p, abs % p.beats);
+  return (b, n, i) => patHits(p, patBeat(p, i));
+}
+// which beat of a pattern belongs to beat i of the song: counted from its first bar, so patterns of several bars stay in step.
+// A pattern whose bar does not fit into the song's (4/4 in a 5/4 bar) begins again on every one instead of drifting away
+function patBeat(p, i) {
+  const B = song.beats, first = Math.max(0, B.findIndex(b => b.bar)), bar = dpBeatsPerBar(p), n = (B[i] && B[i].n) || 4; if (i <= first) return 0;
+  if (bar % n === 0 || n % bar === 0) return (i - first) % p.beats;
+  let bars = 0, pos = 0; for (let j = first + 1; j <= i; j++) if (B[j].bar) { bars++; pos = 0; } else pos++;
+  return bars % (p.beats / bar) * bar + pos % bar;
 }
 // every tone leaves through a gain of its own that does nothing but the fade at the end, so its envelope never has to be cut off halfway
 function outlet(c, out, dest) { const e = c.createGain(); out.connect(e).connect(dest); return e; }
@@ -3727,10 +3754,9 @@ function grooveHits(b0, b1, speed, at0) {
   const style = settings.drums, G = grooveOf(style); if (!G || !song || !synth.ctx) return;
   const i = song.beats.indexOf(b0);
   let pos = 0; for (let j = i; j > 0 && !song.beats[j].bar; j--) pos++;
-  const first = song.beats.findIndex(b => b.bar), abs = Math.max(0, i - Math.max(0, first));
   const len = (b1 ? b1.time : b0.time + 0.5) - b0.time, n = b0.n || 4;
   synth._spb = len / (speed / 100);
-  G(pos, n, abs).forEach(([fr, note, vel, fx]) => { if (vel > 0) synth.drum(note, vel, at0 + fr * len / (speed / 100), fx); });
+  G(pos, n, i).forEach(([fr, note, vel, fx]) => { if (vel > 0) synth.drum(note, vel, at0 + fr * len / (speed / 100), fx); });
 }
 
 /* bass lines: notes { i: first sixteenth, len: in sixteenths, m: pitch, v: loudness, and how it is played } – one note at a time, like on a real bass */
@@ -3751,7 +3777,7 @@ const BASS_SND = {
   acid: { n: 'Acid', grp: 'Synthesizer', app: 'moogbass', osc: [['sawtooth', 1, 0.8]], q: 13, sweep: [16, 3, 0.2], g: 0.2 }, reese: { n: 'Reese', grp: 'Synthesizer', app: 'moogbass', osc: [['sawtooth', 1.009, 0.5], ['sawtooth', 0.991, 0.5], ['sawtooth', 1.0035, 0.3], ['sine', 0.5, 0.4]], g: 0.26, q: 1.5, sharp: 0.8 },
   fm: { n: 'FM-Bass', grp: 'Synthesizer', app: 'moogbass', osc: [['sine', 1, 1]], fm: [2, 3.2, 0.18], decay: 2.4, g: 0.42, sharp: 2.4 }
 };
-const bassLine = (name, root, sound, bars, list) => ({ name, root, sound, beats: bars * 4, bar: 4, swing: 0, scale: 'all', vol: 100, notes: list.map(([i, len, m, v, o]) => ({ i, len, m, v, ...o })) });
+const bassLine = (name, root, sound, bars, list, bar = 4, unit = 4) => ({ name, root, sound, beats: bars * bar, bar, ...(unit === 4 ? {} : { unit }), swing: 0, scale: 'all', vol: 100, notes: list.map(([i, len, m, v, o]) => ({ i, len, m, v, ...o })) });
 const BASSLINES = {
   rock: bassLine('Achtel-Rock', 9, 'ebass', 1, [0, 2, 4, 6, 8, 10, 12, 14].map((i, k) => [i, 2, k < 6 ? 33 : k === 6 ? 31 : 32, k % 2 ? 84 : 106, { art: 'pick' }])),
   slap: bassLine('Funk-Slap', 9, 'ebass', 1, [[0, 2, 33, 118, { art: 'slap' }], [2, 1, 33, 70, { art: 'ghost' }], [3, 1, 45, 108, { art: 'pop' }], [4, 1, 33, 64, { art: 'ghost' }], [6, 1, 33, 104, { art: 'slap' }], [7, 2, 36, 96, { con: 'hammer' }], [10, 1, 38, 104, { art: 'slap' }], [11, 2, 40, 96, { con: 'hammer' }], [13, 1, 33, 66, { art: 'ghost' }], [14, 2, 43, 110, { art: 'pop', vib: 0.4 }]]),
@@ -3761,7 +3787,15 @@ const BASSLINES = {
   polka: bassLine('Polka-Tuba', 0, 'tuba', 2, [[0, 3, 36, 110, {}], [4, 2, 31, 88, {}], [8, 3, 36, 104, {}], [12, 2, 31, 88, {}], [16, 3, 31, 108, {}], [20, 2, 38, 90, {}], [24, 2, 31, 100, {}], [26, 2, 33, 92, {}], [28, 3, 35, 98, {}]]),
   boogie: bassLine('Boogie-Klavier', 0, 'piano', 1, [36, 40, 43, 45, 46, 45, 43, 40].map((m, k) => [k * 2, 2, m, k % 2 ? 84 : 104, {}])),
   acid: bassLine('Acid', 9, 'acid', 1, [[0, 1, 33, 112, {}], [2, 1, 33, 84, {}], [3, 1, 45, 104, {}], [4, 2, 33, 92, { con: 'slide' }], [6, 1, 36, 108, {}], [8, 1, 33, 88, {}], [10, 1, 33, 112, { tone: 0.5 }], [11, 2, 43, 100, { con: 'slide' }], [14, 1, 40, 92, {}], [15, 1, 31, 84, {}]]),
-  sub: bassLine('Hip-Hop 808', 9, 'sub808', 1, [[0, 5, 33, 114, { tone: -0.5 }], [6, 2, 33, 92, { tone: -0.5 }], [10, 3, 36, 108, { tone: -0.5, con: 'slide' }], [13, 3, 31, 100, { tone: -0.5, con: 'slide' }]])
+  sub: bassLine('Hip-Hop 808', 9, 'sub808', 1, [[0, 5, 33, 114, { tone: -0.5 }], [6, 2, 33, 92, { tone: -0.5 }], [10, 3, 36, 108, { tone: -0.5, con: 'slide' }], [13, 3, 31, 100, { tone: -0.5, con: 'slide' }]]),
+  // odd bars, named after the drums they go with
+  five: bassLine('Fünfer-Jazz', 9, 'upright', 2, [[0, 6, 33, 106, {}], [6, 2, 40, 84, {}], [8, 4, 43, 94, {}], [12, 4, 38, 102, {}], [16, 4, 40, 92, {}], [20, 6, 33, 106, {}], [26, 2, 36, 84, {}], [28, 4, 40, 94, {}], [32, 4, 38, 102, {}], [36, 3, 35, 92, {}], [39, 1, 33, 58, { art: 'ghost', off: -0.33 }]], 5),
+  fiverock: bassLine('Fünfer-Rock', 9, 'ebass', 1, [[0, 4, 33, 114, { art: 'pick' }], [4, 2, 33, 78, { art: 'mute' }], [6, 4, 40, 106, { art: 'pick' }], [10, 2, 40, 76, { art: 'mute' }], [12, 2, 38, 110, { art: 'pick' }], [14, 2, 38, 92, { art: 'pick' }], [16, 4, 36, 104, { art: 'pick' }]], 5),
+  seven: bassLine('Siebener-Rock', 9, 'ebass', 1, [[0, 4, 33, 114, {}], [4, 2, 33, 88, {}], [6, 2, 36, 94, {}], [8, 4, 38, 108, {}], [12, 2, 40, 100, {}], [14, 2, 38, 88, {}], [16, 4, 36, 110, {}], [20, 4, 31, 98, {}], [24, 4, 32, 96, {}]], 7),
+  ratscheniza: bassLine('Ratscheniza', 9, 'upright', 2, [[0, 7, 33, 112, {}], [8, 7, 40, 92, {}], [16, 7, 38, 106, {}], [24, 4, 40, 86, {}], [28, 7, 33, 112, {}], [36, 7, 40, 92, {}], [44, 7, 31, 106, {}], [52, 4, 32, 86, {}]], 7, 8),
+  kalamatianos: bassLine('Kalamatianos', 2, 'upright', 2, [[0, 10, 38, 112, {}], [12, 7, 33, 94, {}], [20, 7, 42, 98, {}], [28, 10, 43, 110, {}], [40, 7, 38, 94, {}], [48, 7, 33, 98, {}]], 7, 8),
+  karsilama: bassLine('Karsilama', 9, 'upright', 1, [[0, 7, 33, 112, {}], [8, 7, 40, 92, {}], [16, 7, 38, 106, {}], [24, 4, 36, 100, {}], [28, 4, 35, 84, {}], [32, 4, 34, 92, {}]], 9, 8),
+  kopaniza: bassLine('Kopaniza', 9, 'upright', 1, [[0, 7, 33, 112, {}], [8, 7, 40, 92, {}], [16, 8, 36, 108, {}], [24, 4, 38, 90, {}], [28, 7, 40, 100, {}], [36, 7, 31, 98, {}]], 11, 8)
 };
 const bassPats = () => store.get('bassPats', []);
 const bassOf = v => typeof v !== 'string' ? null : v.startsWith('b:') ? bassPats().find(x => 'b:' + x.id === v) : BASSLINES[v] || null;
@@ -3781,9 +3815,8 @@ function bassPlay(p, n, from, at, dur) { return synth.bass(p.sound, n.m, n.v, at
 function bassBeat(b0, b1, speed, at0) {
   // the bass line for the beat that starts at b0, counted from the first bar of the song like the drums
   const p = bassOf(settings.bass); if (!p || !p.notes.length || !song || !synth.ctx) return;
-  const abs = Math.max(0, song.beats.indexOf(b0) - Math.max(0, song.beats.findIndex(b => b.bar)));
   const spb = ((b1 ? b1.time : b0.time + 0.5) - b0.time) / (speed / 100);
-  bassHits(p, abs % p.beats).forEach(([fr, len, n, from]) => bassPlay(p, n, from, at0 + fr * spb, len * spb));
+  bassHits(p, patBeat(p, song.beats.indexOf(b0))).forEach(([fr, len, n, from]) => bassPlay(p, n, from, at0 + fr * spb, len * spb));
 }
 
 /* ---------- MIDI file parser ---------- */
@@ -6027,14 +6060,14 @@ function tracksSave() { if (song && song.recId) { songItem(song.parts); renderRe
 function tracksRebuild(parts) { const keep = t; const item = songItem(parts); renderRecs(); loadRecording(item); seek(Math.min(keep, song.duration)); renderDrawer(); }
 function blankSong() {
   // an empty piece in the metronome's tempo and time, ready for its first track
-  const [n, d] = settings.metroSig.split('/').map(Number), spb = 60 / settings.metroBpm, beats = [];
+  const [n, d] = settings.metroSig.split('/').map(Number), spb = metroSpb(), beats = [];
   for (let i = 0; i <= n * 16; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d });
-  const s = makeSongFinal(recName(), [], beats, 0, {}); s.metro = true; s.blank = { bpm: settings.metroBpm, sig: [n, d] }; s.source = 'Neue Aufnahme'; s.sound = settings.sound;   // you go on with the instrument in your hand
+  const s = makeSongFinal(recName(), [], beats, 0, {}); s.metro = true; s.blank = { bpm: settings.metroBpm * sigScale(n, d), sig: [n, d] }; s.source = 'Neue Aufnahme'; s.sound = settings.sound;   // you go on with the instrument in your hand
   loadSong(s);
 }
 // free play: no song, just an endless empty bar line, so a rhythm can run on its own
 function jamSong() {
-  const [n, d] = settings.metroSig.split('/').map(Number), spb = 60 / settings.metroBpm, beats = [];
+  const [n, d] = settings.metroSig.split('/').map(Number), spb = metroSpb(), beats = [];
   for (let i = 0; i <= n * 64; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d });
   const s = makeSongFinal('Freies Spiel', [], beats, 0, {}); s.jam = true; s.source = 'Ohne Lied: wähle einen Rhythmus oder spiel einfach los'; s.duration = beats[beats.length - 1].time;
   loadSong(s);
@@ -6276,12 +6309,12 @@ function metroSetPhase(ph) {
 }
 function metroLayout() {
   const { n } = metroSig();
-  const el = $('#mBeats'); el.innerHTML = '';
-  for (let i = 0; i < n; i++) { const b = document.createElement('i'); if (i === 0 || (n === 6 && i === 3)) b.className = 'acc'; el.appendChild(b); }
+  const el = $('#mBeats'); el.innerHTML = ''; el.style.gap = n > 7 ? '6px' : '';
+  for (let i = 0; i < n; i++) { const b = document.createElement('i'); if (i === 0 || barGroups(n).includes(i)) b.className = 'acc'; el.appendChild(b); }
   $('#mBpm').value = settings.metroBpm; $('#mBpmPct').textContent = settings.metroBpm; $('#mBpmArc').style.strokeDasharray = (75 * (settings.metroBpm - 40) / 168) + ' 100';
   // a real metronome: the weight slides down for faster tempi, up for slower ones
   $('#mWeight').setAttribute('y', metroWeightY(settings.metroBpm));
-  if (metro.phase === 'ready') { $('#mNum').textContent = settings.metroSig; $('#mSub').textContent = settings.metroBpm + ' Schläge pro Minute'; }
+  if (metro.phase === 'ready') { $('#mNum').textContent = settings.metroSig; $('#mSub').textContent = settings.metroBpm + (sigScale(n, metroSig().d) === 2 ? ' Viertel' : ' Schläge') + ' pro Minute'; }
   $('#mGo').textContent = metro.phase === 'ready' ? (metroTracks() ? 'Neue Spur aufnehmen' : settings.metroCount === '0' ? 'Aufnehmen' : 'Einzählen und aufnehmen') : 'Fertig';
   $('#mVol').value = settings.metroVol; $('#mVolPct').textContent = settings.metroVol;
   // with a song loaded you can record to its tracks instead of the bare metronome
@@ -6346,25 +6379,25 @@ var metroMuted = false;
 function metroBeat(at, pos, n, spb, count) {
   if ((settings.metroMode || 'sound') !== 'sound') return;
   if (metroMuted && rec && !count) return;   // "Nur Licht" and "Aus" stay silent
-  if ((settings.metroSound || 'wood') !== 'drums') { metroClick(at, pos === 0 ? 2 : (n === 6 && pos === 3) ? 1 : 0); return; }
+  if ((settings.metroSound || 'wood') !== 'drums') { metroClick(at, pos === 0 ? 2 : barGroups(n).includes(pos) ? 1 : 0); return; }
   const v = Math.round(30 + 90 * settings.metroVol / 100), fx = { bus: 'acc' };
   if (count) { synth.drum(37, pos === 0 ? v : Math.round(v * 0.8), at, fx); return; }
   const kick = pos === 0 || (n === 4 && pos === 2) || (n === 6 && pos === 3 && false);
-  const snare = (n === 4 && (pos === 1 || pos === 3)) || (n === 2 && pos === 1) || (n === 6 && pos === 3);
+  const snare = (n === 4 && (pos === 1 || pos === 3)) || (n === 2 && pos === 1) || (n > 4 && barGroups(n).includes(pos));
   if (kick) synth.drum(36, v, at, fx);
   if (snare) synth.drum(38, Math.round(v * 0.85), at, fx);
   if (n === 3 && pos > 0) synth.drum(42, Math.round(v * 0.7), at, fx);
   synth.drum(42, Math.round(v * 0.6), at, fx);
-  if (n !== 6 && n !== 3) synth.drum(42, Math.round(v * 0.4), at + spb / 2, fx);
+  if (n < 6 && n !== 3) synth.drum(42, Math.round(v * 0.4), at + spb / 2, fx);
 }
 function metroStart() {
   const c = synth.ctx; const { n, d } = metroSig();
-  metro.n = n; metro.d = d; metro.spb = 60 / settings.metroBpm;
+  metro.n = n; metro.d = d; metro.spb = metroSpb();
   metro.countBeats = +settings.metroCount * n;
   metro.a0 = c.currentTime + 0.25; metro.nextBeat = 0;
   // the downbeat after the count-in is time 0 of the recording; notes played during the count-in are kept as a pickup
   const downAudio = metro.a0 + metro.countBeats * metro.spb;
-  rec = { t0: performance.now() + (downAudio - c.currentTime) * 1000, ev: [], metro: { bpm: settings.metroBpm, sig: [n, d] } };
+  rec = { t0: performance.now() + (downAudio - c.currentTime) * 1000, ev: [], metro: { bpm: settings.metroBpm * sigScale(n, d), sig: [n, d] } };
   metroSetPhase(metro.countBeats ? 'count' : 'rec');
   clearInterval(metro.timer); metro.recount = 0;
   metro.timer = setInterval(metroSched, 25);
@@ -6500,7 +6533,7 @@ function metroMiniDraw() {
   [...$('#mmBeats').children].forEach((b, i) => b.classList.toggle('on', hit && i === pos));
   el.classList.toggle('hit', hit); el.classList.toggle('one', hit && pos === 0); el.classList.toggle('count', count);
   $('#mmArm').setAttribute('transform', 'rotate(' + (paused || settings.metroSwing === false ? 0 : 26 * Math.cos(Math.PI * beat)).toFixed(2) + ' 60 140)');
-  $('#mmWeight').setAttribute('y', metroWeightY((!rec || rec.overdub) && song.beats.length > 1 ? Math.max(40, Math.min(208, 60 / (song.beats[1].time - song.beats[0].time) * settings.speed / 100)) : settings.metroBpm));
+  $('#mmWeight').setAttribute('y', metroWeightY((!rec || rec.overdub) && song.beats.length > 1 ? Math.max(40, Math.min(208, 60 / (song.beats[1].time - song.beats[0].time) / sigScale(song.beats[0].n, song.beats[0].d) * settings.speed / 100)) : settings.metroBpm));
   // while counting in it counts down like the big countdown in the middle
   const left = countLeft(), num = String(left || pos + 1), sub = paused ? 'Pause' : left || count ? 'Einzählen' : 'Takt ' + bar;
   if ($('#mmNum').textContent !== num) $('#mmNum').textContent = num;
@@ -6716,7 +6749,7 @@ segInit('#mCountSeg', 'metroCount', metroLayout);
 segInit('#mClickSeg', 'metroClick', () => {});
 segInit('#rModeSeg', 'metroMode', syncMetroSegs);
 // hear the chosen sound: one bar
-segInit('#rSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()) return; const { n } = metroSig(), spb = 60 / settings.metroBpm, a = synth.ctx.currentTime + 0.05; for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, false); });
+segInit('#rSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()) return; const { n } = metroSig(), spb = metroSpb(), a = synth.ctx.currentTime + 0.05; for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, false); });
 // like on a real metronome the tempo is set by sliding the weight on the pendulum: up is slower, down faster
 {
   const svg = $('#metro .m-svg'); let drag = false;
@@ -6745,8 +6778,8 @@ function segSelect(seg, label) {
   el.style.display = 'none'; el.after(sel); sync();
   return sel;
 }
-segInit('#mSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()) return; const { n } = metroSig(), spb = 60 / settings.metroBpm, a = synth.ctx.currentTime + 0.05; for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, false); });
-[['#mSoundSeg', 'Klang des Metronoms'], ['#rSigSeg', 'Takt'], ['#rModeSeg', 'Metronom'], ['#rSoundSeg', 'Klang des Metronoms'], ['#mHandSeg', 'Hände'], ['#mWithSeg', 'Dazu'], ['#mSigSeg', 'Takt'], ['#mCountSeg', 'Einzählen'], ['#mClickSeg', 'Klick']].forEach(([id, l]) => segSelect(id, l));
+segInit('#mSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()) return; const { n } = metroSig(), spb = metroSpb(), a = synth.ctx.currentTime + 0.05; for (let k = 0; k < n; k++) metroBeat(a + k * spb, k, n, spb, false); });
+[['#mSoundSeg', 'Klang des Metronoms'], ['#rSigSeg', 'Takt'], ['#rModeSeg', 'Metronom'], ['#rSoundSeg', 'Klang des Metronoms'], ['#mHandSeg', 'Hände'], ['#mWithSeg', 'Dazu'], ['#mSigSeg', 'Takt'], ['#mCountSeg', 'Einzählen'], ['#mClickSeg', 'Klick'], ['#dpSig', 'Takt'], ['#bpSig', 'Takt']].forEach(([id, l]) => segSelect(id, l));
 // pendulum and flash are two switches; as one list: both, one of them, or neither
 {
   const sel = document.createElement('select'); sel.className = 'vsel'; sel.id = 'rShowSel'; sel.setAttribute('aria-label', 'Anzeige des Metronoms');
@@ -6757,7 +6790,7 @@ segInit('#mSoundSeg', 'metroSound', () => { syncMetroSegs(); if (!synth.ensure()
 // the big time signature on the recording card is a list as well: tap 4/4 and choose 6/8
 {
   const sel = document.createElement('select'); sel.className = 'm-sig-sel'; sel.id = 'mSigBig'; sel.setAttribute('aria-label', 'Takt');
-  sel.innerHTML = ['2/4', '3/4', '4/4', '6/8'].map(v => `<option>${v}</option>`).join('');
+  sel.innerHTML = ['2/4', '3/4', '4/4', '5/4', '7/4', '6/8', '7/8', '9/8', '11/8'].map(v => `<option>${v}</option>`).join('');
   sel.onchange = () => { settings.metroSig = sel.value; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); };
   $('#mNum').parentNode.prepend(sel);
 }
@@ -6789,7 +6822,7 @@ function loadRecording(item) {
     if (item.bpm && !beats.length) { const spb = 60 / item.bpm, [n, d] = item.sig, end = item.notes.reduce((m, x) => Math.max(m, x[2]), 0) + spb * n; for (let i = 0; i * spb <= end; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d }); }
     const s = makeSongFinal(item.name, parts.filter(p => p.notes.length), beats, (item.meta && item.meta.keySf) || 0, { spell: item.meta && item.meta.spell, swing: item.meta && item.meta.swing });
     s.source = 'Eigene Version'; s.recId = item.id; s.metro = !!item.bpm; if (item.clips) s.clips = clone(item.clips); if (item.sound) s.sound = item.sound; if (item.meta && item.meta.split != null) s.split = item.meta.split;
-    if (item.blank) s.source = 'Eigene Aufnahme · ' + item.blank.bpm + ' BPM, ' + item.blank.sig.join('/');
+    if (item.blank) s.source = 'Eigene Aufnahme · ' + item.blank.bpm / sigScale(...item.blank.sig) + ' BPM, ' + item.blank.sig.join('/');
     loadSong(s); return;
   }
   if (item.bpm) {
@@ -6797,7 +6830,7 @@ function loadRecording(item) {
     for (let i = 0; i * spb <= end; i++) beats.push({ time: i * spb, bar: i % n === 0, n, d });
   }
   const s = makeSong(item.name, [{ name: 'Gespielt', ch: 0, program: 0, drum: false, notes }], beats, 0);
-  s.source = 'Eigene Aufnahme' + (item.bpm ? ' · ' + item.bpm + ' BPM, ' + item.sig.join('/') : ''); s.recId = item.id; s.metro = !!item.bpm;
+  s.source = 'Eigene Aufnahme' + (item.bpm ? ' · ' + item.bpm / sigScale(...item.sig) + ' BPM, ' + item.sig.join('/') : ''); s.recId = item.id; s.metro = !!item.bpm;
   loadSong(s);
 }
 function midiFile(notes, bpm = 120, sig = [4, 4]) {
@@ -6986,7 +7019,7 @@ INSTS.push(['drumkit', 'Schlagzeug', FI('drum-set')],
   ['tenor', 'Tenor', IC('<path d="M9 9.500C8.500 5.500 11 3.500 15 3.500c4.200 0 6.500 2.200 6 6-1-1.700-2-2.500-3.500-2.700-2.500.8-6 .2-7 .7-.7.4-1.200 1-1.500 2z" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r="5.500"/><path d="M12.4 10q.7-.8 1.4 0M16.2 10q.7-.8 1.4 0" stroke-width="1"/><ellipse cx="15" cy="13.3" rx="1.36" ry="1.68" fill="currentColor" stroke="none"/><path d="M12.800 16.300v2C7.500 19 4.500 22 4 29h22c-.5-7-3.500-10-8.800-10.700v-2M10.500 18.800L15 27l4.500-8.200"/><path d="M15 20l-3.200-1.700v3.600zM15 20l3.200-1.700v3.600z" fill="currentColor" stroke="none"/><path d="M27.500 9V3.500l3-.8V8" stroke-width="1.200"/><ellipse cx="26.500" cy="9.200" rx="1.300" ry="1" fill="currentColor" stroke="none"/><ellipse cx="29.500" cy="8.200" rx="1.300" ry="1" fill="currentColor" stroke="none"/>')],
   ['bassvoice', 'Bass', IC('<path d="M9 9c0-3.700 2.500-5.500 6-5.500S21 5.300 21 9c-1.500-2-3.500-2.700-6-2.700S10.500 7 9 9z" fill="currentColor" stroke="none"/><path fill-rule="evenodd" d="M9.300 11c0 6 2 9.500 5.700 9.500s5.700-3.500 5.700-9.500c-1 1.500-2.500 1.800-5.700 1.800S10.300 12.500 9.300 11zM15 14.200c1.300 0 2 .6 2 1.500s-.7 1.500-2 1.500-2-.6-2-1.500.7-1.500 2-1.500z" fill="currentColor" stroke="none"/><path d="M9.300 8.500V12M20.700 8.500V12"/><path d="M12.4 10q.7-.8 1.4 0M16.2 10q.7-.8 1.4 0" stroke-width="1"/><path d="M10 18.500C5 19.300 2.500 22.500 2 29h26c-.5-6.500-3-9.700-8-10.500M15 23v6"/><path d="M27.500 9V3.500l3-.8V8" stroke-width="1.200"/><ellipse cx="26.500" cy="9.200" rx="1.300" ry="1" fill="currentColor" stroke="none"/><ellipse cx="29.500" cy="8.200" rx="1.300" ry="1" fill="currentColor" stroke="none"/>')],
   ['slide', 'Slide', FI('electric-guitar', '<rect x="300" y="180" width="120" height="52" rx="22" transform="rotate(-45 360 206)" fill="none" stroke="currentColor" stroke-width="20"/>')]);
-const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['waltz', 'Walzer'], ['latin', 'Percussion'], ['clave', 'Klanghölzer'], ['keherwa', 'Tabla Keherwa'], ['dadra', 'Tabla Dadra'], ['tintal', 'Tabla Tintal']];
+const DRUMS = [['off', 'Aus'], ['file', 'Aus der Datei'], ['pop', 'Pop'], ['rock', 'Rock'], ['hiphop', 'Hip-Hop'], ['trap', 'Trap'], ['dubstep', 'Dubstep'], ['house', 'House'], ['techno', 'Techno'], ['dnb', 'Drum &amp; Bass'], ['funk', 'Funk'], ['disco', 'Disco'], ['reggae', 'Reggae'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa'], ['five', 'Fünfer-Jazz'], ['fiverock', 'Fünfer-Rock'], ['seven', 'Siebener-Rock'], ['ratscheniza', 'Ratscheniza'], ['kalamatianos', 'Kalamatianos'], ['karsilama', 'Karsilama'], ['kopaniza', 'Kopaniza'], ['waltz', 'Walzer'], ['latin', 'Percussion'], ['clave', 'Klanghölzer'], ['keherwa', 'Tabla Keherwa'], ['dadra', 'Tabla Dadra'], ['rupak', 'Tabla Rupak'], ['tintal', 'Tabla Tintal']];
 // grouped like the instrument list in the settings
 $('#instGrid').innerHTML = [...$('#soundSel').querySelectorAll('optgroup')].map(g => {
   const its = [...g.querySelectorAll('option')].map(o => INSTS.find(x => x[0] === o.value)).filter(Boolean);
@@ -7005,7 +7038,7 @@ function dpNew() {
 }
 // a built-in groove as a pattern of its own: every hit goes to the nearest sixteenth and keeps its exact time as a timing shift
 function dpFromGroove(k, name) {
-  const G = GROOVES[k], bar = GROOVE3.has(k) ? 3 : 4, d = DRUMS.find(x => x[0] === k), steps = {};
+  const G = GROOVES[k], [bar, unit] = (GROOVE_SIG[k] || '4/4').split('/').map(Number), d = DRUMS.find(x => x[0] === k), steps = {};
   const row = m => steps[m] || (steps[m] = new Array(bar * 4).fill(0)); DP_ROWS.forEach(([m]) => row(m));
   for (let b = 0; b < bar; b++) G(b, bar, b).forEach(([fr, m, v]) => {
     if (!v) return;
@@ -7014,7 +7047,7 @@ function dpFromGroove(k, name) {
     const r = hv(row(m)[i]) && m === 42 ? row(44) : row(m); r[i] = off ? { v, off } : v;
   });
   const order = m => DRUM_SOUNDS.findIndex(x => x[0] === m);
-  return { id: Date.now().toString(36), name: name || patName(d ? d[1].replace('&amp;', '&') : k, 'drum'), beats: bar, bar, steps, rows: Object.keys(steps).map(Number).sort((a, b) => order(a) - order(b)), swing: 0 };
+  return { id: Date.now().toString(36), name: name || patName(d ? d[1].replace('&amp;', '&') : k, 'drum'), beats: bar, bar, ...(unit === 4 ? {} : { unit }), steps, rows: Object.keys(steps).map(Number).sort((a, b) => order(a) - order(b)), swing: 0 };
 }
 function dpOpen(id, back) {
   let p = id ? drumPats().find(x => x.id === id) : null;
@@ -7026,10 +7059,12 @@ function dpShow(back) {
   const p = dpGet(); document.querySelectorAll('.pop-ctl.open').forEach(c => c.classList.remove('open'));
   if (document.activeElement) document.activeElement.blur(); dockOpen('drum');
   $('#dpVeil').hidden = false; $('#dpName').value = p.name;
-  $('#dpBpm').value = song && song.beats.length > 1 ? Math.round(60 / (song.beats[1].time - song.beats[0].time)) : 100;
+  $('#dpBpm').value = songBpm();
   withPick('drum', back); { const q = patBy('bass', dp.with); if (q) synth.loadBass(q.sound); } $('#dpTrack').hidden = true; trackRow('drum'); dpRender();
 }
 function dpClose() { fxClose(); dpStop(); $('#dpVeil').hidden = true; clipLeave('drum'); copyTidy('drum'); renderDrumLists(); syncInst(); }
+const patSig = p => dpBeatsPerBar(p) + '/' + (p.unit || 4);
+const setSig = (p, sig) => { const [n, d] = sig.split('/').map(Number); p.bar = n; if (d === 4) delete p.unit; else p.unit = d; };
 function dpBeatsPerBar(p) { return p.bar || (p.beats % 3 === 0 && p.beats !== 12 ? 3 : 4); }
 const dpRows = p => p.rows || DP_ROWS.map(r => r[0]);
 function dpCell(x, m, i, bar) {
@@ -7040,7 +7075,7 @@ function dpCell(x, m, i, bar) {
 function dpRender() {
   const p = dpGet(); if (!p) return;
   const bar = dpBeatsPerBar(p), steps = p.beats * 4, el = $('#dpGrid'); el.style.setProperty('--steps', steps);
-  document.querySelectorAll('#dpSig button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dpBeats === bar));
+  document.querySelectorAll('#dpSig button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dpSig === patSig(p)));
   document.querySelectorAll('#dpLen button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dpBars === p.beats / bar));
   $('#dpSwing').value = p.swing || 0; $('#dpSwingV').textContent = (p.swing || 0) + ' %';
   el.innerHTML = dpRows(p).map(m => `<div class="dp-row"><span data-try="${m}" title="Anhören">${drumName(m)}<button type="button" class="rm" data-rm="${m}" title="Spur entfernen" aria-label="${drumName(m)} entfernen">✕</button></span>` +
@@ -7049,11 +7084,11 @@ function dpRender() {
   $('#dpAdd').innerHTML = '<option value="">＋ Sound als Spur hinzufügen …</option>' + DRUM_SOUNDS.filter(([m]) => !have.has(m)).map(([m, nm]) => `<option value="${m}">${nm}</option>`).join('');
   withStrip('drum');
 }
-function dpResize(bar, bars) {
+function dpResize(sig, bars) {
   const p = dpGet(); if (!p) return;
-  const beats = bar * bars;
+  const bar = parseInt(sig), beats = bar * bars;
   dpRows(p).map(m => [m]).forEach(([m]) => { const r = p.steps[m] || []; p.steps[m] = Array.from({ length: beats * 4 }, (_, i) => r[i] ?? (bars === 2 && i >= bar * 4 ? r[i - bar * 4] || 0 : 0)); });
-  p.beats = beats; p.bar = bar; dpPut(p); dpRender();
+  p.beats = beats; setSig(p, sig); dpPut(p); dpRender();
 }
 // in both editors a click selects and plays a sound, a double click or double tap opens its fine settings
 let tapLast = { key: '', at: 0 };
@@ -7140,8 +7175,8 @@ $('#dpClip').onclick = e => { if (e.target.id === 'dpClipX') { fx.clip = null; c
 $('#fxDone').onclick = fxClose; $('#dpFxClose').onclick = fxClose;
 $('#fxDel').onclick = () => { const p = dpGet(); p.steps[fx.m][fx.i] = 0; dpPut(p); const b = $(`#dpGrid button[data-m="${fx.m}"][data-i="${fx.i}"]`); if (b) b.outerHTML = dpCell(0, fx.m, fx.i, dpBeatsPerBar(p)); fxClose(); };
 $('#dpName').oninput = e => { const p = dpGet(); if (!p) return; p.name = e.target.value.trim() || 'Pattern'; dpPut(p); };
-$('#dpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(+b.dataset.dpBeats, p.beats / dpBeatsPerBar(p) >= 2 ? 2 : 1); };
-$('#dpLen').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(dpBeatsPerBar(p), +b.dataset.dpBars); };
+$('#dpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(b.dataset.dpSig, p.beats / dpBeatsPerBar(p) >= 2 ? 2 : 1); };
+$('#dpLen').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = dpGet(); dpResize(patSig(p), +b.dataset.dpBars); };
 function dpStop() { clearInterval(dp.timer); if (dp.timer) synth.stopAuto(); dp.timer = 0; $('#dpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#dpGrid .now').forEach(x => x.classList.remove('now')); }
 $('#dpPlay').onclick = () => {
   if (dp.timer) { dpStop(); return; }
@@ -7150,7 +7185,7 @@ $('#dpPlay').onclick = () => {
   let shown = -1;
   dp.timer = setInterval(() => {
     const p = dpGet(); if (!p) { dpStop(); return; }
-    const spb = 60 / Math.max(40, Math.min(220, +$('#dpBpm').value || 100)), st = spb / 4, steps = p.beats * 4;
+    const spb = 60 / Math.max(40, Math.min(220, +$('#dpBpm').value || 100)) / sigScale(p.bar, p.unit), st = spb / 4, steps = p.beats * 4;
     // a whole beat at a time, so swing and timing shifts land where they belong
     while (dp.a0 + dp.next * spb < c.currentTime + 0.2) {
       synth._spb = spb; const t0 = dp.a0 + dp.next * spb; patHits(p, dp.next % p.beats).forEach(([fr, m, v, f]) => synth.drum(m, v, t0 + fr * spb, f)); withBeat('drum', dp.next, t0, spb);
@@ -7193,7 +7228,7 @@ function bassShow(back) {
   if (document.activeElement) document.activeElement.blur();
   dockOpen('bass');
   $('#bpVeil').hidden = false; $('#bpName').value = p.name;
-  $('#bpBpm').value = song && song.beats.length > 1 ? Math.max(40, Math.min(220, Math.round(60 / (song.beats[1].time - song.beats[0].time)))) : 100;
+  $('#bpBpm').value = songBpm();
   synth.loadBass(p.sound);
   withPick('bass', back); $('#bpTrack').hidden = true; trackRow('bass'); bassRender();
   // the notes sit low, so the view starts at the lowest one
@@ -7212,7 +7247,7 @@ function bassFix(p) {
 function bassRender() {
   const p = bassGet(); if (!p) return;
   const steps = p.beats * 4, el = $('#bpGrid'), sc = BASS_SCALES[p.scale], used = new Set(p.notes.map(n => n.m)); el.style.setProperty('--steps', steps);
-  document.querySelectorAll('#bpSig button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bpBeats === p.bar));
+  document.querySelectorAll('#bpSig button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bpSig === patSig(p)));
   document.querySelectorAll('#bpLen button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bpBars === p.beats / p.bar));
   $('#bpRoot').innerHTML = ROOTS().map((r, i) => `<option value="${i}">${r}</option>`).join(''); $('#bpRoot').value = p.root;
   $('#bpScale').value = p.scale; $('#bpSound').value = p.sound;
@@ -7240,7 +7275,7 @@ function bassNotes(p) {
     b.textContent = sign; b.insertAdjacentHTML('beforeend', '<i class="rz"></i>'); row.appendChild(b);
   });
 }
-const bassSpb = () => 60 / Math.max(40, Math.min(220, +$('#bpBpm').value || 100));
+const bassSpb = () => { const p = bassGet() || {}; return 60 / Math.max(40, Math.min(220, +$('#bpBpm').value || 100)) / sigScale(p.bar, p.unit); };
 // play one note the way it sounds in the line, together with the note it is bound to
 function bassTry(p, n) {
   if (!n || bed.timer || !synth.ensure()) return;
@@ -7372,16 +7407,17 @@ $('#bpRoot').onchange = e => {
     p.root = to; p.notes.forEach(n => { n.m += d; while (n.m < BASS_LO) n.m += 12; while (n.m > BASS_HI) n.m -= 12; });
   }, true);
 };
-function bassResize(bar, bars) {
+function bassResize(sig, bars) {
+  const bar = parseInt(sig);
   bxClose(); bassChange(p => {
     // more bars repeat what is there; a new time signature keeps each bar and cuts or fills its end
     const old = p.beats / p.bar, ob = p.bar * 4, nb = bar * 4, out = [];
     for (let b = 0; b < bars; b++) p.notes.filter(n => Math.floor(n.i / ob) === b % old && n.i % ob < nb).forEach(n => out.push({ ...n, i: b * nb + n.i % ob }));
-    p.notes = out; p.bar = bar; p.beats = bar * bars;
+    p.notes = out; setSig(p, sig); p.beats = bar * bars;
   }, true);
 }
-$('#bpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = bassGet(); bassResize(+b.dataset.bpBeats, p.beats / p.bar); };
-$('#bpLen').onclick = e => { const b = e.target.closest('button'); if (b) bassResize(bassGet().bar, +b.dataset.bpBars); };
+$('#bpSig').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = bassGet(); bassResize(b.dataset.bpSig, p.beats / p.bar); };
+$('#bpLen').onclick = e => { const b = e.target.closest('button'); if (b) bassResize(patSig(bassGet()), +b.dataset.bpBars); };
 function bassStop() { clearInterval(bed.timer); if (bed.timer) synth.stopAuto(); bed.timer = 0; $('#bpPlay').textContent = '▶ Probehören'; document.querySelectorAll('#bpGrid .now').forEach(x => x.classList.remove('now')); }
 $('#bpPlay').onclick = () => {
   if (bed.timer) { bassStop(); return; }
@@ -7413,7 +7449,7 @@ $('#bpDel').onclick = () => {
 };
 /* the bass lines in the rhythm menu */
 function renderBassList() {
-  const own = bassPats(), row = (v, p, ti) => `<button type="button" data-bass="${v}" aria-pressed="${settings.bass === v}"${ti ? ` class="own" title="${ti}"` : ''}><span>${esc(p.name)}</span><i>${p.bar ? p.bar + '/4' : ''}</i></button>`;
+  const own = bassPats(), row = (v, p, ti) => `<button type="button" data-bass="${v}" aria-pressed="${settings.bass === v}"${ti ? ` class="own" title="${ti}"` : ''}><span>${esc(p.name)}</span><i>${patSig(p)}</i></button>`;
   $('#bassChips').innerHTML = '<h5>Basslinien</h5>' + Object.entries(BASSLINES).map(([k, p]) => row(k, p)).join('')
     + (own.length ? '<h5>Eigene Basslinien</h5>' + own.map(p => row('b:' + p.id, p, 'Eigene Basslinie (Doppelklick zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-bpnew="1" title="Eine eigene Basslinie bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 5h28M2 10h28M2 15h28M2 20h28" opacity=".45"/><rect x="4" y="17.5" width="8" height="5" rx="2" fill="currentColor"/><rect x="14" y="12.5" width="5" height="5" rx="2" fill="currentColor"/><rect x="21" y="7.5" width="8" height="5" rx="2" fill="currentColor"/></svg><span>Eigene Basslinie</span></button>';
@@ -7427,7 +7463,12 @@ $('#bassChips').onclick = e => {
   if (listTwice(v, settings.bass, e)) { if (v.startsWith('b:')) bassOpen(v.slice(2)); else { bassCopyOf(BASSLINES[v], patName(BASSLINES[v].name, 'bass')); copyFrom('bass', v); } return; }
   if (settings.bass !== v) { if (!$('#bpVeil').hidden) bassClose(); pickBass(v); } rhyRun(true);
 };
-function pickBass(v) { settings.bass = v; saveSettings(); syncInst(); synth.stopAuto(); const p = bassOf(v); if (p) synth.loadBass(p.sound); }
+function pickBass(v, keepSig) {
+  settings.bass = v; saveSettings(); syncInst(); synth.stopAuto(); const p = bassOf(v); if (!p) return; synth.loadBass(p.sound); if (keepSig) return;
+  // free play follows a bass line that plays alone, or one in an odd bar; otherwise the drums keep the time
+  const sig = patSig(p); if (!rhySig(settings.drums) || sig !== '4/4' && sig !== '3/4') jamSig(sig);
+}
+function jamSig(sig) { if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); } }
 // metronome, drums and bass: each is a switch of its own, and only one list is open at a time
 const songDrums = () => !!song && !song.jam && song.parts.some(p => p.drum);
 const rhyLit = { metro: () => (settings.metroMode || 'sound') !== 'off', drums: () => settings.drums !== 'off' && (settings.drums !== 'file' || songDrums()), bass: () => !!bassOf(settings.bass) };
@@ -7453,12 +7494,12 @@ function rhyRun(on) {
 function rhySwitch(k) {
   const on = !rhyLit[k]();
   if (k === 'metro') { if (!on) settings.metroLast = settings.metroMode || 'sound'; settings.metroMode = on ? settings.metroLast || 'sound' : 'off'; saveSettings(); syncMetroSegs(); }
-  else if (k === 'bass') { if (!on) settings.bassLast = settings.bass; pickBass(on ? (bassOf(settings.bassLast) ? settings.bassLast : Object.keys(BASSLINES)[0]) : 'off'); }
+  else if (k === 'bass') { if (!on) settings.bassLast = settings.bass; pickBass(on ? (bassOf(settings.bassLast) ? settings.bassLast : Object.keys(BASSLINES).find(x => patSig(BASSLINES[x]) === settings.metroSig) || Object.keys(BASSLINES)[0]) : 'off', true); }
   else {
     if (!on && settings.drums !== 'file') settings.drumsLast = settings.drums;
     const last = settings.drumsLast, known = last && (GROOVES[last] || patOf(last));
     // off means "only what the file brings" as long as there is nothing in it, so the drums of the next song are not silenced
-    pickDrums(on ? songDrums() && !known ? 'file' : known ? last : settings.metroSig === '3/4' ? 'waltz' : 'pop' : songDrums() ? 'off' : 'file', true);
+    pickDrums(on ? songDrums() && !known ? 'file' : known ? last : Object.keys(GROOVE_SIG).find(k => GROOVE_SIG[k] === settings.metroSig) || 'pop' : songDrums() ? 'off' : 'file', true);
   }
   rhyShow(on ? k : rhyShown === k ? '' : rhyShown); syncRhyCards(); rhyRun(on);
 }
@@ -7466,17 +7507,18 @@ $('#rhyCards').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.rmore) rhyShow(rhyShown === b.dataset.rmore ? '' : b.dataset.rmore); else rhySwitch(b.dataset.ron);
 };
-// the built-in grooves are in 4/4 except those in GROOVE3; own patterns have the bar they were built in
-const rhySig = v => { if (v === 'off' || v === 'file') return ''; if (GROOVE3.has(v)) return '3/4'; const p = patOf(v); return p ? dpBeatsPerBar(p) + '/4' : '4/4'; };
+// own patterns have the bar they were built in
+const rhySig = v => { if (v === 'off' || v === 'file') return ''; const p = patOf(v); return p ? patSig(p) : GROOVE_SIG[v] || '4/4'; };
 function renderDrumLists() {
   const own = drumPats();
   // a list in rows, each rhythm with its time signature, grouped like a menu
   const row = (v, n, sig, cls = '', ti = '') => `<button type="button" data-drum="${v}" aria-pressed="false"${cls ? ` class="${cls}"` : ''}${ti ? ` title="${ti}"` : ''}><span>${n}</span><i>${sig}</i></button>`;
-  const grp = (h, keys) => `<h5>${h}</h5>` + keys.map(k => { const d = DRUMS.find(x => x[0] === k); return row(k, d[1], rhySig(k)); }).join('');
+  const grp = (h, keys) => `<h5>${h}</h5>` + keys.map(k => { const d = DRUMS.find(x => x[0] === k); const a = GROOVE_ACC[k]; return row(k, d[1], rhySig(k), '', a ? 'Gezählt ' + [...a, parseInt(rhySig(k))].map((x, i) => x - (a[i - 1] || 0)).join('+') : ''); }).join('');
   $('#drumChips').innerHTML = row('file', 'Aus der Datei', '', '', 'Nur das Schlagzeug, das im Lied steht')
     + grp('Modern', ['pop', 'rock', 'hiphop', 'trap', 'dubstep', 'house', 'techno', 'dnb', 'funk', 'disco', 'reggae'])
+    + grp('Ungerade Takte', ['five', 'fiverock', 'seven', 'ratscheniza', 'kalamatianos', 'karsilama', 'kopaniza'])
     + grp('Jazz, Latin und Walzer', ['swing', 'shuffle', 'bossa', 'latin', 'clave', 'waltz'])
-    + grp('Indien', ['keherwa', 'dadra', 'tintal'])
+    + grp('Indien', ['keherwa', 'dadra', 'rupak', 'tintal'])
     + (own.length ? '<h5>Eigene Pattern</h5>' + own.map(p => row('p:' + p.id, esc(p.name), rhySig('p:' + p.id), 'own', 'Eigenes Pattern (Doppelklick zum Bearbeiten)')).join('') : '')
     + '<button type="button" class="dp-new" data-dpnew="1" title="Ein eigenes Schlagzeug-Pattern bauen"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="16" rx="6" ry="6"/><circle cx="16" cy="16" r="2"/><ellipse cx="7" cy="12" rx="4" ry="1.6"/><path d="M3 12v6c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-6"/><ellipse cx="25" cy="13" rx="3.4" ry="1.4"/><path d="M21.6 13v4.5c0 .8 1.5 1.4 3.4 1.4s3.4-.6 3.4-1.4V13"/><path d="M2 5.5l7 1.4M5.5 6.2V11" opacity=".8"/><path d="M23 4.5l7 -1.2M26.5 3.9V11.5" opacity=".8"/><path d="M12 22l-1.5 1.5M20 22l1.5 1.5"/></svg><span>Eigenes Pattern</span></button>';
   const sel = $('#drumSel'); sel.querySelector('optgroup[data-own]')?.remove();
@@ -7561,7 +7603,7 @@ function dockTick() {
   let col = -1; const p = E.get(), B = song && song.beats;
   if (p && playing && !waiting && B && B.length > 1 && settings[kind === 'drum' ? 'drums' : 'bass'] === (kind === 'drum' ? 'p:' : 'b:') + p.id) {
     const i = lb(B, t + 1e-6, 'time') - 1, first = Math.max(0, B.findIndex(b => b.bar));
-    if (i >= first) { const len = (B[i + 1] ? B[i + 1].time : B[i].time + 0.5) - B[i].time; col = ((i - first) * 4 + Math.min(3, Math.floor((t - B[i].time) / len * 4))) % (p.beats * 4); }
+    if (i >= first) { const len = (B[i + 1] ? B[i + 1].time : B[i].time + 0.5) - B[i].time; col = patBeat(p, i) * 4 + Math.min(3, Math.floor((t - B[i].time) / len * 4)); }
   }
   if (col === dockCol) return; dockCol = col;
   document.querySelectorAll(E.grid + ' .now').forEach(x => x.classList.remove('now')); if (col >= 0) document.querySelectorAll(`${E.grid} ${kind === 'drum' ? 'button' : '.bc'}[data-i="${col}"]`).forEach(x => x.classList.add('now'));
@@ -7849,7 +7891,7 @@ function trackGo(kind) {
   const c = { id: old ? old.id : clipId(), kind, from, to, vary: E.st.vary || 0, seed: old ? old.seed : Math.floor(Math.random() * 1e6), pat }; if (old && old.o && old.from === from) c.o = old.o;
   if (old) target = partOfClip(old.id); E.st.clip = null; E.st.tmp = null; E.close();
   // without a song a new piece begins, in the tempo and time of the pattern
-  if (!song || song.jam) { settings.metroBpm = Math.max(40, Math.min(208, Math.round(bpm) || 100)); settings.metroSig = dpBeatsPerBar(pat) + '/4'; saveSettings(); metroLayout(); syncMetroSegs(); blankSong(); if (settings.mode === 'free') setModeTo('watch'); target = -1; }
+  if (!song || song.jam) { settings.metroBpm = Math.max(40, Math.min(208, Math.round(bpm) || 100)); settings.metroSig = patSig(pat); saveSettings(); metroLayout(); syncMetroSegs(); blankSong(); if (settings.mode === 'free') setModeTo('watch'); target = -1; }
   clipPut(c, target);
   // from now on the track plays it, not the accompaniment as well
   if (!old) { if (kind === 'drum') settings.drums = 'file'; else settings.bass = 'off'; } if (kind === 'drum' && settings.drums === 'off') settings.drums = 'file';
@@ -7892,8 +7934,7 @@ $('#drumChips').onclick = e => {
 function pickDrums(v, keepSig) {
   const s = $('#drumSel'); s.value = v; s.dispatchEvent(new Event('change')); syncInst(); if (keepSig) return;
   // free play follows the rhythm's time signature (a waltz is in 3/4)
-  const sig = rhySig(v);
-  if (sig && song && song.jam && sig !== settings.metroSig) { settings.metroSig = sig; saveSettings(); metroLayout(); syncMetroSegs(); jamRefresh(); }
+  jamSig(rhySig(v)); metroLayout();
 }
 // the instrument button shows the whole orchestra on the stage; a click on an instrument picks it
 function bandPick(on) {
